@@ -33,7 +33,7 @@ export class ExecucaoFormularioComponent {
   readonly rotulosDia = ROTULOS_DIA;
   readonly numero = numero;
   readonly detalhe = signal<DetalhePlano>(this.rota.snapshot.data['tela']);
-  readonly diaEscolhido = signal<DiaSemana>(this.detalhe().treinos[0]?.dia ?? 'SEGUNDA');
+  readonly diaEscolhido = signal<DiaSemana>(this.detalhe().divisoes[0]?.dia ?? 'SEGUNDA');
   readonly entradas = computed(() => this.montarEntradas());
   readonly ocupado = signal(false);
   readonly erro = signal('');
@@ -41,8 +41,8 @@ export class ExecucaoFormularioComponent {
   readonly sugestao = signal<Sugestao | null>(null);
 
   private montarEntradas(): EntradaExecucao[] {
-    const treino = this.detalhe().treinos.find((item) => item.dia === this.diaEscolhido());
-    return (treino?.series ?? []).map((serie) => ({
+    const divisao = this.detalhe().divisoes.find((item) => item.dia === this.diaEscolhido());
+    return (divisao?.series ?? []).map((serie) => ({
       serie,
       series: serie.quantidade,
       repeticoes: serie.repeticoesMaximas,

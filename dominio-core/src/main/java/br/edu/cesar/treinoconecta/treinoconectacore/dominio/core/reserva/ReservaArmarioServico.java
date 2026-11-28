@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.apache.commons.lang3.Validate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.IAlunoRepositorio;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.spi.IEventoDominioPublicador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.armario.ArmarioCodigo;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.armario.spi.IArmarioRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.reserva.spi.IReservaArmarioRepositorio;
@@ -18,13 +19,16 @@ public final class ReservaArmarioServico extends AgregadoServicoAbstrato<Reserva
     private final IAlunoRepositorio alunos;
     private final IArmarioRepositorio armarios;
     private final Clock relogio;
+    private final IEventoDominioPublicador eventos;
     public ReservaArmarioServico(ISegurancaServico seguranca, IReservaArmarioRepositorio reservas,
-            IAlunoRepositorio alunos, IArmarioRepositorio armarios, Clock relogio) {
+            IAlunoRepositorio alunos, IArmarioRepositorio armarios, Clock relogio,
+            IEventoDominioPublicador eventos) {
         super(seguranca, reservas, "Reserva %s existente", "Reserva %s inexistente");
         this.reservas = Objects.requireNonNull(reservas);
         this.alunos = Objects.requireNonNull(alunos);
         this.armarios = Objects.requireNonNull(armarios);
         this.relogio = Objects.requireNonNull(relogio);
+        this.eventos = Objects.requireNonNull(eventos);
     }
     @Override public AgregadoAutorizacoes<ReservaArmario> criarAutorizacoes(Optional<ReservaArmarioIdentificador> id) {
         Objects.requireNonNull(id);
@@ -48,7 +52,9 @@ public final class ReservaArmarioServico extends AgregadoServicoAbstrato<Reserva
         reservas.vencerRelacionadas(aluno, codigo, agora);
         Validate.validState(!reservas.existeAtivaPorAluno(aluno, agora), "Você já possui uma reserva em uso ou agendada");
         Validate.validState(!reservas.existeSobreposicao(codigo, periodo.inicio(), periodo.termino()), "Este horário não está mais disponível. Escolha outro período");
-        return reservas.incluir(nova);
+        var confirmada = reservas.incluir(nova);
+        eventos.publicar(ReservaArmarioConfirmada.de(confirmada));
+        return confirmada;
     }
     public ReservaArmario cancelar(ReservaArmarioIdentificador id) { return finalizar(id, true); }
     public ReservaArmario encerrar(ReservaArmarioIdentificador id) { return finalizar(id, false); }
@@ -60,6 +66,7 @@ public final class ReservaArmarioServico extends AgregadoServicoAbstrato<Reserva
         var agora = relogio.instant();
         var finalizada = cancelamento ? reserva.cancelar(aluno, agora) : reserva.encerrar(aluno, agora);
         reservas.alterar(finalizada);
+        eventos.publicar(ReservaArmarioFinalizada.de(finalizada));
         return finalizada;
     }
     private void validarAlunoAutenticado() {

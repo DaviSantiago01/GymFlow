@@ -68,6 +68,6 @@ automática na inicialização. Foi salva cópia do banco anterior à V4 em
 
 Contrato atualizado em [api-avaliacoes.md](../core/api-avaliacoes.md), regras em
 [F003-avaliacoes.md](../core/funcionalidades/F003-avaliacoes.md) e modelos em
-`docs/core/projeto.cml` e `docs/core/projeto.dbml`. A decisão anterior da RN03 e
+`docs/treinamento/projeto.cml` e `docs/core/projeto.dbml`. A decisão anterior da RN03 e
 as capturas 13–18 são históricas; o esclarecimento do usuário e esta entrega
 substituem a regra por aluno-professor e o antigo acesso direto ao formulário.

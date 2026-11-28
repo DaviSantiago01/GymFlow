@@ -28,13 +28,13 @@ public class PlanoDeTreinoJpa implements IAgregadoJpa<PlanoDeTreino> {
     @OneToMany(fetch=FetchType.EAGER, cascade=CascadeType.ALL, orphanRemoval=true)
     @JoinColumn(name="PLT_ID", nullable=false)
     @OrderColumn(name="TRE_INDICE", nullable=false)
-    private List<TreinoJpa> treinos = new ArrayList<>();
+    private List<DivisaoTreinoJpa> divisoes = new ArrayList<>();
 
     protected PlanoDeTreinoJpa() { }
 
     public PlanoDeTreinoJpa(@Nullable Long identificador, AlunoJpa aluno, PersonalJpa personal, String nome,
             int frequenciaSemanal, SituacaoPlano situacao, int versao, @Nullable PlanoDeTreinoJpa planoAnterior,
-            Instant criacao, @Nullable Instant encerramento, List<TreinoJpa> treinos) {
+            Instant criacao, @Nullable Instant encerramento, List<DivisaoTreinoJpa> divisoes) {
         this.identificador = identificador;
         this.aluno = aluno;
         this.personal = personal;
@@ -45,10 +45,10 @@ public class PlanoDeTreinoJpa implements IAgregadoJpa<PlanoDeTreino> {
         this.planoAnterior = planoAnterior;
         this.criacao = criacao;
         this.encerramento = encerramento;
-        this.treinos = treinos;
+        this.divisoes = divisoes;
     }
 
-    /** Os treinos de uma versão nunca mudam: só a situação é atualizada. */
+    /** As divisões de uma versão nunca mudam: só a situação é atualizada. */
     public void atualizarSituacao(SituacaoPlano novaSituacao, @Nullable Instant novoEncerramento) {
         this.situacao = novaSituacao;
         this.encerramento = novoEncerramento;
@@ -64,5 +64,5 @@ public class PlanoDeTreinoJpa implements IAgregadoJpa<PlanoDeTreino> {
     public @Nullable PlanoDeTreinoJpa getPlanoAnterior() { return planoAnterior; }
     public Instant getCriacao() { return criacao; }
     public @Nullable Instant getEncerramento() { return encerramento; }
-    public List<TreinoJpa> getTreinos() { return treinos; }
+    public List<DivisaoTreinoJpa> getDivisoes() { return divisoes; }
 }

@@ -1,5 +1,6 @@
 package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional;
 
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Objects;

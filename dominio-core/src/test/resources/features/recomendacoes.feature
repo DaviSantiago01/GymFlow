@@ -48,3 +48,54 @@ Funcionalidade: Recomendações personalizadas
   Cenário: RN017 - Acompanhamento físico não pode ser desativado
     Quando o aluno desativar as recomendações de "ACOMPANHAMENTO_FISICO"
     Então o perfil é rejeitado com a mensagem "As recomendações de acompanhamento físico não podem ser desativadas"
+
+  @RN001
+  Cenário: Aluno sem matrícula ativa não recebe recomendações
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    Quando "mariana" pede novas recomendações
+    Então o pedido de recomendações é recusado com a mensagem "Recomendações são geradas apenas para alunos com matrícula ativa"
+
+  @RN002
+  Cenário: Perfil incompleto impede recomendações personalizadas
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    E que "mariana" tem matrícula ativa no plano mensal
+    Quando "mariana" pede novas recomendações
+    Então o pedido de recomendações é recusado pedindo para completar o perfil
+
+  @RN009 @RN012
+  Cenário: Aluno sem avaliação física recebe sugestão de reavaliação
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    E que "mariana" tem matrícula ativa no plano mensal
+    E que "mariana" informou objetivo, nível e disponibilidade no perfil
+    Quando "mariana" pede novas recomendações
+    Então "mariana" recebe a recomendação "Agende sua avaliação física"
+
+  @RN013
+  Cenário: Aluno aceita a recomendação
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    E que "mariana" recebeu a recomendação de agendar a avaliação física
+    Quando "mariana" aceita a recomendação de "mariana"
+    Então a recomendação de "mariana" fica "aceita"
+
+  @RN013
+  Cenário: Aluno recusa a recomendação informando o motivo
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    E que "mariana" recebeu a recomendação de agendar a avaliação física
+    Quando "mariana" recusa a recomendação de "mariana" dizendo "Já marquei com meu médico"
+    Então a recomendação de "mariana" fica "recusada"
+
+  @RN013
+  Cenário: Aluno não responde a recomendação de outro aluno
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    E que "mariana" recebeu a recomendação de agendar a avaliação física
+    Quando "rafael" aceita a recomendação de "mariana"
+    Então a resposta à recomendação é recusada com a mensagem "Ação não autorizada"
+    E a recomendação de "mariana" fica "pendente"
+
+  @RN015
+  Cenário: Recomendação vencida não pode mais ser aceita
+    Dado que "mariana" e "rafael" são alunos com recomendações
+    E que "mariana" recebeu a recomendação de agendar a avaliação física
+    Quando o prazo da recomendação de "mariana" termina
+    E "mariana" aceita a recomendação de "mariana"
+    Então a resposta à recomendação é recusada com a mensagem "O prazo desta recomendação terminou"

@@ -96,7 +96,7 @@ class TreinosIntegracaoTest {
     }
 
     private String requisicaoPlano() {
-        return "{\"aluno\":\"%d\",\"nome\":\"Hipertrofia\",\"frequenciaSemanal\":1,\"treinos\":%s}".formatted(alunoId, treinos(4, 12));
+        return "{\"aluno\":\"%d\",\"nome\":\"Hipertrofia\",\"frequenciaSemanal\":1,\"divisoes\":%s}".formatted(alunoId, treinos(4, 12));
     }
 
     private String criarPlano() throws Exception {
@@ -152,7 +152,7 @@ class TreinosIntegracaoTest {
         var plano = criarPlanoAtivo();
         var detalhe = sucesso(consultar(PLANOS + plano + "/visualizacao", aluno("u")));
         assertEquals("ATIVO", detalhe.path("plano").path("situacao").asString());
-        assertEquals("Supino", detalhe.path("treinos").get(0).path("series").get(0).path("exercicioNome").asString());
+        assertEquals("Supino", detalhe.path("divisoes").get(0).path("series").get(0).path("exercicioNome").asString());
         assertFalse(detalhe.path("gerenciavel").asBoolean());
         assertTrue(sucesso(consultar(PLANOS + plano + "/visualizacao", personal("p"))).path("gerenciavel").asBoolean());
     }
@@ -165,7 +165,7 @@ class TreinosIntegracaoTest {
                 {"exercicio":"%1$d","quantidade":3,"repeticoesMinimas":8,"repeticoesMaximas":12,"carga":30,"intervaloSegundos":60}]}]
                 """.formatted(exercicioId);
         var resultado = enviar(PLANOS + "criar", personal("p"),
-                "{\"aluno\":\"%d\",\"nome\":\"X\",\"frequenciaSemanal\":1,\"treinos\":%s}".formatted(alunoId, repetido));
+                "{\"aluno\":\"%d\",\"nome\":\"X\",\"frequenciaSemanal\":1,\"divisoes\":%s}".formatted(alunoId, repetido));
         assertEquals(422, resultado.getResponse().getStatus());
         assertEquals(PlanoDeTreinoServico.EXERCICIO_REPETIDO_MODELO.formatted("Supino", "A"), mensagem(resultado));
     }
@@ -199,7 +199,7 @@ class TreinosIntegracaoTest {
         assertEquals(200, registrar(plano, 10, "40").getResponse().getStatus());
 
         var nova = sucesso(enviar(PLANOS + plano + "/revisar", personal("p"),
-                "{\"nome\":\"Versão 2\",\"frequenciaSemanal\":1,\"treinos\":%s}".formatted(treinos(5, 12))));
+                "{\"nome\":\"Versão 2\",\"frequenciaSemanal\":1,\"divisoes\":%s}".formatted(treinos(5, 12))));
 
         var novoId = nova.path("plano").path("identificador").asString();
         assertFalse(plano.equals(novoId));
@@ -216,7 +216,7 @@ class TreinosIntegracaoTest {
         assertEquals(403, encerramento.getResponse().getStatus());
         assertEquals(PlanoDeTreinoServico.PLANO_DE_OUTRO_PERSONAL, mensagem(encerramento));
         var revisao = enviar(PLANOS + plano + "/revisar", personal("q"),
-                "{\"nome\":\"X\",\"frequenciaSemanal\":1,\"treinos\":%s}".formatted(treinos(4, 12)));
+                "{\"nome\":\"X\",\"frequenciaSemanal\":1,\"divisoes\":%s}".formatted(treinos(4, 12)));
         assertEquals(403, revisao.getResponse().getStatus());
     }
 
@@ -280,7 +280,7 @@ class TreinosIntegracaoTest {
         var plano = criarPlano();
         var resposta = sucesso(consultar(PLANOS + plano + "/alteracao", personal("p")));
         assertEquals("Hipertrofia", resposta.path("agregado").path("nome").asString());
-        assertEquals(1, resposta.path("agregado").path("treinos").size());
+        assertEquals(1, resposta.path("agregado").path("divisoes").size());
         assertTrue(resposta.path("autorizacoes").path("revisar").asBoolean());
     }
 }

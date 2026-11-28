@@ -37,13 +37,13 @@ Funcionalidade: Registro e acompanhamento da execução de exercícios
     Quando eu registrar no plano "2" na "SEGUNDA" o exercício "1" com 4 séries, 12 repetições e carga "40"
     Então a execução é rejeitada por falta de vínculo com o plano
 
-  Cenário: RN006 - Exercício fora do treino é rejeitado
+  Cenário: RN006 - Exercício fora da divisão é rejeitado
     Quando eu registrar no plano "1" na "SEGUNDA" o exercício "2" com 4 séries, 12 repetições e carga "40"
-    Então a execução é rejeitada porque o exercício "2" não pertence ao treino de "SEGUNDA"
+    Então a execução é rejeitada porque o exercício "2" não pertence à divisão de "SEGUNDA"
 
-  Cenário: RN006 - Treino de outro dia é rejeitado
+  Cenário: RN006 - Divisão de outro dia é rejeitada
     Quando eu registrar no plano "1" na "TERCA" o exercício "1" com 4 séries, 12 repetições e carga "40"
-    Então a execução é rejeitada porque o exercício "1" não pertence ao treino de "TERCA"
+    Então a execução é rejeitada porque o exercício "1" não pertence à divisão de "TERCA"
 
   Cenário: RN007 - Execução guarda data, exercício, séries, repetições e carga
     Quando eu registrar no plano "1" na "SEGUNDA" o exercício "1" com 3 séries, 10 repetições e carga "42.5"

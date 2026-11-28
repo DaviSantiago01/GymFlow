@@ -30,7 +30,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.P
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreinoIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Serie;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.SituacaoPlano;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Treino;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.DivisaoTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.aluno.AlunoJpa;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.aluno.IAlunoRepositorioJpa;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.exercicio.ExercicioJpa;
@@ -80,8 +80,8 @@ class PlanoDeTreinoAplicacaoRepositorioTest {
 
     private PlanoDeTreinoIdentificador incluir(AlunoIdentificador aluno, String nome, SituacaoPlano situacao) {
         var serie = new Serie(supino, 4, 8, 12, new BigDecimal("40"), 60);
-        var treino = new Treino("A", DiaSemana.SEGUNDA, ObjetivoTreino.HIPERTROFIA, List.of(serie));
-        var plano = repositorio.incluir(new PlanoDeTreino(Optional.empty(), aluno, personal, nome, 1, List.of(treino), situacao,
+        var divisao = new DivisaoTreino("A", DiaSemana.SEGUNDA, ObjetivoTreino.HIPERTROFIA, List.of(serie));
+        var plano = repositorio.incluir(new PlanoDeTreino(Optional.empty(), aluno, personal, nome, 1, List.of(divisao), situacao,
                 1, Optional.empty(), AGORA, Optional.empty()));
         entidades.flush();
         entidades.clear();
@@ -149,7 +149,7 @@ class PlanoDeTreinoAplicacaoRepositorioTest {
 
         assertTrue(detalhe.gerenciavel());
         assertEquals("Plano A", detalhe.plano().nome());
-        assertEquals("Supino", detalhe.treinos().get(0).series().get(0).exercicioNome());
+        assertEquals("Supino", detalhe.divisoes().get(0).series().get(0).exercicioNome());
         assertTrue(detalhe.planoAnterior().isEmpty());
     }
 

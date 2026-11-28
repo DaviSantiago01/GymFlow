@@ -8,7 +8,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.ParametrosAcade
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.exercicio.ExercicioIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.IObjetoValor;
 
-/** Prescrição das séries de um exercício dentro de um treino. */
+/** Prescrição das séries de um exercício dentro de uma divisão. */
 public record Serie(ExercicioIdentificador exercicio, int quantidade, int repeticoesMinimas, int repeticoesMaximas,
         BigDecimal carga, int intervaloSegundos) implements IObjetoValor {
     public Serie {

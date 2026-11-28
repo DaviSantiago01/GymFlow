@@ -25,7 +25,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.DadosAlun
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.Email;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.ResponsavelLegal;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.SituacaoAluno;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import dev.sauloaraujo.d5.framework.ui.AgregadoControladorAbstrato;
 import dev.sauloaraujo.d5.framework.ui.Backend;
 

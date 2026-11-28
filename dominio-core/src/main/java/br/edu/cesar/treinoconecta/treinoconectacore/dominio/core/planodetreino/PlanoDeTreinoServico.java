@@ -22,13 +22,13 @@ public final class PlanoDeTreinoServico
     public static final String ALUNO_INEXISTENTE_MODELO = "Não existe aluno com o identificador %s";
     public static final String EXERCICIO_INEXISTENTE_MODELO = "Não existe exercício com o identificador %s";
     public static final String NOME_INVALIDO = "Informe um nome de plano com até 100 caracteres";
-    public static final String NOME_TREINO_INVALIDO = "Informe um nome de treino com até 60 caracteres";
+    public static final String NOME_DIVISAO_INVALIDO = "Informe um nome de divisão com até 60 caracteres";
     public static final String FREQUENCIA_INVALIDA = "A frequência semanal deve estar entre 1 e 7 dias";
     public static final String VERSAO_INVALIDA = "A versão do plano deve ser maior que zero";
-    public static final String DIA_REPETIDO_MODELO = "O plano já possui um treino em %s";
-    public static final String EXERCICIO_REPETIDO_MODELO = "O exercício %s já faz parte do treino %s";
-    public static final String SEM_EXERCICIO_REPETIDO_MODELO = "O treino %s não possui exercício repetido";
-    public static final String SERIE_INEXISTENTE_MODELO = "O exercício %s não faz parte do treino %s";
+    public static final String DIA_REPETIDO_MODELO = "O plano já possui uma divisão em %s";
+    public static final String EXERCICIO_REPETIDO_MODELO = "O exercício %s já faz parte da divisão %s";
+    public static final String SEM_EXERCICIO_REPETIDO_MODELO = "A divisão %s não possui exercício repetido";
+    public static final String SERIE_INEXISTENTE_MODELO = "O exercício %s não faz parte da divisão %s";
     public static final String EXERCICIO_FORA_DO_PLANO_MODELO = "O exercício %s não faz parte do plano";
     public static final String SERIES_INVALIDAS = "A quantidade de séries deve ser maior que zero";
     public static final String REPETICOES_INVALIDAS = "As repetições devem ser maiores que zero";
@@ -37,8 +37,8 @@ public final class PlanoDeTreinoServico
     public static final String INTERVALO_FORA_DOS_LIMITES_MODELO = "O intervalo deve estar entre %d e %d segundos";
     public static final String SERIES_FORA_DA_FAIXA_MODELO = "O objetivo %s exige de %d a %d séries";
     public static final String REPETICOES_FORA_DA_FAIXA_MODELO = "O objetivo %s exige de %d a %d repetições";
-    public static final String PLANO_VAZIO = "Um plano vazio não pode ser ativado: cadastre pelo menos um treino";
-    public static final String TREINO_SEM_EXERCICIOS_MODELO = "O treino %s precisa de exercícios e séries para o plano ser ativado";
+    public static final String PLANO_VAZIO = "Um plano vazio não pode ser ativado: cadastre pelo menos uma divisão";
+    public static final String DIVISAO_SEM_EXERCICIOS_MODELO = "A divisão %s precisa de exercícios e séries para o plano ser ativado";
     public static final String FREQUENCIA_DIVERGENTE_MODELO = "A frequência semanal declarada (%d) difere dos dias de treino cadastrados (%d)";
     public static final String PLANO_ATIVO_EXISTENTE = "O aluno já possui um plano ativo. Encerre ou substitua o plano atual";
     public static final String ALUNO_SEM_PLANO_ATIVO = "O aluno não possui plano ativo para substituir";
@@ -49,7 +49,7 @@ public final class PlanoDeTreinoServico
     public static final String PLANO_DE_OUTRO_ALUNO = "Este plano pertence a outro aluno";
     public static final String PLANO_ENCERRADO = "Não é possível registrar execução em um plano encerrado";
     public static final String PLANO_NAO_ATIVO = "Somente o plano ativo aceita novas execuções";
-    public static final String EXERCICIO_FORA_DO_TREINO_MODELO = "O exercício %s não pertence ao treino de %s do plano";
+    public static final String EXERCICIO_FORA_DA_DIVISAO_MODELO = "O exercício %s não pertence à divisão de %s do plano";
     public static final String SERIES_ACIMA_DO_PLANO_MODELO = "O plano prevê no máximo %d séries para este exercício";
     public static final String REPETICOES_ACIMA_DO_PLANO_MODELO = "O plano prevê no máximo %d repetições para este exercício";
 
@@ -81,12 +81,12 @@ public final class PlanoDeTreinoServico
         return new PlanoDeTreinoAutorizacoes(buscar, personal, personal, personal, personal, personal);
     }
 
-    public PlanoDeTreino criar(AlunoIdentificador aluno, String nome, int frequenciaSemanal, List<Treino> treinos) {
+    public PlanoDeTreino criar(AlunoIdentificador aluno, String nome, int frequenciaSemanal, List<DivisaoTreino> divisoes) {
         Objects.requireNonNull(aluno);
         validarAutorizacao(Optional.empty(), PlanoDeTreinoAutorizacoes::getCriar);
-        var plano = PlanoDeTreino.criar(aluno, personalAutenticado(), nome, frequenciaSemanal, treinos, relogio.instant());
+        var plano = PlanoDeTreino.criar(aluno, personalAutenticado(), nome, frequenciaSemanal, divisoes, relogio.instant());
         validarExistencia(alunos::existePorIdentificador, aluno, ALUNO_INEXISTENTE_MODELO);
-        validarExercicios(treinos);
+        validarExercicios(divisoes);
         return repositorio.incluir(plano);
     }
 
@@ -117,16 +117,16 @@ public final class PlanoDeTreinoServico
     }
 
     public PlanoDeTreino revisar(PlanoDeTreinoIdentificador identificador, String nome, int frequenciaSemanal,
-            List<Treino> treinos) {
+            List<DivisaoTreino> divisoes) {
         Objects.requireNonNull(identificador);
         validarAutorizacao(Optional.of(identificador), PlanoDeTreinoAutorizacoes::getRevisar);
         validarExistencia(identificador);
-        validarExercicios(treinos);
+        validarExercicios(divisoes);
         bloquearAlunoDoPlano(identificador);
         var personal = personalAutenticado();
         var atual = repositorio.bloquear(identificador);
         var agora = relogio.instant();
-        var revisado = atual.revisar(personal, nome, frequenciaSemanal, treinos, agora);
+        var revisado = atual.revisar(personal, nome, frequenciaSemanal, divisoes, agora);
         repositorio.alterar(atual.substituir(personal, agora));
         return repositorio.incluir(revisado);
     }
@@ -149,14 +149,14 @@ public final class PlanoDeTreinoServico
     }
 
     /** Valida os exercícios informados e, pela RN003, informa o nome do exercício repetido. */
-    private void validarExercicios(List<Treino> treinos) {
-        for (var treino : treinos) {
-            for (var serie : treino.series()) {
+    private void validarExercicios(List<DivisaoTreino> divisoes) {
+        for (var divisao : divisoes) {
+            for (var serie : divisao.series()) {
                 validarExistencia(exercicios::existePorIdentificador, serie.exercicio(), EXERCICIO_INEXISTENTE_MODELO);
             }
-            if (treino.existeExercicioRepetido()) {
-                var nomeExercicio = exercicios.buscarPorIdentificador(treino.buscarExercicioRepetido()).getNome();
-                throw new IllegalArgumentException(String.format(EXERCICIO_REPETIDO_MODELO, nomeExercicio, treino.nome()));
+            if (divisao.existeExercicioRepetido()) {
+                var nomeExercicio = exercicios.buscarPorIdentificador(divisao.buscarExercicioRepetido()).getNome();
+                throw new IllegalArgumentException(String.format(EXERCICIO_REPETIDO_MODELO, nomeExercicio, divisao.nome()));
             }
         }
     }

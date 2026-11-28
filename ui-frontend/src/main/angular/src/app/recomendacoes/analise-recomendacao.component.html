@@ -7,8 +7,8 @@
         <h1>{{ recomendacao.titulo }}</h1>
         <p class="pagina-descricao">
           {{ recomendacao.alunoNome }} · {{ recomendacao.planoTreinoNome }}, versão {{ recomendacao.planoTreinoVersao }}
-          @if (detalhe.sugestao?.treino) {
-            · {{ detalhe.sugestao?.treino }}
+          @if (detalhe.sugestao?.divisao) {
+            · {{ detalhe.sugestao?.divisao }}
           }
           · <span class="selo selo-alerta">⧗ Expira em {{ data(recomendacao.validade) }}</span>
         </p>

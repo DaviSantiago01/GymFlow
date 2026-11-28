@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ServicoAutenticacao } from '../../d5';
-import { Comparacao, SerieDetalhe, TreinoDetalhe, data, numero } from './recomendacoes.service';
+import { Comparacao, SerieDetalhe, DivisaoTreinoDetalhe, data, numero } from './recomendacoes.service';
 
 interface LinhaComparacao {
   nome: string;
@@ -23,13 +23,13 @@ export class VersoesPlanoComponent {
   readonly data = data;
   readonly aluno = this.autenticacao.autorizacoes().includes('USUARIO');
 
-  /** Treinos lado a lado: exercícios removidos, incluídos e mantidos entre as duas versões. */
-  readonly treinos = computed(() => {
+  /** Divisões lado a lado: exercícios removidos, incluídos e mantidos entre as duas versões. */
+  readonly divisoes = computed(() => {
     const comparacao = this.comparacao();
     if (!comparacao) return [];
-    return comparacao.atual.treinos.map((treino) => {
-      const anterior = comparacao.anterior.treinos.find((item) => item.dia === treino.dia);
-      return { treino, linhas: linhas(anterior, treino) };
+    return comparacao.atual.divisoes.map((divisao) => {
+      const anterior = comparacao.anterior.divisoes.find((item) => item.dia === divisao.dia);
+      return { divisao, linhas: linhas(anterior, divisao) };
     });
   });
 
@@ -42,12 +42,12 @@ export class VersoesPlanoComponent {
     return `${valor.quantidade} × ${valor.repeticoesMinimas}–${valor.repeticoesMaximas}, ${numero(valor.carga)} kg, ${valor.intervaloSegundos} s`;
   }
 
-  alterados(linhasDoTreino: LinhaComparacao[]): number {
-    return linhasDoTreino.filter((linha) => !linha.anterior || !linha.atual).length / 2;
+  alterados(linhasDaDivisao: LinhaComparacao[]): number {
+    return linhasDaDivisao.filter((linha) => !linha.anterior || !linha.atual).length / 2;
   }
 }
 
-function linhas(anterior: TreinoDetalhe | undefined, atual: TreinoDetalhe): LinhaComparacao[] {
+function linhas(anterior: DivisaoTreinoDetalhe | undefined, atual: DivisaoTreinoDetalhe): LinhaComparacao[] {
   const resultado: LinhaComparacao[] = [];
   const antigas = anterior?.series ?? [];
   for (const serie of antigas) {

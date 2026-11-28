@@ -1,10 +1,10 @@
-package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional;
+package br.edu.cesar.treinoconecta.treinoconectacore.dominio;
 
 import java.util.Objects;
 import org.apache.commons.lang3.Validate;
 import dev.sauloaraujo.d5.framework.dominio.impl.ObjetoValorStringAbstrato;
 
-/** CPF guardado só com os 11 dígitos, validado pelos dígitos verificadores. */
+/** CPF de alunos, responsáveis e profissionais, guardado só com os 11 dígitos, validado pelos dígitos verificadores. */
 public final class Cpf extends ObjetoValorStringAbstrato {
     public static final int TAMANHO = 11;
     public static final String MENSAGEM = "Informe um CPF válido";

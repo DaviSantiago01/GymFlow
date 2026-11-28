@@ -2,7 +2,7 @@ package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi;
 
 import java.util.Optional;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.*;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import dev.sauloaraujo.d5.framework.dominio.spi.IAgregadoRepositorio;
 
 public interface IAlunoRepositorio extends IAgregadoRepositorio<AlunoIdentificador, Aluno> {

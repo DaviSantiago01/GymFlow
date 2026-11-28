@@ -55,7 +55,7 @@ Os [endpoints e exemplos](../core/api-grupos.md) detalham todas as operações.
 | `npm test -- --watch=false` | 15 testes Angular aprovados, incluindo 6 de grupos |
 | Playwright | 11 fluxos aprovados: 8 existentes e 3 novos de grupos; desktop, celular e prazo terminando com a tela aberta |
 | `npm run build` | Bundle Angular gerado |
-| Context Mapper | `docs/core/projeto.cml` validado sem erros |
+| Context Mapper | `docs/comunidade/projeto.cml` validado sem erros |
 
 Os testes Java usam H2 em memória isolado e migrações reais, Clock controlável, chamadas HTTP com sessão/CSRF e conexões distintas nas corridas. Um teste de agendamento usa o scheduler real sem requisições HTTP. A falha de geração de convite é provocada por restrição temporária do banco para comprovar rollback integral.
 

@@ -5,4 +5,4 @@ import java.util.Optional;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreinoIdentificador;
 
 public record PlanoDeTreinoDetalhe(PlanoDeTreinoProjecao plano, boolean gerenciavel,
-        Optional<PlanoDeTreinoIdentificador> planoAnterior, List<TreinoDetalhe> treinos) { }
+        Optional<PlanoDeTreinoIdentificador> planoAnterior, List<DivisaoTreinoDetalhe> divisoes) { }

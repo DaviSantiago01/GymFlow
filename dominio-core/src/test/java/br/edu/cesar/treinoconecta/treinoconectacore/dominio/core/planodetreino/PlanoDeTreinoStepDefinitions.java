@@ -118,7 +118,7 @@ public final class PlanoDeTreinoStepDefinitions {
     private PlanoDeTreino guardar(PlanoDeTreino novo) {
         var identificador = new PlanoDeTreinoIdentificador(String.valueOf(proximoIdentificador++));
         var salvo = new PlanoDeTreino(Optional.of(identificador), novo.getAluno(), novo.getPersonal(), novo.getNome(),
-                novo.getFrequenciaSemanal(), novo.getTreinos(), novo.getSituacao(), novo.getVersao(),
+                novo.getFrequenciaSemanal(), novo.getDivisoes(), novo.getSituacao(), novo.getVersao(),
                 novo.getPlanoAnterior(), novo.getCriacao(), novo.getEncerramento());
         planos.put(identificador.toString(), salvo);
         return salvo;
@@ -136,23 +136,23 @@ public final class PlanoDeTreinoStepDefinitions {
         return new Serie(new ExercicioIdentificador(exercicio), series, minimo, maximo, new BigDecimal(carga), intervalo);
     }
 
-    private List<Treino> treinosDosRascunhos() {
-        var treinos = new ArrayList<Treino>();
+    private List<DivisaoTreino> treinosDosRascunhos() {
+        var divisoes = new ArrayList<DivisaoTreino>();
         for (var entrada : rascunhos.entrySet()) {
             var rascunho = entrada.getValue();
-            treinos.add(new Treino(entrada.getKey(), rascunho.dia, rascunho.objetivo, rascunho.series));
+            divisoes.add(new DivisaoTreino(entrada.getKey(), rascunho.dia, rascunho.objetivo, rascunho.series));
         }
-        return treinos;
+        return divisoes;
     }
 
-    private static Treino treinoCompleto(String nome, DiaSemana dia) {
-        return new Treino(nome, dia, ObjetivoTreino.HIPERTROFIA, List.of(serie("1", 4, 8, 12, "40", 60)));
+    private static DivisaoTreino treinoCompleto(String nome, DiaSemana dia) {
+        return new DivisaoTreino(nome, dia, ObjetivoTreino.HIPERTROFIA, List.of(serie("1", 4, 8, 12, "40", 60)));
     }
 
-    private PlanoDeTreino guardarPlano(String aluno, String personal, int frequencia, List<Treino> treinos,
+    private PlanoDeTreino guardarPlano(String aluno, String personal, int frequencia, List<DivisaoTreino> divisoes,
             SituacaoPlano situacao) {
         return guardar(new PlanoDeTreino(Optional.empty(), new AlunoIdentificador(aluno),
-                new PersonalIdentificador(personal), "Plano", frequencia, treinos, situacao, 1, Optional.empty(), AGORA,
+                new PersonalIdentificador(personal), "Plano", frequencia, divisoes, situacao, 1, Optional.empty(), AGORA,
                 situacao == SituacaoPlano.ENCERRADO ? Optional.of(AGORA) : Optional.empty()));
     }
 
@@ -183,21 +183,21 @@ public final class PlanoDeTreinoStepDefinitions {
         nomesDosExercicios.put(exercicio, nome);
     }
 
-    @Dado("um treino {string} na {string} com objetivo {string}")
+    @Dado("uma divisão {string} na {string} com objetivo {string}")
     public void criarRascunhoDeTreino(String nome, String dia, String objetivo) {
         rascunhos.put(nome, new RascunhoTreino(DiaSemana.valueOf(dia), ObjetivoTreino.valueOf(objetivo)));
     }
 
-    @Dado("no treino {string} o exercício {string} com {int} séries, de {int} a {int} repetições, carga {string} e intervalo {int}")
-    public void adicionarSerie(String treino, String exercicio, int series, int minimo, int maximo, String carga,
+    @Dado("na divisão {string} o exercício {string} com {int} séries, de {int} a {int} repetições, carga {string} e intervalo {int}")
+    public void adicionarSerie(String divisao, String exercicio, int series, int minimo, int maximo, String carga,
             int intervalo) {
-        rascunhos.get(treino).series.add(serie(exercicio, series, minimo, maximo, carga, intervalo));
+        rascunhos.get(divisao).series.add(serie(exercicio, series, minimo, maximo, carga, intervalo));
     }
 
-    @Dado("um rascunho do aluno {string} com o treino {string} na {string} e frequência {int}")
-    public void criarRascunho(String aluno, String treino, String dia, int frequencia) {
+    @Dado("um rascunho do aluno {string} com a divisão {string} na {string} e frequência {int}")
+    public void criarRascunho(String aluno, String divisao, String dia, int frequencia) {
         lembrarPlanoAnterior();
-        plano = guardarPlano(aluno, "1", frequencia, List.of(treinoCompleto(treino, DiaSemana.valueOf(dia))),
+        plano = guardarPlano(aluno, "1", frequencia, List.of(treinoCompleto(divisao, DiaSemana.valueOf(dia))),
                 SituacaoPlano.RASCUNHO);
     }
 
@@ -206,9 +206,9 @@ public final class PlanoDeTreinoStepDefinitions {
         plano = guardarPlano(aluno, "1", frequencia, List.of(), SituacaoPlano.RASCUNHO);
     }
 
-    @Dado("um rascunho do aluno {string} com o treino sem exercícios {string} na {string} e frequência {int}")
-    public void criarRascunhoSemExercicios(String aluno, String treino, String dia, int frequencia) {
-        var semExercicios = new Treino(treino, DiaSemana.valueOf(dia), ObjetivoTreino.HIPERTROFIA, List.of());
+    @Dado("um rascunho do aluno {string} com a divisão sem exercícios {string} na {string} e frequência {int}")
+    public void criarRascunhoSemExercicios(String aluno, String divisao, String dia, int frequencia) {
+        var semExercicios = new DivisaoTreino(divisao, DiaSemana.valueOf(dia), ObjetivoTreino.HIPERTROFIA, List.of());
         plano = guardarPlano(aluno, "1", frequencia, List.of(semExercicios), SituacaoPlano.RASCUNHO);
     }
 
@@ -223,11 +223,11 @@ public final class PlanoDeTreinoStepDefinitions {
                 SituacaoPlano.ENCERRADO);
     }
 
-    @Quando("eu incluir no treino {string} o exercício {string} com {int} séries, de {int} a {int} repetições, carga {string} e intervalo {int}")
-    public void tentarIncluirSerie(String treino, String exercicio, int series, int minimo, int maximo, String carga,
+    @Quando("eu incluir na divisão {string} o exercício {string} com {int} séries, de {int} a {int} repetições, carga {string} e intervalo {int}")
+    public void tentarIncluirSerie(String divisao, String exercicio, int series, int minimo, int maximo, String carga,
             int intervalo) {
         executar(() -> {
-            rascunhos.get(treino).series.add(serie(exercicio, series, minimo, maximo, carga, intervalo));
+            rascunhos.get(divisao).series.add(serie(exercicio, series, minimo, maximo, carga, intervalo));
             servico.criar(new AlunoIdentificador("1"), "Plano", 1, treinosDosRascunhos());
         });
     }
@@ -294,14 +294,14 @@ public final class PlanoDeTreinoStepDefinitions {
         assertEquals(PlanoDeTreinoServico.PLANO_VAZIO, falha.getMessage());
     }
 
-    @Então("o plano é rejeitado com a mensagem de treino sem exercícios {string}")
-    public void conferirTreinoSemExercicios(String treino) {
-        assertEquals(PlanoDeTreinoServico.TREINO_SEM_EXERCICIOS_MODELO.formatted(treino), falha.getMessage());
+    @Então("o plano é rejeitado com a mensagem de divisão sem exercícios {string}")
+    public void conferirTreinoSemExercicios(String divisao) {
+        assertEquals(PlanoDeTreinoServico.DIVISAO_SEM_EXERCICIOS_MODELO.formatted(divisao), falha.getMessage());
     }
 
-    @Então("o plano é rejeitado com a mensagem de exercício {string} repetido no treino {string}")
-    public void conferirExercicioRepetido(String exercicio, String treino) {
-        assertEquals(PlanoDeTreinoServico.EXERCICIO_REPETIDO_MODELO.formatted(exercicio, treino), falha.getMessage());
+    @Então("o plano é rejeitado com a mensagem de exercício {string} repetido na divisão {string}")
+    public void conferirExercicioRepetido(String exercicio, String divisao) {
+        assertEquals(PlanoDeTreinoServico.EXERCICIO_REPETIDO_MODELO.formatted(exercicio, divisao), falha.getMessage());
     }
 
     @Então("o plano é rejeitado com a mensagem de plano ativo existente")

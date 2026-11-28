@@ -14,11 +14,11 @@ import {
   PlanoEnvio,
   ROTULOS_DIA,
   ROTULOS_OBJETIVO,
-  TreinoEnvio,
+  DivisaoTreinoEnvio,
   TreinosService,
 } from './treinos.service';
 
-interface TreinoEdicao extends TreinoEnvio {
+interface DivisaoTreinoEdicao extends DivisaoTreinoEnvio {
   exercicioEscolhido: string;
 }
 
@@ -39,10 +39,10 @@ export class PlanoFormularioComponent {
   readonly rotulosObjetivo = ROTULOS_OBJETIVO;
   readonly formulario = signal<FormularioPlano>(this.rota.snapshot.data['tela'].formulario);
   readonly plano = signal<PlanoAgregado | null>(this.rota.snapshot.data['tela'].plano);
-  readonly treinos = signal<TreinoEdicao[]>([]);
+  readonly divisoes = signal<DivisaoTreinoEdicao[]>([]);
   readonly ocupado = signal(false);
   readonly erro = signal('');
-  /** Motivo da RN003 exibido em cada treino, indexado pelo dia. */
+  /** Motivo da RN003 exibido em cada divisão, indexado pelo dia. */
   readonly repeticoes = signal<Record<string, string>>({});
   readonly alteracao = computed(() => this.plano() !== null);
   alunoEscolhido = '';
@@ -55,7 +55,7 @@ export class PlanoFormularioComponent {
       this.alunoEscolhido = plano.aluno;
       this.nome = plano.nome;
       this.frequencia = plano.frequenciaSemanal;
-      this.treinos.set(plano.treinos.map((treino) => ({ ...treino, exercicioEscolhido: '' })));
+      this.divisoes.set(plano.divisoes.map((divisao) => ({ ...divisao, exercicioEscolhido: '' })));
     } else {
       this.alunoEscolhido = this.rota.snapshot.queryParamMap.get('aluno') ?? '';
     }
@@ -63,24 +63,24 @@ export class PlanoFormularioComponent {
   }
 
   diaSelecionado(dia: DiaSemana) {
-    return this.treinos().some((treino) => treino.dia === dia);
+    return this.divisoes().some((divisao) => divisao.dia === dia);
   }
 
   alternarDia(dia: DiaSemana) {
     if (this.diaSelecionado(dia)) {
-      this.treinos.set(this.treinos().filter((treino) => treino.dia !== dia));
+      this.divisoes.set(this.divisoes().filter((divisao) => divisao.dia !== dia));
       return;
     }
-    const novo: TreinoEdicao = {
-      nome: `Treino de ${ROTULOS_DIA[dia]}`,
+    const novo: DivisaoTreinoEdicao = {
+      nome: `Divisão de ${ROTULOS_DIA[dia]}`,
       dia,
       objetivo: 'HIPERTROFIA',
       series: [],
       exercicioEscolhido: '',
     };
     const ordem = this.formulario().dias;
-    this.treinos.set(
-      [...this.treinos(), novo].sort((a, b) => ordem.indexOf(a.dia) - ordem.indexOf(b.dia)),
+    this.divisoes.set(
+      [...this.divisoes(), novo].sort((a, b) => ordem.indexOf(a.dia) - ordem.indexOf(b.dia)),
     );
   }
 
@@ -96,38 +96,38 @@ export class PlanoFormularioComponent {
     );
   }
 
-  adicionarExercicio(treino: TreinoEdicao) {
-    if (!treino.exercicioEscolhido) return;
-    // RN003: o mesmo exercício não pode se repetir no treino
-    const repetido = treino.series.some((serie) => serie.exercicio === treino.exercicioEscolhido);
+  adicionarExercicio(divisao: DivisaoTreinoEdicao) {
+    if (!divisao.exercicioEscolhido) return;
+    // RN003: o mesmo exercício não pode se repetir na divisão
+    const repetido = divisao.series.some((serie) => serie.exercicio === divisao.exercicioEscolhido);
     const motivo = repetido
-      ? `O exercício ${this.nomeExercicio(treino.exercicioEscolhido)} já faz parte do treino ${treino.nome}`
+      ? `O exercício ${this.nomeExercicio(divisao.exercicioEscolhido)} já faz parte do divisao ${divisao.nome}`
       : '';
-    this.repeticoes.set({ ...this.repeticoes(), [treino.dia]: motivo });
+    this.repeticoes.set({ ...this.repeticoes(), [divisao.dia]: motivo });
     if (repetido) return;
-    const faixa = this.faixa(treino.objetivo);
-    treino.series.push({
-      exercicio: treino.exercicioEscolhido,
+    const faixa = this.faixa(divisao.objetivo);
+    divisao.series.push({
+      exercicio: divisao.exercicioEscolhido,
       quantidade: faixa.seriesMinimas,
       repeticoesMinimas: faixa.repeticoesMinimas,
       repeticoesMaximas: faixa.repeticoesMaximas,
       carga: 0,
       intervaloSegundos: INTERVALO_PADRAO,
     });
-    treino.exercicioEscolhido = '';
-    this.treinos.set([...this.treinos()]);
+    divisao.exercicioEscolhido = '';
+    this.divisoes.set([...this.divisoes()]);
   }
 
-  removerExercicio(treino: TreinoEdicao, exercicio: string) {
-    treino.series = treino.series.filter((serie) => serie.exercicio !== exercicio);
-    this.treinos.set([...this.treinos()]);
+  removerExercicio(divisao: DivisaoTreinoEdicao, exercicio: string) {
+    divisao.series = divisao.series.filter((serie) => serie.exercicio !== exercicio);
+    this.divisoes.set([...this.divisoes()]);
   }
 
   private montarEnvio(): PlanoEnvio {
     return {
       nome: this.nome,
       frequenciaSemanal: this.frequencia,
-      treinos: this.treinos().map(({ exercicioEscolhido, ...treino }) => treino),
+      divisoes: this.divisoes().map(({ exercicioEscolhido, ...divisao }) => divisao),
     };
   }
 

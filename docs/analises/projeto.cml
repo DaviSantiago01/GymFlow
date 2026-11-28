@@ -1,0 +1,441 @@
+import "../compartilhado/projeto.cml"
+import "../matricula/projeto.cml"
+import "../equipe/projeto.cml"
+import "../treinamento/projeto.cml"
+
+ContextMap {
+	contains analises, treinamento, equipe, matricula, compartilhado
+
+	analises [D,CF]<-[U,OHS,PL] compartilhado
+	analises [D,ACL]<-[U,OHS] matricula
+	analises [D,ACL]<-[U,OHS] equipe
+	analises [D,ACL]<-[U,OHS] treinamento
+}
+
+BoundedContext analises implements analises {
+	domainVisionStatement = "Relatórios de desempenho, metas da academia e recomendações personalizadas para cada aluno."
+	responsibilities = "Relatórios de desempenho", "Metas da academia", "Perfil do aluno", "Aulas coletivas", "Recomendações personalizadas"
+
+	Module analises {
+		Aggregate Relatorio {
+			Entity Relatorio {
+				aggregateRoot
+				- RelatorioIdentificador identificador key
+				- TipoRelatorio tipo
+				- PeriodoAnalise periodo
+				- Agrupamento agrupamento
+				- FiltrosRelatorio filtros
+				boolean comparar
+				DateTime geracao
+				String usuario
+				String usuarioNome
+				- Autorizacao perfil
+				int versao
+				- RelatorioIdentificador anterior nullable
+				- SituacaoRelatorio situacao
+				- ConteudoRelatorio conteudo
+				def @Relatorio novaVersao(@ConteudoRelatorio novoConteudo, DateTime agora, String novoUsuario, String novoNome, @Autorizacao novoPerfil);
+				def @Relatorio substituir();
+
+				Repository IRelatorioRepositorio {
+					@Relatorio bloquear(@RelatorioIdentificador identificador);
+				}
+			}
+			enum Agrupamento {
+				DIA, SEMANA, MES
+			}
+			Service AnaliseAcademia {
+				@AnaliseAcademia filtrar(@FiltrosRelatorio filtros);
+				boolean ativo(String aluno, Date data);
+				List<String> ativosEm(Date data);
+				String classificar(String matricula);
+				List<String> iniciadas(@PeriodoAnalise periodo, String tipo);
+				List<String> evasoes(@PeriodoAnalise periodo);
+				BigDecimal taxaEvasao(@PeriodoAnalise periodo);
+				BigDecimal taxaRenovacao(@PeriodoAnalise periodo);
+				String movimento(@PeriodoAnalise periodo);
+				BigDecimal frequenciaMedia(@PeriodoAnalise periodo);
+				int presencas(@PeriodoAnalise periodo);
+				BigDecimal receitaLiquida(@PeriodoAnalise periodo);
+				String financeiro(@PeriodoAnalise periodo);
+				BigDecimal taxaInadimplencia(@PeriodoAnalise periodo);
+				String ocupacao(@PeriodoAnalise periodo);
+				List<String> personais(@PeriodoAnalise periodo, List<String> emRisco);
+				List<String> alunosEmRisco(@PeriodoAnalise periodo);
+				BigDecimal valor(@IndicadorAcademia indicador, @PeriodoAnalise periodo);
+				boolean possuiDados(@PeriodoAnalise periodo);
+				String resumo(@PeriodoAnalise periodo);
+				List<String> grupos(@PeriodoAnalise periodo, @Agrupamento agrupamento);
+				List<String> resultadosPorPlano(@PeriodoAnalise periodo);
+			}
+			ValueObject ConteudoRelatorio {
+				String resumo
+				List<String> indicadores
+				List<String> grupos
+				String movimento nullable
+				List<String> planos
+				String ocupacao nullable
+				String financeiro nullable
+				List<String> personais
+				List<String> alunosEmRisco
+				List<String> metas
+				def String buscarIndicador(@IndicadorAcademia indicador);
+			}
+			ValueObject DadosAcademia {
+				List<String> matriculas
+				List<String> trancamentos
+				List<String> entradas
+				List<String> mensalidades
+				List<String> aulas
+				List<String> estacionamento
+				List<String> planosTreino
+				List<String> execucoes
+				List<String> metasAtingidas
+				List<String> alunos
+				List<String> personais
+				List<String> planos
+			}
+			Service ExportacaoRelatorio {
+			}
+			ValueObject FiltrosRelatorio {
+				- PlanoIdentificador plano nullable
+				String modalidade nullable
+				- PersonalIdentificador personal nullable
+				- AulaColetivaIdentificador aula nullable
+				def void validarPara(@TipoRelatorio tipo);
+				def @FiltrosRelatorio comPersonal(@PersonalIdentificador responsavel);
+				def boolean vazio();
+			}
+			Service GeradorConteudo {
+				@ConteudoRelatorio gerar(@TipoRelatorio tipo, @Agrupamento agrupamento, List<@MetaAcademia> metas);
+			}
+			enum IndicadorAcademia {
+				ALUNOS_ATIVOS, NOVAS_MATRICULAS, REATIVACOES, FREQUENCIA_MEDIA, TAXA_EVASAO, TAXA_RENOVACAO, RECEITA_LIQUIDA, TAXA_INADIMPLENCIA, ALUNOS_EM_RISCO
+			}
+			Service MascaraDadosPessoais {
+			}
+			ValueObject PainelAcademia {
+				- PeriodoAnalise periodo
+				- PeriodoAnalise anterior
+				- ConteudoRelatorio conteudo
+				List<String> alunosAtivos
+				List<String> metas
+			}
+			ValueObject PeriodoAnalise {
+				Date inicio
+				Date fim
+				def long dias();
+				def BigDecimal semanas();
+				def @PeriodoAnalise anterior();
+				def boolean contem(Date data);
+				def @PeriodoAnalise intersecao(Date outroInicio, Date outroFim);
+			}
+			ValueObject RelatorioIdentificador {
+				String valor
+			}
+			Service RelatorioServico {
+				@Relatorio gerar(@TipoRelatorio tipo, Date inicio, Date fim, @Agrupamento agrupamento, @FiltrosRelatorio filtros, boolean comparar);
+				String verificar(@TipoRelatorio tipo, Date inicio, Date fim, @Agrupamento agrupamento, @FiltrosRelatorio filtros);
+				@Relatorio gerarNovaVersao(@RelatorioIdentificador identificador);
+				List<String> alteracoesAposGeracao(@RelatorioIdentificador identificador);
+				@PainelAcademia painel(String mes);
+			}
+			enum SentidoIndicador {
+				MAIOR_MELHOR, MENOR_MELHOR
+			}
+			enum SituacaoRelatorio {
+				ATUAL, SUBSTITUIDO
+			}
+			enum TipoFiltro {
+				PLANO, MODALIDADE, PERSONAL, AULA_COLETIVA
+			}
+			enum TipoRelatorio {
+				DESEMPENHO_GERAL, MATRICULAS_EVASAO, FREQUENCIA_OCUPACAO, RECEITA_INADIMPLENCIA, DESEMPENHO_PERSONAIS, RISCO_EVASAO, ADESAO_TREINOS, METAS_ACADEMIA
+			}
+			ValueObject Variacao {
+				BigDecimal absoluta
+				BigDecimal percentual nullable
+				String resultado
+			}
+			Service IFonteDadosRelatorio {
+				@DadosAcademia carregar(Date desde, Date ate);
+				List<String> modalidades();
+				String nomeDoUsuario(String usuario);
+				List<String> alteracoesApos(@PeriodoAnalise periodo, DateTime geracao);
+			}
+		}
+
+		Aggregate MetaAcademia {
+			Entity MetaAcademia {
+				aggregateRoot
+				- MetaAcademiaIdentificador identificador key
+				- IndicadorAcademia indicador
+				BigDecimal valorDesejado
+				Date inicio
+				Date fim
+				- SituacaoMetaAcademia situacao
+				DateTime criacao
+				String responsavel
+				def @MetaAcademia encerrar();
+				def @MetaAcademia substituir();
+				def boolean ativa();
+				def boolean sobrepoe(Date outroInicio, Date outroFim);
+				def @PeriodoAnalise periodo();
+				def @PeriodoAnalise periodoApuradoAte(Date hoje);
+				def String cumprimento(BigDecimal realizado);
+
+				Repository IMetaAcademiaRepositorio {
+					@MetaAcademia bloquear(@MetaAcademiaIdentificador identificador);
+					boolean existeAtivaSobreposta(@IndicadorAcademia indicador, Date inicio, Date fim, @MetaAcademiaIdentificador ignorada);
+					List<@MetaAcademia> buscarVigentes(Date inicio, Date fim);
+				}
+			}
+			ValueObject MetaAcademiaIdentificador {
+				String valor
+			}
+			Service MetaAcademiaServico {
+				@MetaAcademia cadastrar(@IndicadorAcademia indicador, BigDecimal valorDesejado, Date inicio, Date fim);
+				@MetaAcademia encerrar(@MetaAcademiaIdentificador identificador);
+				@MetaAcademia substituir(@MetaAcademiaIdentificador identificador, BigDecimal valorDesejado, Date inicio, Date fim);
+			}
+			enum SituacaoMetaAcademia {
+				ATIVA, ENCERRADA, SUBSTITUIDA
+			}
+		}
+
+		Aggregate Recomendacao {
+			Entity Recomendacao {
+				aggregateRoot
+				- RecomendacaoIdentificador identificador key
+				- AlunoIdentificador aluno
+				- CriterioRecomendacao criterio
+				String item
+				String titulo
+				String descricao
+				String justificativa
+				- List<Evidencia> evidencias
+				- ReferenciasRecomendacao referencias
+				- SugestaoSubstituicao sugestao nullable
+				DateTime geracao
+				Date validade
+				- SituacaoRecomendacao situacao
+				- RespostaRecomendacao resposta nullable
+				- PlanoDeTreinoIdentificador planoGerado nullable
+				DateTime ciencia nullable
+				def boolean vencidaEm(Date hoje);
+				def @Recomendacao expirar(Date hoje);
+				def @Recomendacao aceitar(@AlunoIdentificador respondente, String nome, DateTime agora, Date hoje);
+				def @Recomendacao recusar(@AlunoIdentificador respondente, String nome, String motivo, DateTime agora, Date hoje);
+				def @Recomendacao aprovar(@PersonalIdentificador personal, String nome, String ajuste, @PlanoDeTreinoIdentificador novaVersao, DateTime agora, Date hoje);
+				def @Recomendacao rejeitar(@PersonalIdentificador personal, String nome, String motivo, DateTime agora, Date hoje);
+				def @Recomendacao registrarCiencia(@AlunoIdentificador respondente, DateTime agora);
+				def boolean visivelAoAluno(Date hoje);
+
+				Repository IRecomendacaoRepositorio {
+					@Recomendacao bloquear(@RecomendacaoIdentificador identificador);
+					List<@Recomendacao> buscarPorAluno(@AlunoIdentificador aluno);
+					List<@RecomendacaoIdentificador> buscarVencidas(Date hoje, int limite);
+				}
+			}
+			enum CategoriaRecomendacao {
+				ACOMPANHAMENTO_FISICO, FREQUENCIA_HORARIOS, AJUSTES_TREINO, AULAS_COLETIVAS, PLANOS_SERVICOS
+			}
+			ValueObject ContextoRecomendacao {
+				- PerfilAluno perfil
+				Date hoje
+				- PlanoDeTreino planoAtivo nullable
+				String execucoes
+				- List<AvaliacaoFisica> avaliacoes
+				- List<Meta> metasAtivas
+				List<DateTime> entradasDoAluno
+				List<DateTime> entradasDaAcademia
+				- List<ExercicioClassificado> catalogo
+				- List<AulaColetiva> aulas
+				- List<AulaColetiva> inscricoes
+				- Plano planoContratado nullable
+				Date inicioAdesao nullable
+				- List<Plano> planosAtivos
+				def @ExercicioClassificado classificacao(@ExercicioIdentificador exercicio);
+			}
+			enum CriterioRecomendacao {
+				REAVALIACAO_FISICA, REENGAJAMENTO, SUBSTITUICAO_EXERCICIO, REVISAO_PLANO, AULA_COMPATIVEL, OFERTA_PLANO
+			}
+			ValueObject Evidencia {
+				String rotulo
+				BigDecimal valor
+				boolean destaque
+			}
+			ValueObject ExercicioClassificado {
+				- ExercicioIdentificador exercicio
+				String nome
+				- CategoriaExercicio grupoMuscular
+				- NivelExperiencia nivel
+				- List<ObjetivoAluno> objetivos
+				- List<RegiaoCorporal> contraindicacoes
+				def String incompatibilidadeCom(@PerfilAluno perfil);
+			}
+			Service MotorRecomendacoes {
+				List<@Recomendacao> gerar();
+			}
+			Service PriorizacaoRecomendacoes {
+				int prioridade(@CategoriaRecomendacao categoria);
+				List<@Recomendacao> ordenar(List<@Recomendacao> visiveis);
+				List<String> taxas();
+			}
+			ValueObject RecomendacaoIdentificador {
+				String valor
+			}
+			Service RecomendacaoServico {
+				List<@Recomendacao> gerar();
+				List<@Recomendacao> listarVisiveis();
+				List<String> taxasDeAceitacao(@AlunoIdentificador aluno);
+				@Recomendacao aceitar(@RecomendacaoIdentificador identificador);
+				@Recomendacao recusar(@RecomendacaoIdentificador identificador, String motivo);
+				@Recomendacao registrarCiencia(@RecomendacaoIdentificador identificador);
+				@Recomendacao aprovar(@RecomendacaoIdentificador identificador, @SugestaoSubstituicao ajustada, String observacao);
+				@Recomendacao rejeitar(@RecomendacaoIdentificador identificador, String motivo);
+				@ResumoAluno resumo(@AlunoIdentificador aluno);
+				@ResumoAluno meuResumo();
+				List<@ExercicioClassificado> alternativas(@RecomendacaoIdentificador identificador);
+				@PerfilAluno perfil(@AlunoIdentificador aluno);
+			}
+			ValueObject ReferenciasRecomendacao {
+				- PersonalIdentificador personal nullable
+				- PlanoDeTreinoIdentificador planoTreino nullable
+				- AulaColetivaIdentificador aula nullable
+				- PlanoIdentificador plano nullable
+			}
+			ValueObject RespostaRecomendacao {
+				DateTime instante
+				String respondente
+				String motivo nullable
+				String ajuste nullable
+			}
+			ValueObject ResumoAluno {
+				String aluno
+				String nome
+				boolean matriculaAtiva
+				String plano nullable
+			}
+			enum SituacaoRecomendacao {
+				AGUARDANDO_APROVACAO, PENDENTE, APROVADA, ACEITA, RECUSADA, REJEITADA, EXPIRADA
+			}
+			ValueObject SugestaoSubstituicao {
+				- ExercicioIdentificador exercicioAtual
+				- ExercicioIdentificador exercicioSugerido
+				int series
+				int repeticoesMinimas
+				int repeticoesMaximas
+				BigDecimal carga
+				int intervaloSegundos
+				def @Serie paraSerie();
+			}
+			Service ICatalogoRecomendacaoRepositorio {
+				List<@ExercicioClassificado> exerciciosClassificados();
+				List<DateTime> entradasDoAluno(@AlunoIdentificador aluno, Date desde);
+				List<DateTime> entradasDaAcademia(Date desde, Date ate);
+				List<@Plano> planosAtivos();
+			}
+		}
+
+		Aggregate PerfilAluno {
+			Entity PerfilAluno {
+				aggregateRoot
+				- AlunoIdentificador aluno
+				- ObjetivoAluno objetivo nullable
+				- NivelExperiencia nivel nullable
+				- Disponibilidade disponibilidade nullable
+				- List<RestricaoFisica> restricoes
+				- List<CategoriaRecomendacao> categoriasDesativadas
+				DateTime atualizacao
+				def @PerfilAluno atualizarDadosDeTreino(@ObjetivoAluno novoObjetivo, @NivelExperiencia novoNivel, @Disponibilidade novaDisponibilidade, DateTime agora);
+				def @PerfilAluno registrarRestricao(@RegiaoCorporal regiao, String descricao, Date hoje, DateTime agora);
+				def @PerfilAluno removerRestricao(@RegiaoCorporal regiao, DateTime agora);
+				def @PerfilAluno definirPreferencias(List<@CategoriaRecomendacao> desativadas, DateTime agora);
+				def boolean completo();
+				def List<String> camposPendentes();
+				def boolean aceita(@CategoriaRecomendacao categoria);
+				def @RestricaoFisica restricaoConflitante(List<@RegiaoCorporal> contraindicacoes);
+
+				Repository IPerfilAlunoRepositorio {
+				}
+			}
+			ValueObject Disponibilidade {
+				- List<DiaSemana> dias
+				String inicio
+				String fim
+				def int diasPorSemana();
+				def boolean comporta(@DiaSemana dia, String inicioCompromisso, String fimCompromisso);
+			}
+			enum NivelExperiencia {
+				INICIANTE, INTERMEDIARIO, AVANCADO
+			}
+			enum ObjetivoAluno {
+				HIPERTROFIA, EMAGRECIMENTO, CONDICIONAMENTO
+			}
+			ValueObject PerfilAlunoIdentificador {
+				String valor
+			}
+			Service PerfilAlunoServico {
+				@PerfilAluno consultar(@AlunoIdentificador aluno);
+				@PerfilAluno meuPerfil();
+				@PerfilAluno salvarDadosDeTreino(String objetivo, String nivel, List<String> dias, String inicio, String fim);
+				@PerfilAluno registrarRestricao(String regiao, String descricao);
+				@PerfilAluno removerRestricao(String regiao);
+				@PerfilAluno salvarPreferencias(List<String> categoriasDesativadas);
+			}
+			enum RegiaoCorporal {
+				JOELHO, OMBRO, COLUNA, PUNHO, COTOVELO, QUADRIL, TORNOZELO
+			}
+			ValueObject RestricaoFisica {
+				- RegiaoCorporal regiao
+				String descricao
+				Date registro
+			}
+		}
+
+		Aggregate AulaColetiva {
+			Entity AulaColetiva {
+				aggregateRoot
+				- AulaColetivaIdentificador identificador key
+				String nome
+				String modalidade
+				String instrutor
+				String sala
+				- DiaSemana dia
+				String inicio
+				String fim
+				int capacidade
+				- NivelExperiencia nivel
+				- ImpactoAula impacto
+				- List<ObjetivoAluno> objetivos
+				- List<RegiaoCorporal> contraindicacoes
+				boolean ativa
+				- List<AlunoIdentificador> inscritos
+				def int vagas();
+				def boolean possuiVaga();
+				def boolean inscrito(@AlunoIdentificador aluno);
+				def boolean conflitaCom(@AulaColetiva outra);
+				def @AulaColetiva inscrever(@AlunoIdentificador aluno);
+				def String incompatibilidadeCom(@PerfilAluno perfil, List<@AulaColetiva> inscricoesDoAluno);
+
+				Repository IAulaColetivaRepositorio {
+					@AulaColetiva bloquear(@AulaColetivaIdentificador identificador);
+					List<@AulaColetiva> buscarAtivas();
+					List<@AulaColetiva> buscarInscricoesDoAluno(@AlunoIdentificador aluno);
+				}
+			}
+			ValueObject AulaColetivaIdentificador {
+				String valor
+			}
+			Service AulaColetivaServico {
+				@AulaColetiva inscrever(@AulaColetivaIdentificador identificador);
+				List<@AulaColetiva> listar();
+				List<@AulaColetiva> minhasInscricoes();
+			}
+			enum ImpactoAula {
+				BAIXO, MODERADO, ALTO
+			}
+		}
+	}
+}

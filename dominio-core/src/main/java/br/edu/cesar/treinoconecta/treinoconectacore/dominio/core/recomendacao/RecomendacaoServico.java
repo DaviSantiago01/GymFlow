@@ -32,7 +32,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.plano.spi.IPlan
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Serie;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.SituacaoPlano;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Treino;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.DivisaoTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.spi.IPlanoDeTreinoRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.recomendacao.spi.ICatalogoRecomendacaoRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.recomendacao.spi.IRecomendacaoRepositorio;
@@ -181,7 +181,7 @@ public final class RecomendacaoServico
         Optional<PlanoDeTreino> planoAtivo = planosDeTreino.existeAtivoPorAluno(aluno)
                 ? Optional.of(planosDeTreino.buscarAtivoPorAluno(aluno)) : Optional.empty();
         var execucoesPorExercicio = new HashMap<ExercicioIdentificador, List<ExecucaoDeExercicio>>();
-        planoAtivo.ifPresent(plano -> plano.getTreinos().forEach(treino -> treino.series().forEach(serie -> execucoesPorExercicio
+        planoAtivo.ifPresent(plano -> plano.getDivisoes().forEach(divisao -> divisao.series().forEach(serie -> execucoesPorExercicio
                 .put(serie.exercicio(), execucoes.buscarPorAlunoEExercicio(aluno, serie.exercicio())))));
         var desde = hoje.minusWeeks(ParametrosRecomendacao.SEMANAS_EXIBIDAS_NA_JUSTIFICATIVA + 1);
         return new ContextoRecomendacao(perfil, hoje, planoAtivo, execucoesPorExercicio,
@@ -304,7 +304,7 @@ public final class RecomendacaoServico
     }
 
     private void validarSubstituto(PlanoDeTreino plano, SugestaoSubstituicao sugestao, PerfilAluno perfil) {
-        boolean noPlano = plano.getTreinos().stream().anyMatch(treino -> treino.existeSerie(sugestao.exercicioAtual()));
+        boolean noPlano = plano.getDivisoes().stream().anyMatch(divisao -> divisao.existeSerie(sugestao.exercicioAtual()));
         Validate.validState(noPlano, EXERCICIO_FORA_DO_PLANO);
         var classificados = catalogo.exerciciosClassificados();
         var atual = classificados.stream().filter(item -> item.exercicio().equals(sugestao.exercicioAtual())).findFirst();
@@ -313,23 +313,23 @@ public final class RecomendacaoServico
         Validate.isTrue(substituto.isPresent() && atual.isPresent(), SUBSTITUTO_INVALIDO_MODELO, SUBSTITUTO_SEM_CLASSIFICACAO);
         Validate.isTrue(substituto.get().grupoMuscular() == atual.get().grupoMuscular(), SUBSTITUTO_INVALIDO_MODELO,
                 SUBSTITUTO_GRUPO_DIFERENTE);
-        Validate.isTrue(plano.getTreinos().stream().noneMatch(treino -> treino.existeSerie(sugestao.exercicioSugerido())),
+        Validate.isTrue(plano.getDivisoes().stream().noneMatch(divisao -> divisao.existeSerie(sugestao.exercicioSugerido())),
                 SUBSTITUTO_INVALIDO_MODELO, SUBSTITUTO_JA_NO_PLANO);
         substituto.get().incompatibilidadeCom(perfil).ifPresent(motivo -> {
             throw new IllegalArgumentException(SUBSTITUTO_INVALIDO_MODELO.formatted(motivo.toLowerCase()));
         });
     }
 
-    private static List<Treino> treinosComSubstituicao(PlanoDeTreino plano, SugestaoSubstituicao sugestao) {
-        var treinos = new ArrayList<Treino>();
-        for (var treino : plano.getTreinos()) {
+    private static List<DivisaoTreino> treinosComSubstituicao(PlanoDeTreino plano, SugestaoSubstituicao sugestao) {
+        var divisoes = new ArrayList<DivisaoTreino>();
+        for (var divisao : plano.getDivisoes()) {
             var series = new ArrayList<Serie>();
-            for (var serie : treino.series()) {
+            for (var serie : divisao.series()) {
                 series.add(serie.exercicio().equals(sugestao.exercicioAtual()) ? sugestao.paraSerie() : serie);
             }
-            treinos.add(new Treino(treino.nome(), treino.dia(), treino.objetivo(), series));
+            divisoes.add(new DivisaoTreino(divisao.nome(), divisao.dia(), divisao.objetivo(), series));
         }
-        return treinos;
+        return divisoes;
     }
 
     private static Optional<String> descreverAjuste(SugestaoSubstituicao original, SugestaoSubstituicao aprovada) {
@@ -384,7 +384,7 @@ public final class RecomendacaoServico
             var personal = personais.buscarPorIdentificador(ativo.getPersonal());
             plano = Optional.of(new ResumoAluno.PlanoTreinoResumido(ativo.getIdentificador().orElseThrow().toString(),
                     ativo.getNome(), ativo.getVersao(), ativo.getPersonal().toString(), personal.getNome(),
-                    ativo.getFrequenciaSemanal(), ativo.getTreinos().stream().map(Treino::dia).sorted().toList()));
+                    ativo.getFrequenciaSemanal(), ativo.getDivisoes().stream().map(DivisaoTreino::dia).sorted().toList()));
         }
         return new ResumoAluno(aluno.toString(), dados.getNome(), adesoes.buscarAtivaDoAluno(aluno).isPresent(), plano);
     }
@@ -410,7 +410,7 @@ public final class RecomendacaoServico
             return List.of();
         }
         return classificados.stream().filter(item -> item.grupoMuscular() == atual.get().grupoMuscular())
-                .filter(item -> plano.getTreinos().stream().noneMatch(treino -> treino.existeSerie(item.exercicio())))
+                .filter(item -> plano.getDivisoes().stream().noneMatch(divisao -> divisao.existeSerie(item.exercicio())))
                 .filter(item -> item.incompatibilidadeCom(perfil).isEmpty()).toList();
     }
 

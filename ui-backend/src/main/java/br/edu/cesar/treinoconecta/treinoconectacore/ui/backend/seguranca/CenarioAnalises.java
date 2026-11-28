@@ -27,13 +27,15 @@ public class CenarioAnalises {
     private final TransactionTemplate transacao;
     private final CenarioDemonstracao cenario;
     private final Environment ambiente;
+    private final CargaDemonstracao carga;
 
     public CenarioAnalises(JdbcTemplate banco, PlatformTransactionManager gerenciador, CenarioDemonstracao cenario,
-            Environment ambiente) {
+            Environment ambiente, CargaDemonstracao carga) {
         this.banco = Objects.requireNonNull(banco);
         this.transacao = new TransactionTemplate(Objects.requireNonNull(gerenciador));
         this.cenario = Objects.requireNonNull(cenario);
         this.ambiente = Objects.requireNonNull(ambiente);
+        this.carga = Objects.requireNonNull(carga);
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -44,6 +46,7 @@ public class CenarioAnalises {
             carregarUmaVez("gymflow-academia", "demonstracao/academia.sql");
             completarContatos();
         }
+        carga.carregar();
     }
 
     /** CPF e telefone fictícios para os alunos de exemplo, usados na exportação mascarada dos relatórios. */

@@ -52,7 +52,7 @@ public class PlanoDeTreinoControlador extends
 
     @PostMapping("criar")
     public PlanoDeTreinoDetalhe criar(@RequestBody PlanoDeTreinoRequisicao requisicao) {
-        var plano = servico.criar(requisicao.aluno(), requisicao.nome(), requisicao.frequenciaSemanal(), requisicao.treinos());
+        var plano = servico.criar(requisicao.aluno(), requisicao.nome(), requisicao.frequenciaSemanal(), requisicao.divisoes());
         return consultas.detalhe(plano.getIdentificador().orElseThrow());
     }
 
@@ -71,7 +71,7 @@ public class PlanoDeTreinoControlador extends
     @PostMapping("{identificador}/revisar")
     public PlanoDeTreinoDetalhe revisar(@PathVariable PlanoDeTreinoIdentificador identificador,
             @RequestBody RevisaoPlanoRequisicao requisicao) {
-        var plano = servico.revisar(identificador, requisicao.nome(), requisicao.frequenciaSemanal(), requisicao.treinos());
+        var plano = servico.revisar(identificador, requisicao.nome(), requisicao.frequenciaSemanal(), requisicao.divisoes());
         return consultas.detalhe(plano.getIdentificador().orElseThrow());
     }
 

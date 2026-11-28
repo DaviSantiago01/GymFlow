@@ -11,8 +11,8 @@ Funcionalidade: Prescrição de planos de treino
     E que existe o exercício "2" chamado "Agachamento"
 
   Cenário: RN001 - Plano criado pertence a um único aluno
-    Dado um treino "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
-    E no treino "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
+    E na divisão "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
     Quando eu criar o plano "Hipertrofia" para o aluno "1" com frequência 1
     Então o plano pertence ao aluno "1"
     E a situação do plano é "RASCUNHO"
@@ -22,37 +22,37 @@ Funcionalidade: Prescrição de planos de treino
     Então o plano é rejeitado por aluno inexistente
 
   Cenário: RN002 - Plano completo é ativado
-    Dado um rascunho do aluno "1" com o treino "A" na "SEGUNDA" e frequência 1
+    Dado um rascunho do aluno "1" com a divisão "A" na "SEGUNDA" e frequência 1
     Quando eu ativar o plano
     Então a situação do plano é "ATIVO"
 
-  Cenário: RN002 - Plano sem treinos não é ativado
+  Cenário: RN002 - Plano sem divisões não é ativado
     Dado um rascunho vazio do aluno "1" com frequência 1
     Quando eu ativar o plano
     Então o plano é rejeitado com a mensagem de plano vazio
 
-  Cenário: RN002 - Treino sem exercícios impede a ativação
-    Dado um rascunho do aluno "1" com o treino sem exercícios "A" na "SEGUNDA" e frequência 1
+  Cenário: RN002 - Divisão sem exercícios impede a ativação
+    Dado um rascunho do aluno "1" com a divisão sem exercícios "A" na "SEGUNDA" e frequência 1
     Quando eu ativar o plano
-    Então o plano é rejeitado com a mensagem de treino sem exercícios "A"
+    Então o plano é rejeitado com a mensagem de divisão sem exercícios "A"
 
-  Cenário: RN003 - Exercício repetido no mesmo treino é impedido com o motivo
-    Dado um treino "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
-    E no treino "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
-    Quando eu incluir no treino "A" o exercício "1" com 3 séries, de 8 a 12 repetições, carga "30" e intervalo 60
-    Então o plano é rejeitado com a mensagem de exercício "Supino reto" repetido no treino "A"
+  Cenário: RN003 - Exercício repetido na mesma divisão é impedido com o motivo
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
+    E na divisão "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
+    Quando eu incluir na divisão "A" o exercício "1" com 3 séries, de 8 a 12 repetições, carga "30" e intervalo 60
+    Então o plano é rejeitado com a mensagem de exercício "Supino reto" repetido na divisão "A"
 
-  Cenário: RN003 - O mesmo exercício pode estar em treinos diferentes
-    Dado um treino "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
-    E um treino "B" na "QUARTA" com objetivo "HIPERTROFIA"
-    E no treino "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
-    E no treino "B" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
+  Cenário: RN003 - O mesmo exercício pode estar em divisões diferentes
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
+    E uma divisão "B" na "QUARTA" com objetivo "HIPERTROFIA"
+    E na divisão "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
+    E na divisão "B" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
     Quando eu criar o plano "Hipertrofia" para o aluno "1" com frequência 2
     Então a situação do plano é "RASCUNHO"
 
   Esquema do Cenário: RN004 - Valores inválidos da prescrição são rejeitados
-    Dado um treino "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
-    Quando eu incluir no treino "A" o exercício "1" com <series> séries, de <minimo> a <maximo> repetições, carga "<carga>" e intervalo <intervalo>
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
+    Quando eu incluir na divisão "A" o exercício "1" com <series> séries, de <minimo> a <maximo> repetições, carga "<carga>" e intervalo <intervalo>
     Então o plano é rejeitado com a mensagem "<mensagem>"
 
     Exemplos:
@@ -65,8 +65,8 @@ Funcionalidade: Prescrição de planos de treino
       | 4      | 8      | 12     | 40    | 301       | O intervalo deve estar entre 15 e 300 segundos                      |
 
   Esquema do Cenário: RN004 - Valores no limite da academia são aceitos
-    Dado um treino "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
-    E no treino "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "<carga>" e intervalo <intervalo>
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
+    E na divisão "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "<carga>" e intervalo <intervalo>
     Quando eu criar o plano "Hipertrofia" para o aluno "1" com frequência 1
     Então a situação do plano é "RASCUNHO"
 
@@ -77,13 +77,13 @@ Funcionalidade: Prescrição de planos de treino
 
   Cenário: RN011 - Aluno com plano ativo não ativa outro
     Dado um plano ativo do aluno "1" sob responsabilidade do personal "1"
-    E um rascunho do aluno "1" com o treino "A" na "SEGUNDA" e frequência 1
+    E um rascunho do aluno "1" com a divisão "A" na "SEGUNDA" e frequência 1
     Quando eu ativar o plano
     Então o plano é rejeitado com a mensagem de plano ativo existente
 
   Cenário: RN011 - Novo plano substitui o plano ativo
     Dado um plano ativo do aluno "1" sob responsabilidade do personal "1"
-    E um rascunho do aluno "1" com o treino "A" na "SEGUNDA" e frequência 1
+    E um rascunho do aluno "1" com a divisão "A" na "SEGUNDA" e frequência 1
     Quando eu substituir o plano atual pelo rascunho
     Então a situação do plano é "ATIVO"
     E a situação do plano anterior é "SUBSTITUIDO"
@@ -111,22 +111,22 @@ Funcionalidade: Prescrição de planos de treino
     E a exclusão do plano não é autorizada
 
   Cenário: RN016 - Frequência diferente dos dias cadastrados impede a ativação
-    Dado um rascunho do aluno "1" com o treino "A" na "SEGUNDA" e frequência 3
+    Dado um rascunho do aluno "1" com a divisão "A" na "SEGUNDA" e frequência 3
     Quando eu ativar o plano
     Então o plano é rejeitado com a mensagem de frequência divergente de 3 para 1
 
   Cenário: RN016 - Frequência igual aos dias cadastrados permite a ativação
-    Dado um treino "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
-    E um treino "B" na "QUARTA" com objetivo "HIPERTROFIA"
-    E no treino "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
-    E no treino "B" o exercício "2" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "HIPERTROFIA"
+    E uma divisão "B" na "QUARTA" com objetivo "HIPERTROFIA"
+    E na divisão "A" o exercício "1" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
+    E na divisão "B" o exercício "2" com 4 séries, de 8 a 12 repetições, carga "40" e intervalo 60
     Quando eu criar o plano "Hipertrofia" para o aluno "1" com frequência 2
     E eu ativar o plano
     Então a situação do plano é "ATIVO"
 
   Esquema do Cenário: RN017 - Valores fora da faixa do objetivo são rejeitados
-    Dado um treino "A" na "SEGUNDA" com objetivo "<objetivo>"
-    Quando eu incluir no treino "A" o exercício "1" com <series> séries, de <minimo> a <maximo> repetições, carga "40" e intervalo 60
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "<objetivo>"
+    Quando eu incluir na divisão "A" o exercício "1" com <series> séries, de <minimo> a <maximo> repetições, carga "40" e intervalo 60
     Então o plano é rejeitado com a mensagem "<mensagem>"
 
     Exemplos:
@@ -139,8 +139,8 @@ Funcionalidade: Prescrição de planos de treino
       | RESISTENCIA | 3      | 12     | 21     | O objetivo RESISTENCIA exige de 12 a 20 repetições |
 
   Esquema do Cenário: RN017 - Valores dentro da faixa do objetivo são aceitos
-    Dado um treino "A" na "SEGUNDA" com objetivo "<objetivo>"
-    E no treino "A" o exercício "1" com <series> séries, de <minimo> a <maximo> repetições, carga "40" e intervalo 60
+    Dado uma divisão "A" na "SEGUNDA" com objetivo "<objetivo>"
+    E na divisão "A" o exercício "1" com <series> séries, de <minimo> a <maximo> repetições, carga "40" e intervalo 60
     Quando eu criar o plano "Plano" para o aluno "1" com frequência 1
     Então a situação do plano é "RASCUNHO"
 

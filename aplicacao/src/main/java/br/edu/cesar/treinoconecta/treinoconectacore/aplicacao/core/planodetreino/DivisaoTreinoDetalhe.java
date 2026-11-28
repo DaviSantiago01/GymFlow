@@ -4,4 +4,4 @@ import java.util.List;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.DiaSemana;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.ObjetivoTreino;
 
-public record TreinoDetalhe(String nome, DiaSemana dia, ObjetivoTreino objetivo, List<SerieDetalhe> series) { }
+public record DivisaoTreinoDetalhe(String nome, DiaSemana dia, ObjetivoTreino objetivo, List<SerieDetalhe> series) { }

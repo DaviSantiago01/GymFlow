@@ -21,7 +21,7 @@ Node 24.16.0, H2 2.4.240, Spring Boot 4.1.1 e Angular 22.
 | Playwright / Microsoft Edge | 6 testes passaram |
 | Maven | Testes Java aprovados; JAR final empacotado |
 | Angular `build` com `strictTemplates` | Aprovado |
-| Context Mapper `docs/core/projeto.cml` | Validado sem erros |
+| Context Mapper `docs/comunidade/projeto.cml` | Validado sem erros |
 
 Total Java: 58 casos, incluindo exemplos de cenários parametrizados do Cucumber.
 O empacotamento final exigiu parar o backend, pois o Windows bloqueava a troca do

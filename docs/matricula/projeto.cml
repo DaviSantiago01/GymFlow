@@ -1,0 +1,266 @@
+import "../compartilhado/projeto.cml"
+
+ContextMap {
+	contains matricula, compartilhado
+
+	matricula [D,CF]<-[U,OHS,PL] compartilhado
+}
+
+BoundedContext matricula implements matricula {
+	domainVisionStatement = "Cadastro de alunos, planos, adesões, mensalidades e controle de entrada na academia."
+	responsibilities = "Conta e cadastro de alunos", "Planos e adesões", "Mensalidades e pagamentos", "Controle de acesso"
+
+	Module matricula {
+		Aggregate Academia {
+			Entity Academia {
+				aggregateRoot
+				- AcademiaIdentificador identificador key
+				String nome
+
+				Repository IAcademiaRepositorio {
+					@Academia buscarPorIdentificador(@AcademiaIdentificador identificador);
+				}
+			}
+			ValueObject AcademiaIdentificador {
+				String valor
+			}
+		}
+
+		Aggregate Aluno {
+			Entity Aluno {
+				aggregateRoot
+				- AlunoIdentificador identificador key
+				String usuario
+				String nome
+				- AcademiaIdentificador academia
+				- Cpf cpf nullable
+				Date nascimento nullable
+				- Email ^email nullable
+				String telefone
+				String endereco
+				- ResponsavelLegal responsavel nullable
+				boolean ativo
+				- BloqueioAluno bloqueio nullable
+				def @Aluno editar(@DadosAluno dados);
+				def @Aluno bloquear(String motivo, DateTime agora);
+				def @Aluno desbloquear();
+				def @Aluno desativar();
+				def @Aluno reativar();
+				def boolean bloqueado();
+				def boolean menorDeIdadeEm(Date hoje);
+
+				Repository IAlunoRepositorio {
+					@Aluno incluir(@Aluno aluno);
+					boolean existePorUsuario(String usuario);
+					@Aluno buscarPorUsuario(String usuario);
+					@Aluno bloquearPorUsuario(String usuario);
+					@Aluno bloquear(@AlunoIdentificador identificador);
+					boolean existePorCpf(@Cpf cpf, @AlunoIdentificador identificadorIgnorado);
+					boolean existePorEmail(@Email ^email, @AlunoIdentificador identificadorIgnorado);
+					void excluirDefinitivamente(@AlunoIdentificador identificador);
+				}
+			}
+			ValueObject AlunoIdentificador {
+				String valor
+			}
+			ValueObject Email {
+				String valor
+			}
+			ValueObject ResponsavelLegal {
+				String nome
+				- Cpf cpf
+				String telefone
+			}
+			ValueObject BloqueioAluno {
+				String motivo
+				DateTime inicio
+			}
+			ValueObject DadosAluno {
+				String nome
+				- Cpf cpf
+				Date nascimento
+				- Email ^email nullable
+				String telefone
+				String endereco
+				- ResponsavelLegal responsavel nullable
+			}
+			DomainEvent ContaAlunoCriada {
+				- AlunoIdentificador aluno
+				String usuario
+				DateTime ocorrencia
+			}
+			Service AlunoServico {
+				@Aluno cadastrar(String nome, String usuario, String senha, String confirmacaoSenha);
+				@Aluno cadastrarPelaAdministracao(@DadosAluno dados, String usuario, String senha);
+				@Aluno editar(@AlunoIdentificador identificador, @DadosAluno dados);
+				@Aluno bloquear(@AlunoIdentificador identificador, String motivo);
+				@Aluno desbloquear(@AlunoIdentificador identificador);
+				@Aluno reativar(@AlunoIdentificador identificador);
+			}
+		}
+
+		Aggregate Plano {
+			Entity Plano {
+				aggregateRoot
+				- PlanoIdentificador identificador key
+				String nome
+				BigDecimal valor
+				int duracaoMeses
+				- SituacaoPlano situacao
+				def @Plano editar(String novoNome, BigDecimal novoValor, int novaDuracaoMeses);
+				def @Plano inativar();
+				def boolean ativo();
+
+				Repository IPlanoRepositorio {
+					@Plano bloquear(@PlanoIdentificador identificador);
+					boolean existeAtivoComNomeEDuracao(String nome, int duracaoMeses, @PlanoIdentificador identificadorIgnorado);
+				}
+			}
+			ValueObject PlanoIdentificador {
+				String valor
+			}
+			Service PlanoServico {
+				@Plano cadastrar(String nome, BigDecimal valor, int duracaoMeses);
+				@Plano editar(@PlanoIdentificador identificador, String nome, BigDecimal valor, int duracaoMeses);
+				@Plano inativar(@PlanoIdentificador identificador);
+			}
+			enum SituacaoPlano {
+				ATIVO, INATIVO
+			}
+		}
+
+		Aggregate AdesaoPlano {
+			Entity AdesaoPlano {
+				aggregateRoot
+				- AdesaoPlanoIdentificador identificador key
+				- AlunoIdentificador aluno
+				- PlanoIdentificador plano
+				int periodicidadeMeses
+				Date inicio
+				Date encerramento nullable
+				- SituacaoAdesao situacao
+				int quantidadePeriodos nullable
+				def @AdesaoPlano encerrarPorTroca(Date hoje);
+				def @AdesaoPlano cancelar(Date hoje);
+				def @AdesaoPlano concluir(Date hoje);
+				def boolean ativa();
+				def boolean possuiRecorrencia();
+				def boolean prazoCumpridoEm(Date hoje);
+				def Date terminoPrevisto();
+				def @PeriodoCobranca periodo(int indice);
+				def List<@PeriodoCobranca> periodosContratados();
+				def List<@PeriodoCobranca> periodosIniciadosAte(Date data);
+
+				Repository IAdesaoPlanoRepositorio {
+					@AdesaoPlano bloquear(@AdesaoPlanoIdentificador identificador);
+					@AdesaoPlano buscarAtivaDoAluno(@AlunoIdentificador aluno);
+					List<@AdesaoPlano> buscarAtivas();
+				}
+			}
+			ValueObject AdesaoPlanoIdentificador {
+				String valor
+			}
+			Service AdesaoPlanoServico {
+				@AdesaoPlano aderir(@AlunoIdentificador aluno, @PlanoIdentificador plano);
+				@AdesaoPlano aderir(@AlunoIdentificador aluno, @PlanoIdentificador plano, int quantidadePeriodos);
+				@AdesaoPlano trocar(@AdesaoPlanoIdentificador identificador, @PlanoIdentificador novoPlano);
+				@AdesaoPlano trocar(@AdesaoPlanoIdentificador identificador, @PlanoIdentificador novoPlano, int quantidadePeriodos);
+				@AdesaoPlano cancelar(@AdesaoPlanoIdentificador identificador);
+				int gerarMensalidades();
+				int concluirPrazosCumpridos();
+			}
+			enum SituacaoAdesao {
+				ATIVA, ENCERRADA, CANCELADA, CONCLUIDA
+			}
+		}
+
+		Aggregate Mensalidade {
+			Entity Mensalidade {
+				aggregateRoot
+				- MensalidadeIdentificador identificador key
+				- AdesaoPlanoIdentificador adesao
+				- AlunoIdentificador aluno
+				- PeriodoCobranca periodo
+				Date vencimento
+				BigDecimal valor
+				- SituacaoMensalidade situacao
+				- List<Pagamento> pagamentos
+				def @SituacaoMensalidade situacaoEm(Date hoje);
+				def boolean atrasadaEm(Date hoje);
+				def long diasDeAtraso(Date hoje);
+				def BigDecimal multaEm(Date hoje);
+				def BigDecimal jurosEm(Date hoje);
+				def BigDecimal valorDevidoEm(Date hoje);
+				def @Mensalidade registrarPagamento(@FormaPagamento forma, DateTime agora, Date hoje);
+				def @Mensalidade estornarPagamento(long pagamento, String motivo, DateTime agora);
+
+				Repository IMensalidadeRepositorio {
+					@Mensalidade bloquear(@MensalidadeIdentificador identificador);
+					boolean existePorAdesaoEPeriodo(@AdesaoPlanoIdentificador adesao, Date inicioPeriodo);
+					boolean existeAtrasadaDoAluno(@AlunoIdentificador aluno, Date hoje);
+				}
+			}
+			enum FormaPagamento {
+				DINHEIRO, PIX, CARTAO_DEBITO, CARTAO_CREDITO, BOLETO
+			}
+			ValueObject MensalidadeIdentificador {
+				String valor
+			}
+			Service MensalidadeServico {
+				@Mensalidade registrarPagamento(@MensalidadeIdentificador identificador, @FormaPagamento forma);
+				@Mensalidade estornarPagamento(@MensalidadeIdentificador identificador, long pagamento, String motivo);
+				Date hoje();
+			}
+			Entity Pagamento {
+				long identificador key
+				BigDecimal valor
+				- FormaPagamento forma
+				DateTime registro
+				- SituacaoPagamento situacao
+				DateTime estorno nullable
+				String motivoEstorno nullable
+				def @Pagamento estornar(String motivo, DateTime agora);
+				def boolean confirmado();
+			}
+			ValueObject PeriodoCobranca {
+				Date inicio
+				Date fim
+			}
+			enum SituacaoMensalidade {
+				ABERTA, ATRASADA, PAGA
+			}
+			enum SituacaoPagamento {
+				CONFIRMADO, ESTORNADO
+			}
+		}
+
+		Aggregate RegistroAcesso {
+			Entity RegistroAcesso {
+				aggregateRoot
+				- RegistroAcessoIdentificador identificador key
+				- AlunoIdentificador aluno
+				DateTime entrada
+				DateTime saida nullable
+				boolean verificar
+				def @RegistroAcesso sair(DateTime agora, String limite);
+				def boolean aberto();
+				def String permanencia(DateTime agora);
+				def boolean excedeuLimite(DateTime agora, String limite);
+
+				Repository IRegistroAcessoRepositorio {
+					@RegistroAcesso bloquearAbertoDoAluno(@AlunoIdentificador aluno);
+					long contarPresentesComBloqueio(@AcademiaIdentificador academia);
+				}
+			}
+			ValueObject RegistroAcessoIdentificador {
+				String valor
+			}
+			Service RegistroAcessoServico {
+				@RegistroAcesso registrarEntrada(@AlunoIdentificador identificadorAluno);
+				@RegistroAcesso registrarSaida(@AlunoIdentificador identificadorAluno);
+				void validarConsulta();
+				Date hoje();
+			}
+		}
+	}
+}

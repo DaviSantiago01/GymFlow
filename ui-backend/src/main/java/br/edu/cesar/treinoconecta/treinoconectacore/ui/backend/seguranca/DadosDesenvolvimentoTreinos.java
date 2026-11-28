@@ -17,6 +17,8 @@ public class DadosDesenvolvimentoTreinos {
     private static final String[][] PERSONAIS = {
         {"p", "Rafael Souza"},
         {"q", "Camila Rocha"},
+        {"thiago.nascimento", "Thiago Nascimento"},
+        {"patricia.gomes", "Patrícia Gomes"},
     };
     private static final Object[][] EXERCICIOS = {
         {"Supino reto", "PEITO", "200.00", "2.50"},
