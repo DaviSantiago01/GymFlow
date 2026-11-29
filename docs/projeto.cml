@@ -1,2 +1,7 @@
 import "compartilhado/projeto.cml"
-import "core/projeto.cml"
+import "matricula/projeto.cml"
+import "equipe/projeto.cml"
+import "operacao/projeto.cml"
+import "treinamento/projeto.cml"
+import "comunidade/projeto.cml"
+import "analises/projeto.cml"

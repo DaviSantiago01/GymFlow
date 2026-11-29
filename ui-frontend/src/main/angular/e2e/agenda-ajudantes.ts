@@ -24,7 +24,7 @@ export async function entrar(page: Page) {
   const abrir = page.getByRole('button', { name: 'Abrir menu' });
   if (await abrir.isVisible()) await abrir.click();
   const menu = page.getByRole('navigation', { name: 'Menu do aluno' });
-  await expect(menu.getByRole('button', { name: /Marcar aula/ })).toBeDisabled();
+  await expect(menu.getByRole('link', { name: 'Grade de aulas', exact: true })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Grupos de treino', exact: true })).toBeVisible();
   await menu.getByRole('link', { name: 'Reservar armário', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Armários', exact: true })).toBeVisible();

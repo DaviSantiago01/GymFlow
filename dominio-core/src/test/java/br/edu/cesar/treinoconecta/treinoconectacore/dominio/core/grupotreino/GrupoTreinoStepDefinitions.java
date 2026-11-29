@@ -1,40 +1,281 @@
 package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.grupotreino;
-import java.time.*;
-import java.util.*;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.academia.AcademiaIdentificador;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.*;
-import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
-import io.cucumber.java.pt.*;
-import static org.junit.jupiter.api.Assertions.*;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.Aluno;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.AlunoIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.AlunoRepositorioMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.AulaRepositorioMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.EventosMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.GrupoTreinoRepositorioMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.ProfissionalRepositorioMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.RelogioMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.SegurancaMemoria;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ClassificacaoProfissional;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cref;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.DisponibilidadeProfissional;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.SituacaoProfissional;
+import io.cucumber.java.pt.Dado;
+import io.cucumber.java.pt.Então;
+import io.cucumber.java.pt.Quando;
+
 public class GrupoTreinoStepDefinitions {
- final Instant agora=Instant.parse("2026-11-06T12:00:00Z");final AlunoIdentificador organizador=new AlunoIdentificador("1"),membro=new AlunoIdentificador("2");GrupoTreino grupo;RuntimeException falha;final ProfissionalIdentificador professor=new ProfissionalIdentificador("1");Profissional jornada;
- @Dado("um grupo ativo com organizador e outro membro")public void preparar(){grupo=new GrupoTreino(Optional.of(new GrupoTreinoIdentificador("1")),new NomeGrupo("Grupo"),organizador,new AcademiaIdentificador("1"),agora,Optional.empty(),List.of(new ParticipacaoGrupo(Optional.of(1L),organizador,agora,Optional.empty()),new ParticipacaoGrupo(Optional.of(2L),membro,agora,Optional.empty())),List.of(),List.of(new TreinoGrupo(Optional.of(1L),agora.plusSeconds(14400),agora.plusSeconds(10800),agora,Optional.empty(),List.of(new ConviteTreino(Optional.of(1L),organizador,SituacaoConviteTreino.PENDENTE,agora,Optional.empty(),Optional.empty(),Optional.empty()),new ConviteTreino(Optional.of(2L),membro,SituacaoConviteTreino.PENDENTE,agora,Optional.empty(),Optional.empty(),Optional.empty())),Optional.of(professor))));}
- @Quando("o organizador renomeia o grupo para {string}")public void renomear(String nome){grupo.renomear(organizador,new NomeGrupo(nome));}
- @Então("o nome do grupo é {string}")public void nome(String nome){assertEquals(nome,grupo.getNome().toString());}
- @Quando("outro membro tenta renomear o grupo")public void outro(){try{grupo.renomear(membro,new NomeGrupo("Nome"));}catch(RuntimeException e){falha=e;}}
- @Então("a operação do grupo é negada")public void negada(){assertInstanceOf(NaoAutorizadoExcecao.class,falha);}
- @Quando("o organizador convida aluno de outra academia")public void outraAcademia(){try{grupo.convidar(organizador,new Aluno(Optional.of(new AlunoIdentificador("3")),"externo","Externo",new AcademiaIdentificador("2")),agora);}catch(RuntimeException e){falha=e;}}
- @Então("o convite entre academias é rejeitado")public void rejeitado(){assertInstanceOf(IllegalArgumentException.class,falha);assertTrue(grupo.getConvites().isEmpty());}
- @Quando("o organizador propõe um treino com mais de uma hora de antecedência")public void propor(){grupo.propor(organizador,new HorarioTreinoGrupo(agora.plusSeconds(18000)),professor,agora);}
- @Então("cada membro recebe um convite de treino incluindo o organizador")public void todos(){var c=grupo.getTreinos().getLast().convites();assertEquals(2,c.size());assertEquals(Set.of(organizador,membro),new HashSet<>(c.stream().map(ConviteTreino::aluno).toList()));}
- @Então("o prazo de confirmação do treino é uma hora antes do início")public void prazoAutomatico(){var t=grupo.getTreinos().getLast();assertEquals(t.inicio().minusSeconds(3600),t.prazo());}
- @Quando("o organizador propõe um treino daqui a exatamente uma hora")public void umaHora(){try{grupo.propor(organizador,new HorarioTreinoGrupo(agora.plusSeconds(3600)),professor,agora);}catch(RuntimeException e){falha=e;}}
- @Então("a proposta de treino é rejeitada por falta de antecedência")public void faltaAntecedencia(){assertInstanceOf(IllegalArgumentException.class,falha);assertEquals(1,grupo.getTreinos().size());}
- @Quando("o organizador tenta responder o convite de treino de outro membro")public void falsificar(){try{grupo.responderTreino(1,2,organizador,true,agora);}catch(RuntimeException e){falha=e;}}
- @Quando("o membro confirma e o prazo de confirmação termina")public void expirar(){grupo.responderTreino(1,2,membro,true,agora);grupo.expirar(agora.plusSeconds(10800));grupo.expirar(agora.plusSeconds(10800));}
- @Então("a presença fica confirmada e a pendência expira")public void estados(){assertEquals(SituacaoConviteTreino.CONFIRMADO,grupo.treino(1).convite(2).situacao());assertEquals(SituacaoConviteTreino.EXPIRADO,grupo.treino(1).convite(1).situacao());}
- @Quando("o membro cancela sua presença exatamente uma hora antes")public void cancelar(){grupo.responderTreino(1,2,membro,true,agora);grupo.cancelarPresenca(1,2,membro,agora.plusSeconds(10800));}
- @Então("a presença cancelada preserva a data da confirmação")public void cancelada(){var c=grupo.treino(1).convite(2);assertEquals(SituacaoConviteTreino.CANCELADO,c.situacao());assertEquals(agora,c.resposta().orElseThrow());assertEquals(agora.plusSeconds(10800),c.cancelamento().orElseThrow());}
- @Quando("o organizador encerra o grupo")public void encerrar(){grupo.encerrar(organizador,agora);}
- @Então("os encontros futuros são cancelados e o histórico é preservado")public void historico(){assertTrue(grupo.getEncerramento().isPresent());assertTrue(grupo.treino(1).cancelado());assertEquals(2,grupo.getParticipacoes().size());assertTrue(grupo.getParticipacoes().stream().noneMatch(ParticipacaoGrupo::ativa));assertEquals(2,grupo.treino(1).convites().size());}
- @Quando("o organizador propõe um treino fora de hora cheia")public void foraDeHoraCheia(){try{grupo.propor(organizador,new HorarioTreinoGrupo(agora.plusSeconds(19800)),professor,agora);}catch(RuntimeException e){falha=e;}}
- @Quando("o organizador propõe um treino depois do último horário da academia")public void depoisDoFechamento(){try{grupo.propor(organizador,new HorarioTreinoGrupo(Instant.parse("2026-11-07T01:00:00Z")),professor,agora);}catch(RuntimeException e){falha=e;}}
- @Então("a proposta é rejeitada por horário não oferecido")public void horarioInvalido(){assertInstanceOf(IllegalArgumentException.class,falha);assertEquals(HorarioTreinoGrupo.HORARIO_INVALIDO,falha.getMessage());assertEquals(1,grupo.getTreinos().size());}
- @Então("o treino proposto registra o professor escolhido")public void professorRegistrado(){assertEquals(Optional.of(professor),grupo.getTreinos().getLast().professor());}
- @Dado("um professor que trabalha às sextas das {int}h às {int}h")public void jornada(int inicio,int fim){jornada=new Profissional(Optional.of(professor),"Professor",new Cpf("52998224725"),new Cref("012345-G/PE"),"contato",Set.of(ClassificacaoProfissional.PROFESSOR),List.of(),List.of(DisponibilidadeProfissional.nova(DayOfWeek.FRIDAY,LocalTime.of(inicio,0),LocalTime.of(fim,0))),SituacaoProfissional.ATIVO);}
- @Então("o horário das {int}h está dentro da jornada do professor")public void dentro(int hora){assertTrue(horario(hora).dentroDaJornada(jornada));}
- @Então("o horário das {int}h está fora da jornada do professor")public void fora(int hora){assertFalse(horario(hora).dentroDaJornada(jornada));}
- private HorarioTreinoGrupo horario(int hora){return new HorarioTreinoGrupo(ZonedDateTime.of(LocalDate.of(2026,11,6),LocalTime.of(hora,0),ZoneId.of("America/Sao_Paulo")).toInstant());}
- @Então("o organizador está confirmado e o outro membro está pendente")public void organizadorConfirmado(){var c=grupo.getTreinos().getLast().convites();var dele=c.stream().filter(v->v.aluno().equals(organizador)).findFirst().orElseThrow();assertEquals(SituacaoConviteTreino.CONFIRMADO,dele.situacao());assertEquals(Optional.of(agora),dele.resposta());assertEquals(SituacaoConviteTreino.PENDENTE,c.stream().filter(v->v.aluno().equals(membro)).findFirst().orElseThrow().situacao());}
+    private static final AcademiaIdentificador UNIDADE_PAULISTA = new AcademiaIdentificador("1");
+    private static final AcademiaIdentificador OUTRA_UNIDADE = new AcademiaIdentificador("2");
+    private static final Map<String, SituacaoConviteTreino> PRESENCAS = Map.of("pendente", SituacaoConviteTreino.PENDENTE,
+            "confirmada", SituacaoConviteTreino.CONFIRMADO, "expirada", SituacaoConviteTreino.EXPIRADO,
+            "cancelada", SituacaoConviteTreino.CANCELADO, "recusada", SituacaoConviteTreino.RECUSADO);
+
+    private final SegurancaMemoria seguranca = new SegurancaMemoria();
+    private final AlunoRepositorioMemoria alunos = new AlunoRepositorioMemoria();
+    private final GrupoTreinoRepositorioMemoria grupos = new GrupoTreinoRepositorioMemoria();
+    private final ProfissionalRepositorioMemoria profissionais = new ProfissionalRepositorioMemoria();
+    private final EventosMemoria eventos = new EventosMemoria();
+    private final GrupoTreinoServico servico = new GrupoTreinoServico(seguranca, grupos, alunos, profissionais,
+            new AulaRepositorioMemoria(), RelogioMemoria.ACADEMIA, eventos);
+    private final Map<String, ProfissionalIdentificador> professores = new HashMap<>();
+    private String grupoAtual;
+    private RuntimeException recusa;
+
+    @Dado("que a {string} tem os alunos {string}, {string} e {string}")
+    public void alunosDaUnidade(String unidade, String primeiro, String segundo, String terceiro) {
+        for (var usuario : List.of(primeiro, segundo, terceiro)) {
+            alunos.incluir(new Aluno(Optional.empty(), usuario, usuario, UNIDADE_PAULISTA));
+        }
+    }
+
+    @Dado("que {string} é aluno de outra unidade")
+    public void alunoDeOutraUnidade(String usuario) {
+        alunos.incluir(new Aluno(Optional.empty(), usuario, usuario, OUTRA_UNIDADE));
+    }
+
+    @Dado("que o professor {string} trabalha às sextas das {word} às {word}")
+    public void professor(String nome, String inicio, String fim) {
+        var id = new ProfissionalIdentificador(String.valueOf(professores.size() + 1));
+        profissionais.incluir(new Profissional(Optional.of(id), nome, new Cpf("52998224725"), new Cref("012345-G/SP"),
+                "carlos.lima@academia.com.br", Set.of(ClassificacaoProfissional.PROFESSOR), List.of(),
+                List.of(DisponibilidadeProfissional.nova(DayOfWeek.FRIDAY, LocalTime.parse(inicio), LocalTime.parse(fim))),
+                SituacaoProfissional.ATIVO));
+        professores.put(nome, id);
+    }
+
+    @Dado("que {string} criou o grupo {string} convidando {string}")
+    public void criou(String organizador, String nome, String convidado) {
+        seguranca.autenticarAluno(organizador);
+        servico.criar(new NomeGrupo(nome), List.of(aluno(convidado)));
+        grupoAtual = nome.strip();
+    }
+
+    @Quando("{string} cria o grupo {string} convidando {string}")
+    public void criar(String organizador, String nome, String convidado) {
+        tentar(() -> criou(organizador, nome, convidado));
+    }
+
+    @Dado("que {string} organiza o grupo {string} com {string} como membro")
+    public void organiza(String organizador, String nome, String membro) {
+        criou(organizador, nome, membro);
+        responder(membro, membro, true);
+        seguranca.autenticarAluno(organizador);
+    }
+
+    @Dado("que {string} organiza o grupo {string} com treino em {word} às {word} com {string}")
+    public void organizaComTreino(String organizador, String nome, String data, String hora, String professor) {
+        seguranca.autenticarAluno(organizador);
+        servico.criar(new NomeGrupo(nome), List.of());
+        servico.propor(grupo(nome).getIdentificador().orElseThrow(), RelogioMemoria.instante(data, hora), professores.get(professor));
+    }
+
+    @Dado("que o grupo {string} de {string} com {string} tem treino em {word} às {word} com {string}")
+    public void grupoComTreino(String nome, String organizador, String membro, String data, String hora, String professor) {
+        organiza(organizador, nome, membro);
+        servico.propor(grupo(nome).getIdentificador().orElseThrow(), RelogioMemoria.instante(data, hora), professores.get(professor));
+    }
+
+    @Quando("{string} tenta renomear o grupo {string} para {string}")
+    public void renomear(String aluno, String nome, String novoNome) {
+        seguranca.autenticarAluno(aluno);
+        tentar(() -> servico.renomear(grupo(nome).getIdentificador().orElseThrow(), new NomeGrupo(novoNome)));
+    }
+
+    @Quando("{string} convida {string} para o grupo {string}")
+    public void convidar(String organizador, String convidado, String nome) {
+        seguranca.autenticarAluno(organizador);
+        tentar(() -> servico.convidar(grupo(nome).getIdentificador().orElseThrow(), aluno(convidado)));
+    }
+
+    @Quando("{string} aceita o convite para o grupo {string}")
+    public void aceitar(String convidado, String nome) {
+        tentar(() -> responder(convidado, convidado, true));
+    }
+
+    @Quando("{string} recusa o convite para o grupo {string}")
+    public void recusar(String convidado, String nome) {
+        tentar(() -> responder(convidado, convidado, false));
+    }
+
+    @Quando("{string} tenta aceitar o convite de {string} para o grupo {string}")
+    public void aceitarDeOutro(String aluno, String convidado, String nome) {
+        tentar(() -> responder(convidado, aluno, true));
+    }
+
+    @Quando("{string} propõe um treino do grupo {string} em {word} às {word} com {string}")
+    public void propor(String organizador, String nome, String data, String hora, String professor) {
+        seguranca.autenticarAluno(organizador);
+        tentar(() -> servico.propor(grupo(nome).getIdentificador().orElseThrow(), RelogioMemoria.instante(data, hora),
+                professores.get(professor)));
+    }
+
+    @Dado("que {string} confirmou a presença no treino das {word}")
+    public void confirmou(String aluno, String hora) {
+        responderPresenca(aluno, aluno, hora);
+    }
+
+    @Quando("{string} confirma a presença no treino das {word}")
+    public void confirmar(String aluno, String hora) {
+        tentar(() -> responderPresenca(aluno, aluno, hora));
+    }
+
+    @Quando("{string} tenta confirmar a presença de {string} no treino das {word}")
+    public void confirmarDeOutro(String aluno, String convidado, String hora) {
+        tentar(() -> responderPresenca(convidado, aluno, hora));
+    }
+
+    @Quando("{string} cancela a presença no treino das {word}")
+    public void cancelarPresenca(String aluno, String hora) {
+        var treino = treino(hora);
+        seguranca.autenticarAluno(aluno);
+        tentar(() -> servico.cancelarPresenca(grupo(grupoAtual).getIdentificador().orElseThrow(), treino.identificador().orElseThrow(),
+                convite(treino, aluno).identificador().orElseThrow()));
+    }
+
+    /** Mesmo procedimento da rotina agendada da infraestrutura, que roda a cada minuto. */
+    @Quando("as confirmações vencidas são encerradas")
+    public void encerrarConfirmacoes() {
+        var agora = RelogioMemoria.ACADEMIA.instant();
+        for (var id : grupos.vencidos(agora, 100)) {
+            var grupo = grupos.bloquear(id);
+            grupo.expirar(agora);
+            grupos.alterar(grupo);
+        }
+    }
+
+    @Quando("{string} sai do grupo {string}")
+    public void sair(String aluno, String nome) {
+        seguranca.autenticarAluno(aluno);
+        tentar(() -> servico.sair(grupo(nome).getIdentificador().orElseThrow()));
+    }
+
+    @Quando("{string} encerra o grupo {string}")
+    public void encerrar(String organizador, String nome) {
+        seguranca.autenticarAluno(organizador);
+        tentar(() -> servico.encerrar(grupo(nome).getIdentificador().orElseThrow()));
+    }
+
+    @Então("o grupo {string} é organizado por {string}")
+    public void organizador(String nome, String aluno) {
+        assertEquals(aluno(aluno), grupo(nome).getOrganizador());
+    }
+
+    @Então("{string} participa do grupo {string}")
+    public void participa(String aluno, String nome) {
+        assertTrue(grupo(nome).membro(aluno(aluno)));
+    }
+
+    @Então("{string} não participa do grupo {string}")
+    public void naoParticipa(String aluno, String nome) {
+        assertFalse(grupo(nome).membro(aluno(aluno)));
+    }
+
+    @Então("{string} tem um convite pendente para o grupo {string}")
+    public void convitePendente(String aluno, String nome) {
+        assertTrue(grupo(nome).getConvites().stream()
+                .anyMatch(c -> c.aluno().equals(aluno(aluno)) && c.situacao() == SituacaoConviteGrupo.PENDENTE));
+    }
+
+    @Então("o treino das {word} tem prazo de confirmação até as {word}")
+    public void prazo(String hora, String prazo) {
+        assertEquals(prazo, RelogioMemoria.hora(treino(hora).prazo()));
+        assertEquals(1, eventos.doTipo(TreinoGrupoProposto.class).size());
+    }
+
+    @Então("a presença de {string} no treino das {word} está {string}")
+    public void presenca(String aluno, String hora, String situacao) {
+        assertEquals(PRESENCAS.get(situacao), convite(treino(hora), aluno).situacao());
+    }
+
+    @Então("o grupo {string} fica encerrado")
+    public void encerrado(String nome) {
+        assertTrue(grupo(nome).getEncerramento().isPresent());
+        assertEquals(1, eventos.doTipo(GrupoTreinoEncerrado.class).size());
+    }
+
+    @Então("o treino das {word} fica cancelado")
+    public void treinoCancelado(String hora) {
+        assertTrue(treino(hora).cancelado());
+    }
+
+    @Então("o histórico do grupo {string} mantém {int} participações")
+    public void historico(String nome, int quantidade) {
+        assertEquals(quantidade, grupo(nome).getParticipacoes().size());
+    }
+
+    @Então("o grupo recusa a operação com a mensagem {string}")
+    public void recusada(String mensagem) {
+        assertNotNull(recusa, "A operação deveria ter sido recusada");
+        assertEquals(mensagem, recusa.getMessage());
+    }
+
+    private void responder(String convidado, String quemResponde, boolean aceitar) {
+        var grupo = grupo(grupoAtual);
+        var convite = grupo.getConvites().stream().filter(c -> c.aluno().equals(aluno(convidado))).findFirst().orElseThrow();
+        seguranca.autenticarAluno(quemResponde);
+        servico.responderGrupo(grupo.getIdentificador().orElseThrow(), convite.identificador().orElseThrow(), aceitar);
+    }
+
+    private void responderPresenca(String convidado, String quemResponde, String hora) {
+        var treino = treino(hora);
+        seguranca.autenticarAluno(quemResponde);
+        servico.responderTreino(grupo(grupoAtual).getIdentificador().orElseThrow(), treino.identificador().orElseThrow(),
+                convite(treino, convidado).identificador().orElseThrow(), true);
+    }
+
+    private AlunoIdentificador aluno(String usuario) {
+        return alunos.buscarPorUsuario(usuario).getIdentificador().orElseThrow();
+    }
+
+    private GrupoTreino grupo(String nome) {
+        return grupos.todos().stream().filter(g -> g.getNome().toString().equals(nome)).findFirst()
+                .orElseThrow(() -> new AssertionError("Grupo " + nome + " não encontrado"));
+    }
+
+    private TreinoGrupo treino(String hora) {
+        return grupo(grupoAtual).getTreinos().stream().filter(t -> RelogioMemoria.hora(t.inicio()).equals(hora)).findFirst()
+                .orElseThrow(() -> new AssertionError("Treino das " + hora + " não encontrado"));
+    }
+
+    private ConviteTreino convite(TreinoGrupo treino, String usuario) {
+        return treino.convites().stream().filter(c -> c.aluno().equals(aluno(usuario))).findFirst().orElseThrow();
+    }
+
+    private void tentar(Runnable acao) {
+        try {
+            acao.run();
+        } catch (RuntimeException e) {
+            recusa = e;
+        }
+    }
 }

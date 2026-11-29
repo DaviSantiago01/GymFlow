@@ -1,0 +1,98 @@
+import "../compartilhado/projeto.cml"
+import "../matricula/projeto.cml"
+
+ContextMap {
+	contains equipe, matricula, compartilhado
+
+	equipe [D,CF]<-[U,OHS,PL] compartilhado
+	equipe [D]<-[U,OHS] matricula
+}
+
+BoundedContext equipe implements equipe {
+	domainVisionStatement = "Professores e personal trainers, com especialidades, jornada semanal e vínculo com os alunos."
+	responsibilities = "Profissionais", "Disponibilidade", "Vínculo entre personal e aluno"
+
+	Module equipe {
+		Aggregate Profissional {
+			Entity Profissional {
+				aggregateRoot
+				- ProfissionalIdentificador identificador key
+				String nome
+				- Cpf cpf
+				- Cref cref
+				String contato
+				- List<DisponibilidadeProfissional> disponibilidades
+				def boolean ativo();
+				def boolean professor();
+
+				Repository IProfissionalRepositorio {
+					@Profissional bloquear(@ProfissionalIdentificador identificador);
+					List<@Profissional> professoresAtivos();
+				}
+			}
+			ValueObject ProfissionalIdentificador {
+				String valor
+			}
+			ValueObject Cref {
+				String valor
+			}
+			Entity DisponibilidadeProfissional {
+				long identificador key
+				String dia
+				String inicio
+				String fim
+			}
+		}
+
+		Aggregate Personal {
+			Entity Personal {
+				aggregateRoot
+				-PersonalIdentificador identificador key
+				String usuario
+				String nome
+				Repository IPersonalRepositorio {
+					@Personal incluir(@Personal agregado);
+					boolean existePorIdentificador(@PersonalIdentificador identificador);
+					@Personal buscarPorIdentificador(@PersonalIdentificador identificador);
+					void alterar(@Personal agregado);
+					void excluir(@PersonalIdentificador identificador);
+					@Personal buscarPorUsuario(String usuario);
+				}
+			}
+			ValueObject PersonalIdentificador { String valor }
+			Service PersonalServico {
+				@Personal buscar(@PersonalIdentificador identificador);
+			}
+		}
+
+		Aggregate VinculoPersonalAluno {
+			Entity VinculoPersonalAluno {
+				aggregateRoot
+				- VinculoPersonalAlunoIdentificador identificador key
+				- ProfissionalIdentificador profissional
+				- AlunoIdentificador aluno
+				Date inicio
+				Date encerramento nullable
+				- SituacaoVinculo situacao
+				def @VinculoPersonalAluno encerrar(Date hoje);
+				def boolean ativo();
+
+				Repository IVinculoPersonalAlunoRepositorio {
+					@VinculoPersonalAluno bloquear(@VinculoPersonalAlunoIdentificador identificador);
+					boolean existeAtivo(@ProfissionalIdentificador profissional, @AlunoIdentificador aluno);
+					boolean existeAtivoDoProfissional(@ProfissionalIdentificador profissional);
+				}
+			}
+			enum SituacaoVinculo {
+				ATIVO, ENCERRADO
+			}
+			ValueObject VinculoPersonalAlunoIdentificador {
+				String valor
+			}
+			Service VinculoPersonalAlunoServico {
+				@VinculoPersonalAluno vincular(@ProfissionalIdentificador profissional, @AlunoIdentificador aluno);
+				@VinculoPersonalAluno encerrar(@VinculoPersonalAlunoIdentificador identificador);
+			}
+		}
+	}
+}

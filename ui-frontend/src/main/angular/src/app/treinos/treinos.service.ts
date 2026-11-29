@@ -79,7 +79,7 @@ export interface SerieEnvio {
   carga: number;
   intervaloSegundos: number;
 }
-export interface TreinoEnvio {
+export interface DivisaoTreinoEnvio {
   nome: string;
   dia: DiaSemana;
   objetivo: Objetivo;
@@ -88,7 +88,7 @@ export interface TreinoEnvio {
 export interface PlanoEnvio {
   nome: string;
   frequenciaSemanal: number;
-  treinos: TreinoEnvio[];
+  divisoes: DivisaoTreinoEnvio[];
 }
 export interface Plano {
   identificador: string;
@@ -106,7 +106,7 @@ export interface Plano {
 export interface SerieDetalhe extends SerieEnvio {
   exercicioNome: string;
 }
-export interface TreinoDetalhe {
+export interface DivisaoTreinoDetalhe {
   nome: string;
   dia: DiaSemana;
   objetivo: Objetivo;
@@ -116,7 +116,7 @@ export interface DetalhePlano {
   plano: Plano;
   gerenciavel: boolean;
   planoAnterior: string | null;
-  treinos: TreinoDetalhe[];
+  divisoes: DivisaoTreinoDetalhe[];
 }
 export interface PlanoAgregado extends PlanoEnvio {
   identificador: string;

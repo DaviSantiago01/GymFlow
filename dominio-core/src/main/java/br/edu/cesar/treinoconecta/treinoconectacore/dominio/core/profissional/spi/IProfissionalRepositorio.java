@@ -2,7 +2,7 @@ package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.s
 
 import java.util.List;
 import java.util.Optional;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cref;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;

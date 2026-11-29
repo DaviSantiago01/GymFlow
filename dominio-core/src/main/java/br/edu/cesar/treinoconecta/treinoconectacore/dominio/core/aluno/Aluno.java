@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.apache.commons.lang3.Validate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.academia.AcademiaIdentificador;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 
 /**

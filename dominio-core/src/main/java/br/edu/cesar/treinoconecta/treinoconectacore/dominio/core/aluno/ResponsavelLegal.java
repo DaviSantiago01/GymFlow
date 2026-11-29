@@ -2,7 +2,7 @@ package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno;
 
 import java.util.Objects;
 import org.apache.commons.lang3.Validate;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 
 /** Responsável pelo aluno menor de 18 anos (F005, RN004). */
 public record ResponsavelLegal(String nome, Cpf cpf, String telefone) {

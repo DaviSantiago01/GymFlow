@@ -15,6 +15,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.IAlun
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.IAlunoVinculosRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.ICredencialRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.IHistoricoAlunoRepositorio;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.spi.IEventoDominioPublicador;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 
@@ -35,15 +36,18 @@ public final class AlunoServico extends AgregadoServicoAbstrato<AlunoIdentificad
     private final IAlunoVinculosRepositorio vinculos;
     private final IHistoricoAlunoRepositorio historico;
     private final Clock relogio;
+    private final IEventoDominioPublicador eventos;
 
     public AlunoServico(ISegurancaServico seguranca, IAlunoRepositorio repositorio, ICredencialRepositorio credenciais,
-            IAlunoVinculosRepositorio vinculos, IHistoricoAlunoRepositorio historico, Clock relogio) {
+            IAlunoVinculosRepositorio vinculos, IHistoricoAlunoRepositorio historico, Clock relogio,
+            IEventoDominioPublicador eventos) {
         super(seguranca, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
         this.alunos = Objects.requireNonNull(repositorio);
         this.credenciais = Objects.requireNonNull(credenciais);
         this.vinculos = Objects.requireNonNull(vinculos);
         this.historico = Objects.requireNonNull(historico);
         this.relogio = Objects.requireNonNull(relogio);
+        this.eventos = Objects.requireNonNull(eventos);
     }
 
     /** Cadastro público de aluno; a transação do POST inclui aluno e credencial. */
@@ -59,6 +63,7 @@ public final class AlunoServico extends AgregadoServicoAbstrato<AlunoIdentificad
         Validate.validState(!alunos.existePorUsuario(usuarioNormalizado), USUARIO_DUPLICADO);
         var aluno = alunos.incluir(new Aluno(Optional.empty(), usuarioNormalizado, nomeNormalizado));
         credenciais.incluir(usuarioNormalizado, senha);
+        eventos.publicar(new ContaAlunoCriada(aluno.getIdentificador().orElseThrow(), usuarioNormalizado, relogio.instant()));
         return aluno;
     }
 

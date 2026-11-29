@@ -26,7 +26,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.O
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Serie;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.SituacaoPlano;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Treino;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.DivisaoTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.aluno.AlunoJpa;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.aluno.IAlunoRepositorioJpa;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.exercicio.ExercicioJpa;
@@ -80,15 +80,15 @@ class PlanoDeTreinoRepositorioTest {
     }
 
     private PlanoDeTreino plano(SituacaoPlano situacao) {
-        var treino = new Treino("A", DiaSemana.SEGUNDA, ObjetivoTreino.HIPERTROFIA, List.of(serie(supino), serie(remada)));
-        return new PlanoDeTreino(Optional.empty(), aluno, personal, "Plano", 1, List.of(treino), situacao, 1, Optional.empty(),
+        var divisao = new DivisaoTreino("A", DiaSemana.SEGUNDA, ObjetivoTreino.HIPERTROFIA, List.of(serie(supino), serie(remada)));
+        return new PlanoDeTreino(Optional.empty(), aluno, personal, "Plano", 1, List.of(divisao), situacao, 1, Optional.empty(),
                 AGORA, Optional.empty());
     }
 
     @Test
     void incluiEBuscaMantendoAOrdemDosTreinosESeries() {
-        var treinoA = new Treino("A", DiaSemana.SEGUNDA, ObjetivoTreino.HIPERTROFIA, List.of(serie(remada), serie(supino)));
-        var treinoB = new Treino("B", DiaSemana.QUARTA, ObjetivoTreino.HIPERTROFIA, List.of(serie(supino)));
+        var treinoA = new DivisaoTreino("A", DiaSemana.SEGUNDA, ObjetivoTreino.HIPERTROFIA, List.of(serie(remada), serie(supino)));
+        var treinoB = new DivisaoTreino("B", DiaSemana.QUARTA, ObjetivoTreino.HIPERTROFIA, List.of(serie(supino)));
         var incluido = repositorio.incluir(new PlanoDeTreino(Optional.empty(), aluno, personal, "Plano", 2,
                 List.of(treinoA, treinoB), SituacaoPlano.RASCUNHO, 1, Optional.empty(), AGORA, Optional.empty()));
         limparContexto();
@@ -97,11 +97,11 @@ class PlanoDeTreinoRepositorioTest {
 
         assertEquals(aluno, encontrado.getAluno());
         assertEquals(personal, encontrado.getPersonal());
-        assertEquals(2, encontrado.getTreinos().size());
-        assertEquals("A", encontrado.getTreinos().get(0).nome());
-        assertEquals(remada, encontrado.getTreinos().get(0).series().get(0).exercicio());
-        assertEquals(supino, encontrado.getTreinos().get(0).series().get(1).exercicio());
-        assertEquals(0, new BigDecimal("40").compareTo(encontrado.getTreinos().get(0).series().get(0).carga()));
+        assertEquals(2, encontrado.getDivisoes().size());
+        assertEquals("A", encontrado.getDivisoes().get(0).nome());
+        assertEquals(remada, encontrado.getDivisoes().get(0).series().get(0).exercicio());
+        assertEquals(supino, encontrado.getDivisoes().get(0).series().get(1).exercicio());
+        assertEquals(0, new BigDecimal("40").compareTo(encontrado.getDivisoes().get(0).series().get(0).carga()));
     }
 
     @Test
@@ -122,7 +122,7 @@ class PlanoDeTreinoRepositorioTest {
     @Test
     void novaVersaoReferenciaAAnterior() {
         var original = repositorio.incluir(plano(SituacaoPlano.ATIVO));
-        var revisado = original.revisar(personal, "Plano 2", 1, original.getTreinos(), AGORA);
+        var revisado = original.revisar(personal, "Plano 2", 1, original.getDivisoes(), AGORA);
 
         repositorio.alterar(original.substituir(personal, AGORA));
         var novaVersao = repositorio.incluir(revisado);
@@ -154,7 +154,7 @@ class PlanoDeTreinoRepositorioTest {
         var incluido = repositorio.incluir(plano(SituacaoPlano.RASCUNHO));
         limparContexto();
         var bloqueado = repositorio.bloquear(incluido.getIdentificador().orElseThrow());
-        assertEquals(1, bloqueado.getTreinos().size());
+        assertEquals(1, bloqueado.getDivisoes().size());
     }
 
     @Test

@@ -7,7 +7,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.BloqueioA
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.DadosAluno;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.Email;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.ResponsavelLegal;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.academia.AcademiaJpa;
 import dev.sauloaraujo.d5.framework.infraestrutura.IAgregadoJpa;
 import jakarta.persistence.*;

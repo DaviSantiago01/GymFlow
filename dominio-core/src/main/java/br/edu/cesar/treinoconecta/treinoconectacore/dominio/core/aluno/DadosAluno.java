@@ -5,7 +5,7 @@ import java.time.Period;
 import java.util.Objects;
 import java.util.Optional;
 import org.apache.commons.lang3.Validate;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 
 /**
  * Dados cadastrais informados pela administração (F005). O nome segue RN002, a data de nascimento RN003 e o

@@ -79,3 +79,28 @@ Funcionalidade: Relatórios e análise de desempenho da academia
     Quando eu exportar o aluno sem CPF e sem telefone
     Então o CPF exportado é "—"
     E o telefone exportado é "—"
+
+  @RN017
+  Cenário: Gestor gera o relatório de frequência de um mês com entradas registradas
+    Dado que a academia registrou 3 entradas de alunos em outubro de 2026
+    Quando o gestor gera o relatório de "Frequência e ocupação" de 01/10/2026 a 31/10/2026
+    Então o relatório de "Frequência e ocupação" fica guardado na versão 1 em nome de "Fernanda Lima"
+    E o relatório cobre o período de 01/10/2026 a 31/10/2026
+
+  @RN006
+  Cenário: Período sem entradas não gera relatório de frequência
+    Dado que a academia não registrou entradas de alunos em outubro de 2026
+    Quando o gestor gera o relatório de "Frequência e ocupação" de 01/10/2026 a 31/10/2026
+    Então a geração do relatório é recusada com a mensagem "Não há dados de entradas de alunos entre 01/10/2026 e 31/10/2026 para os filtros escolhidos. O relatório não foi gerado"
+
+  @RN002
+  Cenário: Relatório com período terminando no futuro é recusado
+    Dado que a academia registrou 3 entradas de alunos em outubro de 2026
+    Quando o gestor gera o relatório de "Frequência e ocupação" de 01/11/2026 a 31/12/2026
+    Então a geração do relatório é recusada com a mensagem "A data final não pode ser posterior à data de hoje"
+
+  @RN001
+  Cenário: Personal não gera relatório financeiro
+    Dado que a academia registrou 3 entradas de alunos em outubro de 2026
+    Quando o personal gera o relatório de "Receita e inadimplência" de 01/10/2026 a 31/10/2026
+    Então a geração do relatório é recusada com a mensagem "Personais geram apenas relatórios dos próprios alunos: risco de evasão e adesão aos treinos"

@@ -27,6 +27,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.BackendAplicacao;
 class CenarioDemonstracaoTest {
     @Autowired WebApplicationContext contexto;
     @Autowired CenarioDemonstracao cenario;
+    @Autowired CargaDemonstracao carga;
     @Autowired JdbcTemplate banco;
 
     @Test
@@ -59,16 +60,23 @@ class CenarioDemonstracaoTest {
     void recargaPreservaRegistrosEditadosESemDuplicatas() {
         banco.update("update GRT_GRUPO_TREINO set GRT_NOME = ? where GRT_NOME = ?",
                 "Equipe editada", "Treino em equipe · demonstração");
+        var tabelas = new String[] { "GRT_GRUPO_TREINO", "MEN_MENSALIDADE", "EQP_EQUIPAMENTO", "ALU_ALUNO", "RSV_RESERVA_ARMARIO" };
+        var antes = new int[tabelas.length];
+        for (int i = 0; i < tabelas.length; i++) antes[i] = contar(tabelas[i]);
         try {
             cenario.carregar();
-            assertEquals(1, banco.queryForObject("select count(*) from GRT_GRUPO_TREINO", Integer.class));
-            assertEquals("Equipe editada", banco.queryForObject("select GRT_NOME from GRT_GRUPO_TREINO", String.class));
-            assertEquals(3, banco.queryForObject("select count(*) from MEN_MENSALIDADE", Integer.class));
-            assertEquals(2, banco.queryForObject("select count(*) from EQP_EQUIPAMENTO", Integer.class));
+            carga.carregar();
+            for (int i = 0; i < tabelas.length; i++) assertEquals(antes[i], contar(tabelas[i]), tabelas[i]);
+            assertEquals(1, banco.queryForObject("select count(*) from GRT_GRUPO_TREINO where GRT_NOME = ?", Integer.class,
+                    "Equipe editada"));
         } finally {
             banco.update("update GRT_GRUPO_TREINO set GRT_NOME = ? where GRT_NOME = ?",
                     "Treino em equipe · demonstração", "Equipe editada");
         }
+    }
+
+    private int contar(String tabela) {
+        return java.util.Objects.requireNonNull(banco.queryForObject("select count(*) from " + tabela, Integer.class));
     }
 
     private void consultar(MockMvc mvc, String usuario, String caminho, String conteudo) throws Exception {

@@ -2,7 +2,7 @@
   <header class="pagina-cabecalho">
     <div>
       <span class="pagina-sobretitulo">Treinos</span>
-      <h1>{{ alteracao() ? 'Alterar plano de treino' : 'Novo plano de treino' }}</h1>
+      <h1>{{ alteracao() ? 'Alterar plano de divisao' : 'Novo plano de divisao' }}</h1>
     </div>
     <div class="pagina-links"><a routerLink="/core/plano-de-treino/pesquisa">Planos de treino</a></div>
   </header>
@@ -39,7 +39,7 @@
 
   <section class="bloco" aria-labelledby="titulo-dias">
     <h2 id="titulo-dias">Dias da semana</h2>
-    <p>Selecione um dia para cada treino. A frequência precisa ser igual aos dias escolhidos.</p>
+    <p>Selecione um dia para cada divisão. A frequência precisa ser igual aos dias escolhidos.</p>
     <div class="dias" role="group" aria-labelledby="titulo-dias">
       @for (dia of formulario().dias; track dia) {
         <button
@@ -52,20 +52,20 @@
         </button>
       }
     </div>
-    <p>{{ treinos().length }} dia(s) selecionado(s) · frequência declarada: {{ frequencia }}</p>
+    <p>{{ divisoes().length }} dia(s) selecionado(s) · frequência declarada: {{ frequencia }}</p>
   </section>
 
-  @for (treino of treinos(); track treino.dia) {
-    <section class="bloco" [attr.aria-label]="'Treino de ' + rotulosDia[treino.dia]">
-      <h2>{{ rotulosDia[treino.dia] }}</h2>
+  @for (divisao of divisoes(); track divisao.dia) {
+    <section class="bloco" [attr.aria-label]="'Divisão de ' + rotulosDia[divisao.dia]">
+      <h2>{{ rotulosDia[divisao.dia] }}</h2>
       <div class="formulario-grade">
         <label
-          >Nome do treino
-          <input [(ngModel)]="treino.nome" maxlength="60" />
+          >Nome da divisão
+          <input [(ngModel)]="divisao.nome" maxlength="60" />
         </label>
         <label
           >Objetivo
-          <select [(ngModel)]="treino.objetivo">
+          <select [(ngModel)]="divisao.objetivo">
             @for (item of formulario().objetivos; track item.objetivo) {
               <option [value]="item.objetivo">{{ rotulosObjetivo[item.objetivo] }}</option>
             }
@@ -73,7 +73,7 @@
         </label>
         <label
           >Exercício
-          <select [(ngModel)]="treino.exercicioEscolhido">
+          <select [(ngModel)]="divisao.exercicioEscolhido">
             <option value="">Selecione</option>
             @for (exercicio of formulario().exercicios; track exercicio.identificador) {
               <option [value]="exercicio.identificador">{{ exercicio.nome }}</option>
@@ -85,24 +85,24 @@
         <button
           type="button"
           class="acao acao-secundaria"
-          [disabled]="!treino.exercicioEscolhido"
-          (click)="adicionarExercicio(treino)"
+          [disabled]="!divisao.exercicioEscolhido"
+          (click)="adicionarExercicio(divisao)"
         >
           Adicionar exercício
         </button>
       </div>
-      @if (repeticoes()[treino.dia]) {
-        <p class="aviso aviso-erro" role="alert">{{ repeticoes()[treino.dia] }}</p>
+      @if (repeticoes()[divisao.dia]) {
+        <p class="aviso aviso-erro" role="alert">{{ repeticoes()[divisao.dia] }}</p>
       }
       <p>
-        Faixa de {{ rotulosObjetivo[treino.objetivo] }}: {{ faixa(treino.objetivo).seriesMinimas }} a
-        {{ faixa(treino.objetivo).seriesMaximas }} séries,
-        {{ faixa(treino.objetivo).repeticoesMinimas }} a
-        {{ faixa(treino.objetivo).repeticoesMaximas }} repetições. Intervalo de
+        Faixa de {{ rotulosObjetivo[divisao.objetivo] }}: {{ faixa(divisao.objetivo).seriesMinimas }} a
+        {{ faixa(divisao.objetivo).seriesMaximas }} séries,
+        {{ faixa(divisao.objetivo).repeticoesMinimas }} a
+        {{ faixa(divisao.objetivo).repeticoesMaximas }} repetições. Intervalo de
         {{ formulario().intervaloMinimoSegundos }} a {{ formulario().intervaloMaximoSegundos }}
         segundos.
       </p>
-      @if (treino.series.length) {
+      @if (divisao.series.length) {
         <div class="tabela-dados">
           <table>
             <thead>
@@ -117,7 +117,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (serie of treino.series; track serie.exercicio) {
+              @for (serie of divisao.series; track serie.exercicio) {
                 <tr>
                   <td>{{ nomeExercicio(serie.exercicio) }}</td>
                   <td>
@@ -166,7 +166,7 @@
                     <button
                       type="button"
                       class="acao acao-perigo"
-                      (click)="removerExercicio(treino, serie.exercicio)"
+                      (click)="removerExercicio(divisao, serie.exercicio)"
                     >
                       Remover
                     </button>
@@ -177,7 +177,7 @@
           </table>
         </div>
       } @else {
-        <p class="estado-vazio">Nenhum exercício neste treino.</p>
+        <p class="estado-vazio">Nenhum exercício nesta divisão.</p>
       }
     </section>
   }

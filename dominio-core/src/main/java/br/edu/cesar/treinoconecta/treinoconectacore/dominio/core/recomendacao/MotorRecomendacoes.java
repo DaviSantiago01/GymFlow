@@ -189,9 +189,9 @@ public final class MotorRecomendacoes {
             return Optional.empty();
         }
         var dias = EnumSet.noneOf(DiaSemana.class);
-        for (var treino : plano.getTreinos()) {
-            if (disponibilidade.get().dias().contains(treino.dia())) {
-                dias.add(treino.dia());
+        for (var divisao : plano.getDivisoes()) {
+            if (disponibilidade.get().dias().contains(divisao.dia())) {
+                dias.add(divisao.dia());
             }
         }
         if (dias.isEmpty()) {
@@ -273,11 +273,11 @@ public final class MotorRecomendacoes {
         }
         var plano = contexto.planoAtivo().get();
         var noPlano = new HashSet<ExercicioIdentificador>();
-        plano.getTreinos().forEach(treino -> treino.series().forEach(serie -> noPlano.add(serie.exercicio())));
+        plano.getDivisoes().forEach(divisao -> divisao.series().forEach(serie -> noPlano.add(serie.exercicio())));
         var resultado = new ArrayList<Recomendacao>();
         int limite = ParametrosRecomendacao.EXECUCOES_ESTAGNACAO;
-        for (var treino : plano.getTreinos()) {
-            for (var serie : treino.series()) {
+        for (var divisao : plano.getDivisoes()) {
+            for (var serie : divisao.series()) {
                 var execucoes = new ArrayList<>(contexto.execucoes().getOrDefault(serie.exercicio(), List.of()));
                 execucoes.sort(Comparator.comparing(ExecucaoDeExercicio::getData));
                 if (execucoes.size() < limite) {
@@ -309,7 +309,7 @@ public final class MotorRecomendacoes {
                 }
                 resultado.add(criar(CriterioRecomendacao.SUBSTITUICAO_EXERCICIO, "EXERCICIO:" + serie.exercicio(),
                         "Substituir " + minusculo(atual.get().nome()),
-                        treino.nome() + ": " + minusculo(atual.get().nome()) + " → " + minusculo(substituto.get().nome())
+                        divisao.nome() + ": " + minusculo(atual.get().nome()) + " → " + minusculo(substituto.get().nome())
                                 + ". Sem evolução de carga ou repetições em " + limite + " treinos seguidos.",
                         "A carga e as repetições não aumentaram em " + limite
                                 + " execuções seguidas. O limite definido pela academia é de " + limite + " execuções.",

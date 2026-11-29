@@ -5,7 +5,7 @@
       <h1>Registrar execução</h1>
     </div>
     <div class="pagina-links">
-      <a [routerLink]="['/core/plano-de-treino', detalhe().plano.identificador, 'visualizacao']"
+      <a [routerLink]="['/core/plano-de-divisao', detalhe().plano.identificador, 'visualizacao']"
         >Meu treino</a
       >
       <a routerLink="/core/execucao-de-exercicio/pesquisa">Histórico de cargas</a>
@@ -31,15 +31,15 @@
 
   <section class="bloco">
     <h2>{{ detalhe().plano.nome }}</h2>
-    <div class="dias" role="group" aria-label="Dia do treino">
-      @for (treino of detalhe().treinos; track treino.dia) {
+    <div class="dias" role="group" aria-label="Dia da divisão">
+      @for (divisao of detalhe().divisoes; track divisao.dia) {
         <button
           type="button"
-          [class.selecionado]="diaEscolhido() === treino.dia"
-          [attr.aria-pressed]="diaEscolhido() === treino.dia"
-          (click)="diaEscolhido.set(treino.dia)"
+          [class.selecionado]="diaEscolhido() === divisao.dia"
+          [attr.aria-pressed]="diaEscolhido() === divisao.dia"
+          (click)="diaEscolhido.set(divisao.dia)"
         >
-          {{ rotulosDia[treino.dia] }}
+          {{ rotulosDia[divisao.dia] }}
         </button>
       }
     </div>
@@ -108,7 +108,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="6" class="estado-vazio">Nenhum exercício neste treino.</td>
+            <td colspan="6" class="estado-vazio">Nenhum exercício nesta divisão.</td>
           </tr>
         }
       </tbody>

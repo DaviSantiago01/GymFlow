@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cref;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.SituacaoProfissional;

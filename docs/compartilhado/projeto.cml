@@ -1,17 +1,64 @@
-Domain dominio {
-	domainVisionStatement = "Núcleo do sistema Treino Conecta para gerenciamento de alunos, professores e academias."
+Domain gymflow {
+	domainVisionStatement = "Gestão de academias que conecta alunos, professores e gestores: o aluno organiza a rotina de treino, o professor acompanha a evolução e o gestor controla a operação da unidade."
 
-	Subdomain ^core {
+	Subdomain matricula {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Cadastro de alunos, planos, adesões, mensalidades e controle de entrada na academia."
+	}
+
+	Subdomain equipe {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Professores e personal trainers, com especialidades, jornada semanal e vínculo com os alunos."
+	}
+
+	Subdomain operacao {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Recursos físicos da unidade: armários, equipamentos, manutenção e agenda de aulas."
+	}
+
+	Subdomain treinamento {
 		type = CORE_DOMAIN
-		domainVisionStatement = "Núcleo do sistema Treino Conecta para gerenciamento de alunos, professores e academias."
+		domainVisionStatement = "Prescrição e acompanhamento de treinos: planos de treino, execução de exercícios, avaliações físicas e metas."
+	}
+
+	Subdomain comunidade {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Relacionamento entre alunos e professores: avaliação do professor após cada treino, grupos de treino e desafios."
+	}
+
+	Subdomain analises {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Relatórios de desempenho, metas da academia e recomendações personalizadas para cada aluno."
+	}
+
+	Subdomain identidade {
+		type = GENERIC_SUBDOMAIN
+		domainVisionStatement = "Credenciais, autenticação por sessão e papéis de autorização (gestor, personal e aluno)."
 	}
 }
 
-BoundedContext compartilhado {
+BoundedContext compartilhado implements identidade {
+	domainVisionStatement = "Conceitos comuns a todos os subdomínios: papéis de autorização, usuário autenticado, CPF e eventos de domínio."
+
 	Module compartilhado {
 		Aggregate compartilhado {
 			enum Autorizacao {
 				ADMINISTRADOR, USUARIO, PERSONAL
+			}
+			ValueObject Cpf {
+				String valor
+			}
+			DomainEvent EventoDominio {
+				DateTime ocorrencia
+			}
+			// Interface do framework D5; a infraestrutura informa o usuário da sessão e seus papéis.
+			Service ISegurancaServico {
+				String getUsuario();
+				List<String> getAutorizacoes();
+				boolean possuiAutorizacao(String autorizacao);
+			}
+			Service IEventoDominioPublicador {
+				void publicar(@EventoDominio evento);
 			}
 		}
 	}

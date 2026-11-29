@@ -14,7 +14,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.profissional.
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.profissional.ProfissionalDetalhe;
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.profissional.ProfissionalProjecao;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ClassificacaoProfissional;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cpf;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cref;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Especialidade;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;

@@ -10,6 +10,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.IAlun
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.professor.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.professor.spi.IProfessorRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.avaliacaoprofessor.spi.IAvaliacaoProfessorRepositorio;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.spi.IEventoDominioPublicador;
 import dev.sauloaraujo.d5.framework.dominio.impl.*;
 import dev.sauloaraujo.d5.framework.dominio.spi.*;
 public final class AvaliacaoProfessorServico extends AgregadoServicoAbstrato<AvaliacaoProfessorIdentificador,AvaliacaoProfessor,AgregadoAutorizacoes<AvaliacaoProfessor>> {
@@ -17,10 +18,12 @@ public final class AvaliacaoProfessorServico extends AgregadoServicoAbstrato<Ava
     private final IAlunoRepositorio alunos;
     private final ITreinoRepositorio treinos;
     private final Clock relogio;
-    public AvaliacaoProfessorServico(ISegurancaServico seguranca, IAvaliacaoProfessorRepositorio avaliacoes,IAlunoRepositorio alunos,ITreinoRepositorio treinos,Clock relogio) {
+    private final IEventoDominioPublicador eventos;
+    public AvaliacaoProfessorServico(ISegurancaServico seguranca, IAvaliacaoProfessorRepositorio avaliacoes,IAlunoRepositorio alunos,ITreinoRepositorio treinos,Clock relogio,IEventoDominioPublicador eventos) {
         super(seguranca,avaliacoes,"Avaliação %s existente","Avaliação %s inexistente");
         this.avaliacoes=Objects.requireNonNull(avaliacoes);this.alunos=Objects.requireNonNull(alunos);
         this.treinos=Objects.requireNonNull(treinos);this.relogio=Objects.requireNonNull(relogio);
+        this.eventos=Objects.requireNonNull(eventos);
     }
     public AgregadoAutorizacoes<AvaliacaoProfessor> criarAutorizacoes(Optional<AvaliacaoProfessorIdentificador> id) {
         Objects.requireNonNull(id);
@@ -37,7 +40,9 @@ public final class AvaliacaoProfessorServico extends AgregadoServicoAbstrato<Ava
         var nova=AvaliacaoProfessor.criar(aluno,aula.professor(),treino,notas,comentario,relogio.instant());
         Validate.validState(!avaliacoes.jaAvaliou(treino),"Você já avaliou este treino. Uma avaliação excluída não pode ser recriada");
         avaliacoes.registrarParticipacao(treino);
-        return avaliacoes.incluir(nova);
+        var registrada=avaliacoes.incluir(nova);
+        eventos.publicar(new AvaliacaoProfessorRegistrada(registrada.identificador().orElseThrow(),registrada.professor(),treino,registrada.notas(),registrada.criacao()));
+        return registrada;
     }
     public AvaliacaoProfessor editar(AvaliacaoProfessorIdentificador id,NotasAvaliacao notas,Optional<String> comentario) {
         var aluno=autor();var atual=avaliacoes.bloquear(Objects.requireNonNull(id));

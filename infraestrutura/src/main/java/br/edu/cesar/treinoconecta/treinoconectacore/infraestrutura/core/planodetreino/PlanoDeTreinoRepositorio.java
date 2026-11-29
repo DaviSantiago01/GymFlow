@@ -12,7 +12,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.P
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreinoIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreinoServico;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Serie;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Treino;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.DivisaoTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.spi.IPlanoDeTreinoRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.aluno.IAlunoRepositorioJpa;
 import br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.exercicio.IExercicioRepositorioJpa;
@@ -50,21 +50,21 @@ public final class PlanoDeTreinoRepositorio
                 .orElse(null);
         return new PlanoDeTreinoJpa(identificador, aluno, personal, agregado.getNome(), agregado.getFrequenciaSemanal(),
                 agregado.getSituacao(), agregado.getVersao(), anterior, agregado.getCriacao(),
-                agregado.getEncerramento().orElse(null), paraTreinosJpa(agregado.getTreinos()));
+                agregado.getEncerramento().orElse(null), paraDivisoesJpa(agregado.getDivisoes()));
     }
 
-    private List<TreinoJpa> paraTreinosJpa(List<Treino> treinos) {
-        var treinosJpa = new ArrayList<TreinoJpa>();
-        for (var treino : treinos) {
+    private List<DivisaoTreinoJpa> paraDivisoesJpa(List<DivisaoTreino> divisoes) {
+        var divisoesJpa = new ArrayList<DivisaoTreinoJpa>();
+        for (var divisao : divisoes) {
             var seriesJpa = new ArrayList<SerieJpa>();
-            for (var serie : treino.series()) {
+            for (var serie : divisao.series()) {
                 var exercicio = exercicios.getReferenceById(Long.valueOf(serie.exercicio().toString()));
                 seriesJpa.add(new SerieJpa(exercicio, serie.quantidade(), serie.repeticoesMinimas(),
                         serie.repeticoesMaximas(), serie.carga(), serie.intervaloSegundos()));
             }
-            treinosJpa.add(new TreinoJpa(treino.nome(), treino.dia(), treino.objetivo(), seriesJpa));
+            divisoesJpa.add(new DivisaoTreinoJpa(divisao.nome(), divisao.dia(), divisao.objetivo(), seriesJpa));
         }
-        return treinosJpa;
+        return divisoesJpa;
     }
 
     @Override
@@ -77,23 +77,23 @@ public final class PlanoDeTreinoRepositorio
             anterior = Optional.of(new PlanoDeTreinoIdentificador(entidadeJpa.getPlanoAnterior().getIdentificador().toString()));
         }
         return new PlanoDeTreino(Optional.of(identificador), aluno, personal, entidadeJpa.getNome(),
-                entidadeJpa.getFrequenciaSemanal(), paraTreinos(entidadeJpa.getTreinos()), entidadeJpa.getSituacao(),
+                entidadeJpa.getFrequenciaSemanal(), paraDivisoes(entidadeJpa.getDivisoes()), entidadeJpa.getSituacao(),
                 entidadeJpa.getVersao(), anterior, entidadeJpa.getCriacao(),
                 Optional.ofNullable(entidadeJpa.getEncerramento()));
     }
 
-    private List<Treino> paraTreinos(List<TreinoJpa> treinosJpa) {
-        var treinos = new ArrayList<Treino>();
-        for (var treinoJpa : treinosJpa) {
+    private List<DivisaoTreino> paraDivisoes(List<DivisaoTreinoJpa> divisoesJpa) {
+        var divisoes = new ArrayList<DivisaoTreino>();
+        for (var divisaoJpa : divisoesJpa) {
             var series = new ArrayList<Serie>();
-            for (var serieJpa : treinoJpa.getSeries()) {
+            for (var serieJpa : divisaoJpa.getSeries()) {
                 var exercicio = new ExercicioIdentificador(serieJpa.getExercicio().getIdentificador().toString());
                 series.add(new Serie(exercicio, serieJpa.getQuantidade(), serieJpa.getRepeticoesMinimas(),
                         serieJpa.getRepeticoesMaximas(), serieJpa.getCarga(), serieJpa.getIntervaloSegundos()));
             }
-            treinos.add(new Treino(treinoJpa.getNome(), treinoJpa.getDia(), treinoJpa.getObjetivo(), series));
+            divisoes.add(new DivisaoTreino(divisaoJpa.getNome(), divisaoJpa.getDia(), divisaoJpa.getObjetivo(), series));
         }
-        return treinos;
+        return divisoes;
     }
 
     /** Grava na hora para liberar o índice de plano ativo antes de ativar outra versão. */

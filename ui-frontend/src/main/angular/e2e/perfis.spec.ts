@@ -16,7 +16,7 @@ test('organiza os atalhos pelo papel da sessão, inclusive após recarregar e tr
   const gestor = page.getByRole('navigation', { name: 'Menu do gestor' });
   await expect(gestor.getByRole('link', { name: 'Equipamentos', exact: true })).toBeVisible();
   await expect(gestor.getByRole('link', { name: 'Mensalidades', exact: true })).toBeVisible();
-  await expect(gestor.getByRole('link', { name: 'Alunos', exact: true })).toHaveCount(0);
+  await expect(gestor.getByRole('link', { name: 'Alunos', exact: true })).toBeVisible();
   await expect(page.getByRole('main').getByRole('link', { name: /Equipamentos/ })).toBeVisible();
   await page.reload();
   await expect(gestor).toBeVisible();

@@ -42,7 +42,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.P
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.PlanoDeTreinoServico;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Serie;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.SituacaoPlano;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.Treino;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.DivisaoTreino;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.planodetreino.spi.IPlanoDeTreinoRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
@@ -166,11 +166,11 @@ public final class ExecucaoDeExercicioStepDefinitions {
     public void cadastrarPlano(String plano, String dono, String situacao, String exercicio, String dia, int series,
             int minimo, int maximo) {
         var serie = new Serie(new ExercicioIdentificador(exercicio), series, minimo, maximo, new BigDecimal("40"), 60);
-        var treino = new Treino("A", DiaSemana.valueOf(dia), ObjetivoTreino.HIPERTROFIA, List.of(serie));
+        var divisao = new DivisaoTreino("A", DiaSemana.valueOf(dia), ObjetivoTreino.HIPERTROFIA, List.of(serie));
         var situacaoPlano = SituacaoPlano.valueOf(situacao);
         planosCadastrados.put(plano,
                 new PlanoDeTreino(Optional.of(new PlanoDeTreinoIdentificador(plano)), new AlunoIdentificador(dono),
-                        personal(), "Plano", 1, List.of(treino), situacaoPlano, 1, Optional.empty(), AGORA,
+                        personal(), "Plano", 1, List.of(divisao), situacaoPlano, 1, Optional.empty(), AGORA,
                         situacaoPlano == SituacaoPlano.ENCERRADO ? Optional.of(AGORA) : Optional.empty()));
     }
 
@@ -199,7 +199,7 @@ public final class ExecucaoDeExercicioStepDefinitions {
     @Quando("o plano {string} for revisado para uma nova versão")
     public void revisarPlano(String plano) {
         var atual = planosCadastrados.get(plano);
-        var revisado = atual.revisar(personal(), "Nova versão", 1, atual.getTreinos(), AGORA);
+        var revisado = atual.revisar(personal(), "Nova versão", 1, atual.getDivisoes(), AGORA);
         planosCadastrados.put(plano, atual.substituir(personal(), AGORA));
         planosCadastrados.put("99", revisado);
     }
@@ -241,9 +241,9 @@ public final class ExecucaoDeExercicioStepDefinitions {
         assertEquals(PlanoDeTreinoServico.PLANO_DE_OUTRO_ALUNO, falha.getMessage());
     }
 
-    @Então("a execução é rejeitada porque o exercício {string} não pertence ao treino de {string}")
+    @Então("a execução é rejeitada porque o exercício {string} não pertence à divisão de {string}")
     public void conferirExercicioForaDoTreino(String exercicio, String dia) {
-        assertEquals(PlanoDeTreinoServico.EXERCICIO_FORA_DO_TREINO_MODELO.formatted(exercicio, dia), falha.getMessage());
+        assertEquals(PlanoDeTreinoServico.EXERCICIO_FORA_DA_DIVISAO_MODELO.formatted(exercicio, dia), falha.getMessage());
     }
 
     @Então("a execução é rejeitada com a mensagem {string}")

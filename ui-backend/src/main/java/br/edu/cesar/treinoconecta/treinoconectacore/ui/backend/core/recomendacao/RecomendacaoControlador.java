@@ -67,7 +67,7 @@ public class RecomendacaoControlador extends AgregadoControladorAbstrato<Recomen
     }
 
     public record SugestaoDetalhe(String exercicioAtual, String exercicioSugerido, int series, int repeticoesMinimas,
-            int repeticoesMaximas, BigDecimal carga, int intervaloSegundos, Optional<String> treino,
+            int repeticoesMaximas, BigDecimal carga, int intervaloSegundos, Optional<String> divisao,
             Optional<SerieDetalhe> serieAtual, Optional<FaixaObjetivo> faixa) {
     }
 
@@ -137,15 +137,15 @@ public class RecomendacaoControlador extends AgregadoControladorAbstrato<Recomen
 
     private SugestaoDetalhe detalharSugestao(SugestaoSubstituicao sugestao, Recomendacao recomendacao,
             RecomendacaoProjecao projecao) {
-        Optional<String> treino = Optional.empty();
+        Optional<String> divisao = Optional.empty();
         Optional<SerieDetalhe> serieAtual = Optional.empty();
         Optional<FaixaObjetivo> faixa = Optional.empty();
         var planoTreino = recomendacao.getReferencias().planoTreino();
         if (planoTreino.isPresent()) {
-            for (var item : planos.detalhe(planoTreino.get()).treinos()) {
+            for (var item : planos.detalhe(planoTreino.get()).divisoes()) {
                 for (var serie : item.series()) {
                     if (serie.exercicio().equals(sugestao.exercicioAtual())) {
-                        treino = Optional.of(item.nome());
+                        divisao = Optional.of(item.nome());
                         serieAtual = Optional.of(serie);
                         var objetivo = item.objetivo();
                         faixa = Optional.of(new FaixaObjetivo(objetivo, objetivo.getSeriesMinimas(),
@@ -156,7 +156,7 @@ public class RecomendacaoControlador extends AgregadoControladorAbstrato<Recomen
         }
         return new SugestaoDetalhe(sugestao.exercicioAtual().toString(), sugestao.exercicioSugerido().toString(),
                 sugestao.series(), sugestao.repeticoesMinimas(), sugestao.repeticoesMaximas(), sugestao.carga(),
-                sugestao.intervaloSegundos(), treino, serieAtual, faixa);
+                sugestao.intervaloSegundos(), divisao, serieAtual, faixa);
     }
 
     @GetMapping("{identificador}/comparacao")

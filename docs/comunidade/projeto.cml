@@ -1,0 +1,306 @@
+import "../compartilhado/projeto.cml"
+import "../matricula/projeto.cml"
+import "../equipe/projeto.cml"
+import "../operacao/projeto.cml"
+
+ContextMap {
+	contains comunidade, operacao, equipe, matricula, compartilhado
+
+	comunidade [D,CF]<-[U,OHS,PL] compartilhado
+	comunidade [D]<-[U,OHS] matricula
+	comunidade [D]<-[U,OHS] equipe
+	comunidade [D]<-[U,OHS] operacao
+}
+
+BoundedContext comunidade implements comunidade {
+	domainVisionStatement = "Relacionamento entre alunos e professores: avaliação do professor após cada treino, grupos de treino e desafios."
+	responsibilities = "Sessões de treino com professor", "Avaliação de professores", "Grupos de treino", "Desafios"
+
+	Module comunidade {
+		Aggregate Treino {
+			Entity Treino {
+				aggregateRoot
+				- TreinoIdentificador identificador key
+				- AlunoIdentificador aluno
+				- ProfessorIdentificador professor
+				String descricao
+				DateTime inicio
+				DateTime termino
+				boolean concluido
+				boolean demonstracao
+				def void exigirAluno(@AlunoIdentificador autor);
+				def void exigirAvaliavel(@AlunoIdentificador autor, DateTime agora);
+
+				Repository ITreinoRepositorio {
+					@Treino bloquear(@TreinoIdentificador identificador);
+				}
+			}
+			ValueObject TreinoIdentificador {
+				String valor
+			}
+			Service TreinoServico {
+				@Treino buscar(@TreinoIdentificador identificador);
+			}
+		}
+
+		Aggregate Professor {
+			Entity Professor {
+				aggregateRoot
+				- ProfessorIdentificador identificador key
+				String nome
+				String especialidade
+				String biografia
+				boolean demonstracao
+
+				Repository IProfessorRepositorio {
+					@Professor buscarPorIdentificador(@ProfessorIdentificador identificador);
+				}
+			}
+			ValueObject ProfessorIdentificador {
+				String valor
+			}
+			Service ProfessorServico {
+				@Professor buscar(@ProfessorIdentificador identificador);
+			}
+		}
+
+		Aggregate AvaliacaoProfessor {
+			Entity AvaliacaoProfessor {
+				aggregateRoot
+				- AvaliacaoProfessorIdentificador identificador key
+				- AlunoIdentificador aluno
+				- ProfessorIdentificador professor
+				- TreinoIdentificador treino nullable
+				- NotasAvaliacao notas
+				String comentario nullable
+				DateTime criacao
+				DateTime atualizacao
+				def @AvaliacaoProfessor editar(@AlunoIdentificador autor, @NotasAvaliacao notas, String comentario, DateTime agora);
+				def void exigirAutor(@AlunoIdentificador autor);
+
+				Repository IAvaliacaoProfessorRepositorio {
+					@AvaliacaoProfessor incluir(@AvaliacaoProfessor avaliacao);
+					void alterar(@AvaliacaoProfessor avaliacao);
+					void excluir(@AvaliacaoProfessorIdentificador identificador);
+					@AvaliacaoProfessor bloquear(@AvaliacaoProfessorIdentificador identificador);
+					boolean jaAvaliou(@TreinoIdentificador treino);
+					void registrarParticipacao(@TreinoIdentificador treino);
+				}
+			}
+			ValueObject AvaliacaoProfessorIdentificador {
+				String valor
+			}
+			ValueObject NotasAvaliacao {
+				int auxilio
+				int pontualidade
+				int postura
+				int didatica
+				int adequacao
+				def double media();
+			}
+			DomainEvent AvaliacaoProfessorRegistrada {
+				- AvaliacaoProfessorIdentificador avaliacao
+				- ProfessorIdentificador professor
+				- TreinoIdentificador treino
+				- NotasAvaliacao notas
+				DateTime ocorrencia
+			}
+			Service AvaliacaoProfessorServico {
+				@AvaliacaoProfessor avaliar(@TreinoIdentificador treino, @NotasAvaliacao notas, String comentario);
+				@AvaliacaoProfessor editar(@AvaliacaoProfessorIdentificador identificador, @NotasAvaliacao notas, String comentario);
+				void remover(@AvaliacaoProfessorIdentificador identificador);
+			}
+		}
+
+		Aggregate GrupoTreino {
+			Entity GrupoTreino {
+				aggregateRoot
+				- GrupoTreinoIdentificador identificador key
+				- NomeGrupo nome
+				- AlunoIdentificador organizador
+				- AcademiaIdentificador academia
+				DateTime criacao
+				DateTime encerramento nullable
+				- List<ParticipacaoGrupo> participacoes
+				- List<ConviteGrupo> convites
+				- List<TreinoGrupo> treinos
+				def boolean membro(@AlunoIdentificador aluno);
+				def void renomear(@AlunoIdentificador autor, @NomeGrupo nome);
+				def void convidar(@AlunoIdentificador autor, @Aluno destinatario, DateTime agora);
+				def void responderConvite(long convite, @Aluno autor, boolean aceitar, DateTime agora);
+				def void propor(@AlunoIdentificador autor, @HorarioTreinoGrupo horario, @ProfissionalIdentificador professor, DateTime agora);
+				def void responderTreino(long treino, long convite, @AlunoIdentificador autor, boolean confirmar, DateTime agora);
+				def void cancelarPresenca(long treino, long convite, @AlunoIdentificador autor, DateTime agora);
+				def void cancelarTreino(long treino, @AlunoIdentificador autor, DateTime agora);
+				def void sair(@AlunoIdentificador autor, DateTime agora);
+				def void encerrar(@AlunoIdentificador autor, DateTime agora);
+				def void expirar(DateTime agora);
+
+				Repository IGrupoTreinoRepositorio {
+					@GrupoTreino incluir(@GrupoTreino grupo);
+					void alterar(@GrupoTreino grupo);
+					@GrupoTreino bloquear(@GrupoTreinoIdentificador identificador);
+					List<@GrupoTreinoIdentificador> vencidos(DateTime agora, int limite);
+					void bloquearAgenda(@AcademiaIdentificador academia);
+					int contarTreinosNoHorario(@AcademiaIdentificador academia, DateTime inicio, DateTime fim);
+					boolean professorOcupado(@ProfissionalIdentificador professor, DateTime inicio, DateTime fim);
+				}
+			}
+			Entity ParticipacaoGrupo {
+				long identificador key
+				- AlunoIdentificador aluno
+				DateTime entrada
+				DateTime saida nullable
+				def boolean ativa();
+				def @ParticipacaoGrupo sair(DateTime agora);
+			}
+			Entity ConviteGrupo {
+				long identificador key
+				- AlunoIdentificador aluno
+				- SituacaoConviteGrupo situacao
+				DateTime envio
+				DateTime resposta nullable
+				def @ConviteGrupo responder(@AlunoIdentificador autor, boolean aceitar, DateTime agora);
+				def @ConviteGrupo cancelar(DateTime agora);
+			}
+			Entity TreinoGrupo {
+				long identificador key
+				DateTime inicio
+				DateTime prazo
+				DateTime criacao
+				DateTime cancelamento nullable
+				- List<ConviteTreino> convites
+				- ProfissionalIdentificador professor nullable
+				def @TreinoGrupo responder(long convite, @AlunoIdentificador autor, boolean confirmar, DateTime agora);
+				def @TreinoGrupo cancelarPresenca(long convite, @AlunoIdentificador autor, DateTime agora);
+				def @TreinoGrupo cancelar(DateTime agora);
+				def @TreinoGrupo expirar(DateTime agora);
+			}
+			Entity ConviteTreino {
+				long identificador key
+				- AlunoIdentificador aluno
+				- SituacaoConviteTreino situacao
+				DateTime criacao
+				DateTime resposta nullable
+				DateTime cancelamento nullable
+				String motivo nullable
+				def @ConviteTreino responder(@AlunoIdentificador autor, boolean confirmar, DateTime prazo, DateTime agora);
+				def @ConviteTreino cancelarPresenca(@AlunoIdentificador autor, DateTime inicio, DateTime agora);
+			}
+			ValueObject GrupoTreinoIdentificador {
+				String valor
+			}
+			ValueObject NomeGrupo {
+				String valor
+			}
+			ValueObject HorarioTreinoGrupo {
+				DateTime inicio
+				def DateTime fim();
+				def boolean aceitaProposta(DateTime agora);
+				def boolean dentroDaJornada(@Profissional professor);
+			}
+			enum SituacaoConviteGrupo {
+				PENDENTE, ACEITO, RECUSADO, CANCELADO
+			}
+			enum SituacaoConviteTreino {
+				PENDENTE, CONFIRMADO, RECUSADO, EXPIRADO, CANCELADO
+			}
+			DomainEvent TreinoGrupoProposto {
+				- GrupoTreinoIdentificador grupo
+				- HorarioTreinoGrupo horario
+				- ProfissionalIdentificador professor
+				DateTime prazo
+				- List<AlunoIdentificador> convidados
+				DateTime ocorrencia
+			}
+			DomainEvent GrupoTreinoEncerrado {
+				- GrupoTreinoIdentificador grupo
+				- AlunoIdentificador organizador
+				DateTime ocorrencia
+			}
+			Service GrupoTreinoServico {
+				@GrupoTreino criar(@NomeGrupo nome, List<@AlunoIdentificador> convidados);
+				void renomear(@GrupoTreinoIdentificador identificador, @NomeGrupo nome);
+				void convidar(@GrupoTreinoIdentificador identificador, @AlunoIdentificador destinatario);
+				void responderGrupo(@GrupoTreinoIdentificador identificador, long convite, boolean aceitar);
+				void propor(@GrupoTreinoIdentificador identificador, DateTime inicio, @ProfissionalIdentificador professor);
+				void responderTreino(@GrupoTreinoIdentificador identificador, long treino, long convite, boolean confirmar);
+				void cancelarPresenca(@GrupoTreinoIdentificador identificador, long treino, long convite);
+				void cancelarTreino(@GrupoTreinoIdentificador identificador, long treino);
+				void sair(@GrupoTreinoIdentificador identificador);
+				void encerrar(@GrupoTreinoIdentificador identificador);
+			}
+		}
+
+		Aggregate Desafio {
+			Entity Desafio {
+				aggregateRoot
+				- DesafioIdentificador identificador key
+				String titulo
+				- IndicadorDesafio indicador
+				- VigenciaDesafio vigencia
+				- SituacaoDesafio situacao
+				def boolean aceitaInscricao(Date data);
+				def boolean encerradoEm(Date data);
+				def @Desafio encerrar();
+
+				Repository IDesafioRepositorio {
+					@Desafio bloquear(@DesafioIdentificador identificador);
+					boolean existeAvaliacaoInicial(@DesafioIdentificador desafio, @AlunoIdentificador aluno);
+					@AvaliacaoDesafio buscarAvaliacaoInicial(@DesafioIdentificador desafio, @AlunoIdentificador aluno);
+					boolean existeInscricao(@DesafioIdentificador desafio, @AlunoIdentificador aluno);
+					void inscrever(@Desafio desafio, @AlunoIdentificador aluno, @IndicadorDesafio indicador, BigDecimal meta, long avaliacaoInicial, DateTime instante);
+					@AvaliacaoDesafio registrarAvaliacao(@DesafioIdentificador desafio, @AlunoIdentificador aluno, @ProfissionalIdentificador profissional, @TipoAvaliacaoDesafio tipo, BigDecimal peso, BigDecimal cintura, BigDecimal gordura, DateTime instante);
+					@AvaliacaoDesafio buscarAvaliacao(long identificador);
+					void alterarAvaliacao(@AvaliacaoDesafio avaliacao);
+					boolean excluirAvaliacao(long identificador);
+					void encerrar(@Desafio desafio);
+				}
+			}
+			Entity AvaliacaoDesafio {
+				long identificador key
+				- DesafioIdentificador desafio
+				- AlunoIdentificador aluno
+				- ProfissionalIdentificador profissional
+				- TipoAvaliacaoDesafio tipo
+				BigDecimal peso
+				BigDecimal cintura
+				BigDecimal gordura
+				DateTime registro
+				def @AvaliacaoDesafio alterar(BigDecimal novoPeso, BigDecimal novaCintura, BigDecimal novaGordura);
+			}
+			ValueObject DadosDesafio {
+				String titulo
+				- IndicadorDesafio indicador
+				- VigenciaDesafio vigencia
+				def Date inicio();
+				def Date fim();
+			}
+			ValueObject DesafioIdentificador {
+				String valor
+			}
+			Service DesafioServico {
+				@Desafio criar(@DadosDesafio dados);
+				void inscrever(@DesafioIdentificador id, String indicador, BigDecimal meta);
+				void registrarAvaliacao(@DesafioIdentificador desafio, @AlunoIdentificador aluno, @ProfissionalIdentificador profissional, @TipoAvaliacaoDesafio tipo, BigDecimal peso, BigDecimal cintura, BigDecimal gordura);
+				void encerrar(@DesafioIdentificador id);
+				void editarAvaliacao(long id, BigDecimal peso, BigDecimal cintura, BigDecimal gordura);
+				void excluirAvaliacao(long id);
+			}
+			enum IndicadorDesafio {
+				PESO, CINTURA, GORDURA_CORPORAL
+			}
+			enum SituacaoDesafio {
+				ABERTO, ENCERRADO
+			}
+			enum TipoAvaliacaoDesafio {
+				INICIAL, INTERMEDIARIA, FINAL
+			}
+			ValueObject VigenciaDesafio {
+				Date inicio
+				Date fim
+				def boolean aceitaInscricao(Date data);
+			}
+		}
+	}
+}

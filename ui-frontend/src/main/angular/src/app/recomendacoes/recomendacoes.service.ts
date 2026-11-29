@@ -166,7 +166,7 @@ export interface Detalhe {
     repeticoesMaximas: number;
     carga: number;
     intervaloSegundos: number;
-    treino: string | null;
+    divisao: string | null;
     serieAtual: SerieDetalhe | null;
     faixa: {
       objetivo: string;
@@ -182,7 +182,7 @@ export interface Detalhe {
   autorizacoes: AutorizacoesRecomendacao;
   carenciaRecusaDias: number;
 }
-export interface TreinoDetalhe {
+export interface DivisaoTreinoDetalhe {
   nome: string;
   dia: DiaSemana;
   objetivo: string;
@@ -191,7 +191,7 @@ export interface TreinoDetalhe {
 export interface PlanoDetalhe {
   plano: { identificador: string; nome: string; versao: number; alunoNome: string; personalNome: string; criacao: string };
   planoAnterior: string | null;
-  treinos: TreinoDetalhe[];
+  divisoes: DivisaoTreinoDetalhe[];
 }
 export interface Comparacao {
   recomendacao: Recomendacao;

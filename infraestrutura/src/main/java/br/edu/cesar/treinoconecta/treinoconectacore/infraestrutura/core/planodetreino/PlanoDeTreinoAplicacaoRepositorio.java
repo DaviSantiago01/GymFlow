@@ -15,7 +15,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino.PlanoDeTreinoOrdenacao;
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino.PlanoDeTreinoProjecao;
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino.SerieDetalhe;
-import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino.TreinoDetalhe;
+import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino.DivisaoTreinoDetalhe;
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.planodetreino.spi.IPlanoDeTreinoAplicacaoRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Autorizacao;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.exercicio.ExercicioIdentificador;
@@ -70,21 +70,21 @@ public final class PlanoDeTreinoAplicacaoRepositorio
         if (plano.getPlanoAnterior() != null) {
             anterior = Optional.of(new PlanoDeTreinoIdentificador(plano.getPlanoAnterior().getIdentificador().toString()));
         }
-        return new PlanoDeTreinoDetalhe(projecao, gerenciavel, anterior, paraDetalhes(plano.getTreinos()));
+        return new PlanoDeTreinoDetalhe(projecao, gerenciavel, anterior, paraDetalhes(plano.getDivisoes()));
     }
 
-    private List<TreinoDetalhe> paraDetalhes(List<TreinoJpa> treinos) {
+    private List<DivisaoTreinoDetalhe> paraDetalhes(List<DivisaoTreinoJpa> divisoes) {
         var nomes = nomesDosExercicios();
-        var detalhes = new ArrayList<TreinoDetalhe>();
-        for (var treino : treinos) {
+        var detalhes = new ArrayList<DivisaoTreinoDetalhe>();
+        for (var divisao : divisoes) {
             var series = new ArrayList<SerieDetalhe>();
-            for (var serie : treino.getSeries()) {
+            for (var serie : divisao.getSeries()) {
                 var exercicio = serie.getExercicio().getIdentificador();
                 series.add(new SerieDetalhe(new ExercicioIdentificador(exercicio.toString()),
                         Objects.requireNonNull(nomes.get(exercicio)), serie.getQuantidade(), serie.getRepeticoesMinimas(), serie.getRepeticoesMaximas(),
                         serie.getCarga(), serie.getIntervaloSegundos()));
             }
-            detalhes.add(new TreinoDetalhe(treino.getNome(), treino.getDia(), treino.getObjetivo(), series));
+            detalhes.add(new DivisaoTreinoDetalhe(divisao.getNome(), divisao.getDia(), divisao.getObjetivo(), series));
         }
         return detalhes;
     }

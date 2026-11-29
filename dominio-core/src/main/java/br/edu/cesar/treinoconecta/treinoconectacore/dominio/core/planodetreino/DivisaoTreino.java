@@ -8,12 +8,12 @@ import org.apache.commons.lang3.Validate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.exercicio.ExercicioIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.IObjetoValor;
 
-public record Treino(String nome, DiaSemana dia, ObjetivoTreino objetivo, List<Serie> series) implements IObjetoValor {
+public record DivisaoTreino(String nome, DiaSemana dia, ObjetivoTreino objetivo, List<Serie> series) implements IObjetoValor {
     public static final int TAMANHO_NOME = 60;
 
-    public Treino {
-        Validate.notBlank(nome, PlanoDeTreinoServico.NOME_TREINO_INVALIDO);
-        Validate.isTrue(nome.length() <= TAMANHO_NOME, PlanoDeTreinoServico.NOME_TREINO_INVALIDO);
+    public DivisaoTreino {
+        Validate.notBlank(nome, PlanoDeTreinoServico.NOME_DIVISAO_INVALIDO);
+        Validate.isTrue(nome.length() <= TAMANHO_NOME, PlanoDeTreinoServico.NOME_DIVISAO_INVALIDO);
         Objects.requireNonNull(dia);
         Objects.requireNonNull(objetivo);
         series = List.copyOf(series);

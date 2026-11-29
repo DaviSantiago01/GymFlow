@@ -21,13 +21,13 @@
 
     <div class="grade grade-lateral">
       <section class="bloco">
-        @for (item of treinos(); track item.treino.dia) {
+        @for (item of divisoes(); track item.divisao.dia) {
           <div class="cabecalho-bloco" [style.margin-top.px]="$first ? 0 : 24">
-            <h2>{{ item.treino.nome }}</h2>
+            <h2>{{ item.divisao.nome }}</h2>
             @if (alterados(item.linhas) > 0) {
               <span class="selo selo-alerta">1 exercício substituído</span>
             } @else {
-              <span class="selo">Sem alterações, {{ item.treino.series.length }} exercícios</span>
+              <span class="selo">Sem alterações, {{ item.divisao.series.length }} exercícios</span>
             }
           </div>
           <div class="tabela-dados">

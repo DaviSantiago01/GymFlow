@@ -2,6 +2,8 @@ package br.edu.cesar.treinoconecta.treinoconectacore.infraestrutura.core.aula;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.type.descriptor.jdbc.LocalTimeJdbcType;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -16,8 +18,8 @@ public class AulaJpa implements IAgregadoJpa<Aula> {
     @Column(name="AUL_MODALIDADE", nullable=false, length=60) private String modalidade;
     @Column(name="AUL_DESCRICAO", length=500) private @Nullable String descricao;
     @Column(name="AUL_DATA", nullable=false) private LocalDate data;
-    @Column(name="AUL_INICIO", nullable=false) private LocalTime inicio;
-    @Column(name="AUL_FIM", nullable=false) private LocalTime fim;
+    @JdbcType(LocalTimeJdbcType.class) @Column(name="AUL_INICIO", nullable=false) private LocalTime inicio;
+    @JdbcType(LocalTimeJdbcType.class) @Column(name="AUL_FIM", nullable=false) private LocalTime fim;
     @Column(name="AUL_LIMITE", nullable=false) private int limite;
     @Column(name="AUL_STATUS", nullable=false, length=12) private String status;
     @Column(name="PRF_ID", nullable=false) private Long professor;

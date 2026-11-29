@@ -13,6 +13,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.grupotreino.spi
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.spi.IProfissionalRepositorio;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.spi.IEventoDominioPublicador;
 import dev.sauloaraujo.d5.framework.dominio.impl.*;
 import dev.sauloaraujo.d5.framework.dominio.spi.*;
 public final class GrupoTreinoServico extends AgregadoServicoAbstrato<GrupoTreinoIdentificador,GrupoTreino,AgregadoAutorizacoes<GrupoTreino>> {
@@ -21,12 +22,12 @@ public final class GrupoTreinoServico extends AgregadoServicoAbstrato<GrupoTrein
     public static final String PROFESSOR_FORA_DA_JORNADA="O professor escolhido não trabalha nesse horário.";
     public static final String PROFESSOR_EM_OUTRO_TREINO="O professor escolhido já conduz outro treino de grupo nesse horário.";
     public static final String PROFESSOR_EM_AULA="O professor escolhido tem uma aula nesse horário.";
-    private final IGrupoTreinoRepositorio grupos;private final IAlunoRepositorio alunos;private final IProfissionalRepositorio profissionais;private final IAulaRepositorio aulas;private final Clock relogio;
-    public GrupoTreinoServico(ISegurancaServico seguranca,IGrupoTreinoRepositorio grupos,IAlunoRepositorio alunos,IProfissionalRepositorio profissionais,IAulaRepositorio aulas,Clock relogio){super(seguranca,grupos,"Grupo %s existente","Grupo %s inexistente");this.grupos=Objects.requireNonNull(grupos);this.alunos=Objects.requireNonNull(alunos);this.profissionais=Objects.requireNonNull(profissionais);this.aulas=Objects.requireNonNull(aulas);this.relogio=Objects.requireNonNull(relogio);}
+    private final IGrupoTreinoRepositorio grupos;private final IAlunoRepositorio alunos;private final IProfissionalRepositorio profissionais;private final IAulaRepositorio aulas;private final Clock relogio;private final IEventoDominioPublicador eventos;
+    public GrupoTreinoServico(ISegurancaServico seguranca,IGrupoTreinoRepositorio grupos,IAlunoRepositorio alunos,IProfissionalRepositorio profissionais,IAulaRepositorio aulas,Clock relogio,IEventoDominioPublicador eventos){super(seguranca,grupos,"Grupo %s existente","Grupo %s inexistente");this.grupos=Objects.requireNonNull(grupos);this.alunos=Objects.requireNonNull(alunos);this.profissionais=Objects.requireNonNull(profissionais);this.aulas=Objects.requireNonNull(aulas);this.relogio=Objects.requireNonNull(relogio);this.eventos=Objects.requireNonNull(eventos);}
     public Aluno autenticado(){if(!getSegurancaServico().possuiAutorizacao("USUARIO"))throw new NaoAutorizadoExcecao("Acesso reservado ao aluno");return alunos.buscarPorUsuario(getSegurancaServico().getUsuario());}
     public AgregadoAutorizacoes<GrupoTreino> criarAutorizacoes(Optional<GrupoTreinoIdentificador> id){boolean pode=getSegurancaServico().possuiAutorizacao("USUARIO");if(pode && id.isPresent())pode=grupos.buscarPorIdentificador(id.get()).podeConsultar(autenticado().getIdentificador().orElseThrow());return new AgregadoAutorizacoes<>(false,pode,false,false);}
     public GrupoTreino criar(NomeGrupo nome,List<AlunoIdentificador> convidados){var autor=autenticado();var agora=relogio.instant();var g=GrupoTreino.criar(nome,autor,agora);for(var id:List.copyOf(convidados))g.convidar(autor.getIdentificador().orElseThrow(),alunos.buscarPorIdentificador(id),agora);return grupos.incluir(g);}
-    private void executar(GrupoTreinoIdentificador id,BiConsumer<GrupoTreino,Instant> acao){var g=grupos.bloquear(id);acao.accept(g,relogio.instant());grupos.alterar(g);}
+    private GrupoTreino executar(GrupoTreinoIdentificador id,BiConsumer<GrupoTreino,Instant> acao){var g=grupos.bloquear(id);acao.accept(g,relogio.instant());grupos.alterar(g);return g;}
     public void renomear(GrupoTreinoIdentificador id,NomeGrupo nome){var a=autenticado().getIdentificador().orElseThrow();executar(id,(g,t)->g.renomear(a,nome));}
     public void convidar(GrupoTreinoIdentificador id,AlunoIdentificador destinatario){var a=autenticado().getIdentificador().orElseThrow();executar(id,(g,t)->{g.exigirOrganizador(a);g.convidar(a,alunos.buscarPorIdentificador(destinatario),t);});}
     public void responderGrupo(GrupoTreinoIdentificador id,long convite,boolean aceitar){var a=autenticado();executar(id,(g,t)->g.responderConvite(convite,a,aceitar,t));}
@@ -39,7 +40,7 @@ public final class GrupoTreinoServico extends AgregadoServicoAbstrato<GrupoTrein
         var a=autenticado().getIdentificador().orElseThrow();
         var horario=new HorarioTreinoGrupo(inicio);
         Objects.requireNonNull(professor,"Escolha o professor do treino");
-        executar(id,(g,t)->{
+        var grupo=executar(id,(g,t)->{
             g.exigirOrganizador(a);
             Validate.isTrue(horario.aceitaProposta(t),"O treino deve começar daqui a mais de uma hora, pois a confirmação encerra uma hora antes");
             grupos.bloquearAgenda(g.getAcademia());
@@ -52,6 +53,8 @@ public final class GrupoTreinoServico extends AgregadoServicoAbstrato<GrupoTrein
             Validate.validState(!emAula(professor,horario),PROFESSOR_EM_AULA);
             g.propor(a,horario,professor,t);
         });
+        var proposto=grupo.getTreinos().getLast();
+        eventos.publicar(new TreinoGrupoProposto(id,horario,professor,proposto.prazo(),proposto.convites().stream().map(ConviteTreino::aluno).toList(),proposto.criacao()));
     }
 
     /** Vagas que ainda restam no horário para treinos de grupo da academia. */
@@ -79,5 +82,5 @@ public final class GrupoTreinoServico extends AgregadoServicoAbstrato<GrupoTrein
     public void cancelarPresenca(GrupoTreinoIdentificador id,long treino,long convite){var a=autenticado().getIdentificador().orElseThrow();executar(id,(g,t)->g.cancelarPresenca(treino,convite,a,t));}
     public void cancelarTreino(GrupoTreinoIdentificador id,long treino){var a=autenticado().getIdentificador().orElseThrow();executar(id,(g,t)->g.cancelarTreino(treino,a,t));}
     public void sair(GrupoTreinoIdentificador id){var a=autenticado().getIdentificador().orElseThrow();executar(id,(g,t)->g.sair(a,t));}
-    public void encerrar(GrupoTreinoIdentificador id){var a=autenticado().getIdentificador().orElseThrow();executar(id,(g,t)->g.encerrar(a,t));}
+    public void encerrar(GrupoTreinoIdentificador id){var a=autenticado().getIdentificador().orElseThrow();var grupo=executar(id,(g,t)->g.encerrar(a,t));eventos.publicar(new GrupoTreinoEncerrado(id,a,grupo.getEncerramento().orElseThrow()));}
 }

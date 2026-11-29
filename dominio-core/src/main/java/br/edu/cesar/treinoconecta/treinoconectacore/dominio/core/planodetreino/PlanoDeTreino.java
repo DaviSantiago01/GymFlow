@@ -22,7 +22,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     private final PersonalIdentificador personal;
     private final String nome;
     private final int frequenciaSemanal;
-    private final List<Treino> treinos;
+    private final List<DivisaoTreino> divisoes;
     private final SituacaoPlano situacao;
     private final int versao;
     private final Optional<PlanoDeTreinoIdentificador> planoAnterior;
@@ -30,7 +30,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     private final Optional<Instant> encerramento;
 
     public PlanoDeTreino(Optional<PlanoDeTreinoIdentificador> identificador, AlunoIdentificador aluno,
-            PersonalIdentificador personal, String nome, int frequenciaSemanal, List<Treino> treinos,
+            PersonalIdentificador personal, String nome, int frequenciaSemanal, List<DivisaoTreino> divisoes,
             SituacaoPlano situacao, int versao, Optional<PlanoDeTreinoIdentificador> planoAnterior, Instant criacao,
             Optional<Instant> encerramento) {
         this.identificador = Objects.requireNonNull(identificador);
@@ -41,8 +41,8 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
         Validate.isTrue(frequenciaSemanal >= 1 && frequenciaSemanal <= FREQUENCIA_MAXIMA,
                 PlanoDeTreinoServico.FREQUENCIA_INVALIDA);
         this.frequenciaSemanal = frequenciaSemanal;
-        this.treinos = List.copyOf(treinos);
-        validarDias(this.treinos);
+        this.divisoes = List.copyOf(divisoes);
+        validarDias(this.divisoes);
         this.situacao = Objects.requireNonNull(situacao);
         Validate.isTrue(versao >= 1, PlanoDeTreinoServico.VERSAO_INVALIDA);
         this.versao = versao;
@@ -51,16 +51,16 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
         this.encerramento = Objects.requireNonNull(encerramento);
     }
 
-    private static void validarDias(List<Treino> treinos) {
+    private static void validarDias(List<DivisaoTreino> divisoes) {
         var dias = new HashSet<DiaSemana>();
-        for (var treino : treinos) {
-            Validate.isTrue(dias.add(treino.dia()), PlanoDeTreinoServico.DIA_REPETIDO_MODELO, treino.dia());
+        for (var divisao : divisoes) {
+            Validate.isTrue(dias.add(divisao.dia()), PlanoDeTreinoServico.DIA_REPETIDO_MODELO, divisao.dia());
         }
     }
 
     public static PlanoDeTreino criar(AlunoIdentificador aluno, PersonalIdentificador personal, String nome,
-            int frequenciaSemanal, List<Treino> treinos, Instant agora) {
-        return new PlanoDeTreino(Optional.empty(), aluno, personal, nome, frequenciaSemanal, treinos,
+            int frequenciaSemanal, List<DivisaoTreino> divisoes, Instant agora) {
+        return new PlanoDeTreino(Optional.empty(), aluno, personal, nome, frequenciaSemanal, divisoes,
                 SituacaoPlano.RASCUNHO, 1, Optional.empty(), agora, Optional.empty());
     }
 
@@ -87,8 +87,8 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
 
     /** Monta a nova versão. O plano atual permanece igual até ser substituído. */
     public PlanoDeTreino revisar(PersonalIdentificador responsavel, String novoNome, int novaFrequencia,
-            List<Treino> novosTreinos, Instant agora) {
-        var revisado = new PlanoDeTreino(Optional.empty(), aluno, personal, novoNome, novaFrequencia, novosTreinos,
+            List<DivisaoTreino> novasDivisoes, Instant agora) {
+        var revisado = new PlanoDeTreino(Optional.empty(), aluno, personal, novoNome, novaFrequencia, novasDivisoes,
                 situacao, versao + 1, identificador, agora, Optional.empty());
         validarResponsavel(responsavel);
         Validate.validState(editavel(), PlanoDeTreinoServico.PLANO_NAO_ALTERAVEL);
@@ -113,11 +113,11 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
         Validate.validState(situacao == SituacaoPlano.ATIVO, PlanoDeTreinoServico.PLANO_NAO_ATIVO);
     }
 
-    /** Indica se o exercício está prescrito em algum treino deste plano. */
+    /** Indica se o exercício está prescrito em alguma divisão deste plano. */
     public boolean existeLimiteRepeticoes(ExercicioIdentificador exercicio) {
         Objects.requireNonNull(exercicio);
-        for (var treino : treinos) {
-            if (treino.existeSerie(exercicio)) {
+        for (var divisao : divisoes) {
+            if (divisao.existeSerie(exercicio)) {
                 return true;
             }
         }
@@ -131,9 +131,9 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
             throw new NoSuchElementException(String.format(PlanoDeTreinoServico.EXERCICIO_FORA_DO_PLANO_MODELO, exercicio));
         }
         int limite = 0;
-        for (var treino : treinos) {
-            if (treino.existeSerie(exercicio)) {
-                limite = Math.max(limite, treino.buscarSerie(exercicio).repeticoesMaximas());
+        for (var divisao : divisoes) {
+            if (divisao.existeSerie(exercicio)) {
+                limite = Math.max(limite, divisao.buscarSerie(exercicio).repeticoesMaximas());
             }
         }
         return limite;
@@ -142,13 +142,13 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     private Serie buscarSeriePrescrita(DiaSemana dia, ExercicioIdentificador exercicio) {
         Objects.requireNonNull(dia);
         Objects.requireNonNull(exercicio);
-        for (var treino : treinos) {
-            if (treino.dia() == dia && treino.existeSerie(exercicio)) {
-                return treino.buscarSerie(exercicio);
+        for (var divisao : divisoes) {
+            if (divisao.dia() == dia && divisao.existeSerie(exercicio)) {
+                return divisao.buscarSerie(exercicio);
             }
         }
         throw new IllegalArgumentException(
-                String.format(PlanoDeTreinoServico.EXERCICIO_FORA_DO_TREINO_MODELO, exercicio, dia));
+                String.format(PlanoDeTreinoServico.EXERCICIO_FORA_DA_DIVISAO_MODELO, exercicio, dia));
     }
 
     private void validarResponsavel(PersonalIdentificador responsavel) {
@@ -159,13 +159,13 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     }
 
     private void validarConteudo() {
-        Validate.validState(!treinos.isEmpty(), PlanoDeTreinoServico.PLANO_VAZIO);
-        for (var treino : treinos) {
-            Validate.validState(treino.possuiExercicios(), PlanoDeTreinoServico.TREINO_SEM_EXERCICIOS_MODELO,
-                    treino.nome());
+        Validate.validState(!divisoes.isEmpty(), PlanoDeTreinoServico.PLANO_VAZIO);
+        for (var divisao : divisoes) {
+            Validate.validState(divisao.possuiExercicios(), PlanoDeTreinoServico.DIVISAO_SEM_EXERCICIOS_MODELO,
+                    divisao.nome());
         }
-        Validate.validState(frequenciaSemanal == treinos.size(), PlanoDeTreinoServico.FREQUENCIA_DIVERGENTE_MODELO,
-                frequenciaSemanal, treinos.size());
+        Validate.validState(frequenciaSemanal == divisoes.size(), PlanoDeTreinoServico.FREQUENCIA_DIVERGENTE_MODELO,
+                frequenciaSemanal, divisoes.size());
     }
 
     private boolean editavel() {
@@ -173,7 +173,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     }
 
     private PlanoDeTreino comSituacao(SituacaoPlano novaSituacao, Optional<Instant> novoEncerramento) {
-        return new PlanoDeTreino(identificador, aluno, personal, nome, frequenciaSemanal, treinos, novaSituacao, versao,
+        return new PlanoDeTreino(identificador, aluno, personal, nome, frequenciaSemanal, divisoes, novaSituacao, versao,
                 planoAnterior, criacao, novoEncerramento);
     }
 
@@ -182,7 +182,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     public PersonalIdentificador getPersonal() { return personal; }
     public String getNome() { return nome; }
     public int getFrequenciaSemanal() { return frequenciaSemanal; }
-    public List<Treino> getTreinos() { return treinos; }
+    public List<DivisaoTreino> getDivisoes() { return divisoes; }
     public SituacaoPlano getSituacao() { return situacao; }
     public int getVersao() { return versao; }
     public Optional<PlanoDeTreinoIdentificador> getPlanoAnterior() { return planoAnterior; }
