@@ -39,6 +39,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.Responsav
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.armario.Armario;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.armario.ArmarioCodigo;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.armario.spi.IArmarioRepositorio;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaServico;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.DadosAula;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.PeriodoAula;
@@ -286,9 +287,9 @@ public class CargaDemonstracao {
         definirPerfis(novosAlunos);
         cadastrarArmariosEReservas(novosAlunos, hoje);
         avaliarProfessores(novosAlunos, hoje);
-        organizarGrupos(novosAlunos, equipe, hoje);
+        var turmas = agendarAulas(novosAlunos, equipe, hoje);
+        organizarGrupos(novosAlunos, turmas);
         cadastrarEquipamentos(hoje);
-        agendarAulas(novosAlunos, equipe, hoje);
         lancarDesafios(novosAlunos, equipe, hoje);
         definirMetasDaAcademia(hoje);
         gerarRelatorios(hoje);
@@ -539,10 +540,9 @@ public class CargaDemonstracao {
     }
 
     /** Cinco grupos com membros que aceitaram o convite e um treino proposto para a próxima semana. */
-    private void organizarGrupos(List<AlunoIdentificador> novosAlunos, List<ProfissionalIdentificador> equipe, LocalDate hoje) {
+    private void organizarGrupos(List<AlunoIdentificador> novosAlunos, List<AulaIdentificador> turmas) {
         String[] nomes = { "Treino das Quintas", "Pernas de Aço", "Corrida da Jaqueira", "Madrugadores", "Força Total",
             "Turma do Funcional", "Bike e Café", "Projeto Verão", "Core Forte", "Treino em Família" };
-        var segunda = hoje.with(TemporalAdjusters.next(DayOfWeek.MONDAY));
         for (int g = 0; g < nomes.length; g++) {
             int organizador = g;
             var convidados = List.of(novosAlunos.get((g + 1) % novosAlunos.size()), novosAlunos.get((g + 2) % novosAlunos.size()));
@@ -555,13 +555,10 @@ public class CargaDemonstracao {
                 como(ALUNOS[indice][1], Autorizacao.USUARIO);
                 grupos.responderGrupo(id, convite.identificador().orElseThrow(), true);
             }
-            // Turno da manhã: profissionais de índice par; à noite, os ímpares. Cada horário recebe um único treino.
-            var dia = segunda.plusDays(g % 5);
-            var manha = g % 2 == 0;
-            var professor = equipe.get(manha ? (g / 2 % 4) * 2 : (g / 2 % 4) * 2 + 1);
-            var inicio = ZonedDateTime.of(dia, LocalTime.of(manha ? 7 + g / 5 : 18 + g / 5, 0), ParametrosAcademia.FUSO).toInstant();
+            // O treino é marcado em uma aula da grade em que nem o organizador nem os convidados já estão inscritos:
+            // o aluno i se inscreve nas turmas i e i + 3, e o grupo g usa a turma g + 7.
             como(ALUNOS[organizador][1], Autorizacao.USUARIO);
-            grupos.propor(id, inicio, professor);
+            grupos.propor(id, turmas.get((g + 7) % turmas.size()));
             var treino = gruposRepositorio.buscarPorIdentificador(id).getTreinos().getLast();
             for (var convite : treino.convites()) {
                 if (convite.aluno().equals(novosAlunos.get(organizador)) || g % 2 == 1) continue;
@@ -620,12 +617,12 @@ public class CargaDemonstracao {
         }
     }
 
-    private void agendarAulas(List<AlunoIdentificador> novosAlunos, List<ProfissionalIdentificador> equipe, LocalDate hoje) {
+    private List<AulaIdentificador> agendarAulas(List<AlunoIdentificador> novosAlunos, List<ProfissionalIdentificador> equipe, LocalDate hoje) {
         String[][] turmas = { { "Pilates de solo", "Pilates" }, { "Spinning 45", "Ciclismo" }, { "Funcional em circuito", "Funcional" },
             { "Alongamento", "Mobilidade" }, { "HIIT 30", "Funcional" }, { "Abdominal e core", "Funcional" },
             { "Corrida na esteira", "Corrida" }, { "Yoga flow", "Mobilidade" }, { "Jump", "Aeróbico" }, { "Ritmos", "Dança" } };
         var segunda = hoje.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).plusWeeks(1);
-        var criadas = new ArrayList<br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaIdentificador>();
+        var criadas = new ArrayList<AulaIdentificador>();
         for (int t = 0; t < turmas.length; t++) {
             como(GESTOR, Autorizacao.ADMINISTRADOR);
             var manha = t % 2 == 0;
@@ -640,6 +637,7 @@ public class CargaDemonstracao {
             aulas.inscrever(criadas.get(i % criadas.size()));
             aulas.inscrever(criadas.get((i + 3) % criadas.size()));
         }
+        return criadas;
     }
 
     private void lancarDesafios(List<AlunoIdentificador> novosAlunos, List<ProfissionalIdentificador> equipe, LocalDate hoje) {

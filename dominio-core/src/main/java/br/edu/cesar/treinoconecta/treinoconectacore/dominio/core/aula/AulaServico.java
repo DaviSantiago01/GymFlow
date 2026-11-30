@@ -97,13 +97,23 @@ public final class AulaServico extends AgregadoServicoAbstrato<AulaIdentificador
 
     public void cancelarInscricao(Long inscricao) {
         var aluno=alunoAutenticado();
-        Validate.validState(aulas.cancelarInscricao(inscricao,aluno,OffsetDateTime.now(relogio)),
+        var cancelada=aulas.inscricaoAtiva(inscricao);var instante=OffsetDateTime.now(relogio);
+        Validate.validState(aulas.cancelarInscricao(inscricao,aluno,instante),
                 "O cancelamento só pode ocorrer até 30 minutos antes do início.");
+        cancelada.ifPresent(i->avisarInscricaoCancelada(i,instante));
     }
 
     public void cancelarInscricaoGestao(Long inscricao) {
         validarAutorizacao(Optional.empty(),AulaAutorizacoes::getCriar);
-        Validate.validState(aulas.cancelarInscricaoGestao(inscricao,OffsetDateTime.now(relogio)),"A inscrição não está ativa.");
+        var cancelada=aulas.inscricaoAtiva(inscricao);var instante=OffsetDateTime.now(relogio);
+        Validate.validState(aulas.cancelarInscricaoGestao(inscricao,instante),"A inscrição não está ativa.");
+        cancelada.ifPresent(i->avisarInscricaoCancelada(i,instante));
+    }
+
+    private void avisarInscricaoCancelada(InscricaoAula inscricao,OffsetDateTime instante) {
+        for (var ouvinte : ouvintes) {
+            ouvinte.inscricaoCancelada(inscricao.aula(), inscricao.aluno(), instante);
+        }
     }
 
     private void validarProfessor(ProfissionalIdentificador identificador) {

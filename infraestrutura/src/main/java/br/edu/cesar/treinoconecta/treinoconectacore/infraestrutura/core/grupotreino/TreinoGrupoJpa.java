@@ -15,6 +15,11 @@ public class TreinoGrupoJpa {
     @Column(name="TGR_CRIACAO",nullable=false) Instant criacao;
     @Column(name="TGR_CANCELAMENTO") @Nullable Instant cancelamento;
     @Column(name="PRF_ID") @Nullable Long professor;
+    /** Modalidade da aula em que o treino foi marcado, com a grafia exibida e a chave normalizada. */
+    @Column(name="TGR_MODALIDADE") @Nullable String modalidade;
+    @Column(name="TGR_MODALIDADE_CHAVE") @Nullable String modalidadeChave;
+    /** Aula da grade em que o treino foi marcado; as presenças confirmadas ocupam vagas dela. */
+    @Column(name="AUL_ID") @Nullable Long aula;
     @OneToMany(mappedBy="treino",cascade={CascadeType.PERSIST,CascadeType.MERGE}) @OrderBy("identificador") List<ConviteTreinoJpa> convites=new ArrayList<>();
     protected TreinoGrupoJpa(){}
 }

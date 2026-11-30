@@ -1,8 +1,7 @@
 package br.edu.cesar.treinoconecta.treinoconectacore.ui.backend.core.grupotreino;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaIdentificador;
 import java.util.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.grupotreino.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.AlunoIdentificador;
@@ -22,7 +21,8 @@ public class GrupoTreinoControlador extends AgregadoControladorAbstrato<GrupoTre
     public record Criacao(@NotNull String nome,Optional<@Size(max=50) List<@NotNull AlunoIdentificador>> convidados){}
     public record Nome(@NotNull String nome){}
     public record Destinatario(@NotNull AlunoIdentificador aluno){}
-    public record Agenda(@NotNull Instant inicio,@NotNull ProfissionalIdentificador professor){}
+    /** O treino é marcado em uma aula da grade, que define horário, modalidade e professor. */
+    public record Agenda(@NotNull AulaIdentificador aula){}
     @GetMapping("criacao") public Contexto contexto(){return consultas.contexto();}
     @GetMapping("alunos") public Pagina<AlunoOpcao> alunos(@RequestParam(defaultValue="")String busca,@RequestParam(defaultValue="0")int pagina,@RequestParam Optional<GrupoTreinoIdentificador> grupo){return consultas.alunos(busca,pagina,grupo);}
     @PostMapping("criar") public Map<String,String> criar(@Valid @RequestBody Criacao r){return Map.of("identificador",comandos.criar(new NomeGrupo(r.nome()),r.convidados().orElse(List.of())).getIdentificador().orElseThrow().toString());}
@@ -36,9 +36,11 @@ public class GrupoTreinoControlador extends AgregadoControladorAbstrato<GrupoTre
     @PostMapping("{identificador}/convites/{convite}/recusar") @ResponseStatus(HttpStatus.NO_CONTENT) public void recusar(@PathVariable GrupoTreinoIdentificador identificador,@PathVariable long convite){comandos.responderGrupo(identificador,convite,false);}
     @PostMapping("{identificador}/sair") @ResponseStatus(HttpStatus.NO_CONTENT) public void sair(@PathVariable GrupoTreinoIdentificador identificador){comandos.sair(identificador);}
     @PostMapping("{identificador}/encerrar") @ResponseStatus(HttpStatus.NO_CONTENT) public void encerrar(@PathVariable GrupoTreinoIdentificador identificador){comandos.encerrar(identificador);}
-    @PostMapping("{identificador}/propor") @ResponseStatus(HttpStatus.NO_CONTENT) public void propor(@PathVariable GrupoTreinoIdentificador identificador,@Valid @RequestBody Agenda r){comandos.propor(identificador,r.inicio(),r.professor());}
+    @PostMapping("{identificador}/propor") @ResponseStatus(HttpStatus.NO_CONTENT) public void propor(@PathVariable GrupoTreinoIdentificador identificador,@Valid @RequestBody Agenda r){comandos.propor(identificador,r.aula());}
+    /** Modalidades das aulas abertas da grade, em ordem alfabética. */
+    @GetMapping("modalidades") public List<String> modalidades(){return consultas.modalidades();}
     /** Transação somente leitura: a agenda carrega o agregado do grupo para conferir o organizador. */
-    @GetMapping("{identificador}/horarios") @Transactional(readOnly=true) public List<HorarioOpcao> horarios(@PathVariable GrupoTreinoIdentificador identificador,@RequestParam LocalDate data){return consultas.horarios(identificador,data);}
+    @GetMapping("{identificador}/horarios") @Transactional(readOnly=true) public List<HorarioOpcao> horarios(@PathVariable GrupoTreinoIdentificador identificador,@RequestParam LocalDate data,@RequestParam @NotBlank String modalidade){return consultas.horarios(identificador,data,modalidade);}
     @GetMapping({"{identificador}/treinos/{treino}/visualizacao","{identificador}/treinos/{treino}/convite"}) public TreinoDetalhe treino(@PathVariable GrupoTreinoIdentificador identificador,@PathVariable long treino){return consultas.treino(identificador,treino);}
     @GetMapping("{identificador}/treinos/{treino}/confirmados") public List<Presenca> confirmados(@PathVariable GrupoTreinoIdentificador identificador,@PathVariable long treino){return consultas.treino(identificador,treino).presencas().stream().filter(p->p.situacao().equals("CONFIRMADO")).toList();}
     @GetMapping("convites-treino") public Pagina<TreinoResumo> convitesTreino(@RequestParam(defaultValue="0")int pagina,@RequestParam(defaultValue="false")boolean historico){return consultas.convitesTreino(pagina,historico);}

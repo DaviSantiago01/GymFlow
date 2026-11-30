@@ -6,6 +6,9 @@ import {
   instanteBrasil,
   podeResponder,
   podeCancelarPresenca,
+  situacaoHorario,
+  horarioDisponivel,
+  HorarioOpcao,
   TreinoResumo,
 } from './grupos.service';
 const inicio = Date.parse('2026-11-06T16:00:00Z'),
@@ -49,5 +52,27 @@ describe('Regras da interface de grupos', () => {
     expect(podeCancelarPresenca(confirmado, inicio - 3600000)).toBe(true);
     expect(podeCancelarPresenca(confirmado, inicio - 3599999)).toBe(false);
     expect(podeCancelarPresenca(t, inicio - 7200000)).toBe(false);
+  });
+  it('mostra as vagas livres das aulas do horário e bloqueia aula lotada', () => {
+    const aulas = [
+      { aula: '1', titulo: 'Funcional 13h', professor: 'Carlos Lima', vagas: 15, limite: 20 },
+      { aula: '2', titulo: 'Funcional 13h B', professor: 'Ana Ribeiro', vagas: 1, limite: 12 },
+    ];
+    const h: HorarioOpcao = {
+      inicio: '2026-11-06T16:00:00Z',
+      fim: '2026-11-06T16:50:00Z',
+      vagas: 16,
+      aberto: true,
+      aulas,
+    };
+    expect(situacaoHorario(h)).toBe('16 vagas');
+    expect(horarioDisponivel(h)).toBe(true);
+    expect(situacaoHorario({ ...h, vagas: 1, aulas: aulas.slice(1) })).toBe('1 vaga');
+    const lotado = { ...h, vagas: 0, aulas: [] };
+    expect(situacaoHorario(lotado)).toBe('Lotado');
+    expect(horarioDisponivel(lotado)).toBe(false);
+    // Com vaga, mas o organizador já está inscrito em todas as aulas do horário.
+    expect(situacaoHorario({ ...h, aulas: [] })).toBe('Indisponível');
+    expect(situacaoHorario({ ...h, aberto: false })).toBe('Encerrado');
   });
 });

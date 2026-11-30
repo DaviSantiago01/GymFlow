@@ -52,10 +52,15 @@ export class GruposComponent {
   nome = '';
   convidados: string[] = [];
   data = '';
+  /** Modalidades das aulas abertas da grade. */
+  readonly modalidades = signal<string[]>([]);
+  readonly carregandoModalidades = signal(false);
+  modalidade = '';
   readonly horarios = signal<HorarioOpcao[]>([]);
   readonly carregandoHorarios = signal(false);
   readonly horario = signal<HorarioOpcao | null>(null);
-  professor = '';
+  /** Aula escolhida no horário; ela define o professor e as vagas que o grupo vai ocupar. */
+  aula = '';
   readonly situacaoHorario = situacaoHorario;
   readonly horarioDisponivel = horarioDisponivel;
   alunoEscolhido: string[] = [];
@@ -73,10 +78,12 @@ export class GruposComponent {
       this.alunoEscolhido = [];
       this.editarNome.set(false);
       this.data = '';
+      this.modalidade = '';
       this.horarios.set([]);
       this.horario.set(null);
-      this.professor = '';
+      this.aula = '';
       this.recebido = Date.now();
+      if (d['modo'] === 'propor') this.carregarModalidades();
       const params = this.rota.snapshot.queryParamMap;
       this.aviso.set(
         params.get('criado')
@@ -212,39 +219,68 @@ export class GruposComponent {
       return;
     this.executar(`${this.id()}/${acao}`, {}, 'Grupo atualizado.', acao === 'sair');
   }
-  /** Ao escolher a data, carrega os horários do dia com as vagas e os professores livres em cada um. */
+  private carregarModalidades() {
+    this.modalidades.set([]);
+    this.carregandoModalidades.set(true);
+    this.api
+      .modalidades()
+      .pipe(
+        takeUntilDestroyed(this.destroy),
+        finalize(() => this.carregandoModalidades.set(false)),
+      )
+      .subscribe({
+        next: (m) => this.modalidades.set(m),
+        error: (e) => this.falha(mensagemErro(e)),
+      });
+  }
+  /** Ao escolher a data, a modalidade já escolhida continua valendo e os horários do novo dia são carregados. */
   escolherData(data: string) {
     this.data = data;
+    this.carregarHorarios();
+  }
+  /** Cada modalidade tem as próprias aulas na grade, então a agenda é carregada de novo. */
+  escolherModalidade(modalidade: string) {
+    this.modalidade = modalidade;
+    this.carregarHorarios();
+  }
+  /** Horários das aulas do dia na modalidade, com as vagas livres e as aulas que ainda aceitam o grupo. */
+  private carregarHorarios() {
     this.horario.set(null);
-    this.professor = '';
+    this.aula = '';
     this.horarios.set([]);
-    if (!data) return;
+    const data = this.data;
+    const modalidade = this.modalidade;
+    if (!data || !modalidade) return;
     this.carregandoHorarios.set(true);
     this.erro.set('');
     this.api
-      .horarios(this.id(), data)
+      .horarios(this.id(), data, modalidade)
       .pipe(
         takeUntilDestroyed(this.destroy),
         finalize(() => this.carregandoHorarios.set(false)),
       )
       .subscribe({
-        next: (h) => this.horarios.set(h),
+        // Ignora respostas atrasadas de uma data ou modalidade que o aluno já trocou.
+        next: (h) => {
+          if (data === this.data && modalidade === this.modalidade) this.horarios.set(h);
+        },
         error: (e) => this.falha(mensagemErro(e)),
       });
   }
   escolherHorario(h: HorarioOpcao) {
     if (!horarioDisponivel(h)) return;
     this.horario.set(h);
-    if (!h.professores.some((p) => p.identificador === this.professor)) this.professor = '';
+    if (h.aulas.length === 1) this.aula = h.aulas[0].aula;
+    else if (!h.aulas.some((a) => a.aula === this.aula)) this.aula = '';
   }
   propor() {
     const h = this.horario();
-    if (!this.data || !h) {
-      this.falha('Escolha a data e um horário com vaga disponível.');
+    if (!this.data || !this.modalidade || !h) {
+      this.falha('Escolha a data, a modalidade e um horário com vaga disponível.');
       return;
     }
-    if (!this.professor) {
-      this.falha('Escolha o professor do treino.');
+    if (!this.aula) {
+      this.falha('Escolha a aula e o professor do treino.');
       return;
     }
     const agora = Date.parse(this.dados().detalhe!.agora) + Date.now() - this.recebido;
@@ -256,7 +292,9 @@ export class GruposComponent {
     if (this.ocupado()) return;
     this.ocupado.set(true);
     this.api
-      .comando(`${this.id()}/propor`, { inicio: h.inicio, professor: this.professor })
+      .comando(`${this.id()}/propor`, {
+        aula: this.aula,
+      })
       .pipe(
         takeUntilDestroyed(this.destroy),
         finalize(() => this.ocupado.set(false)),

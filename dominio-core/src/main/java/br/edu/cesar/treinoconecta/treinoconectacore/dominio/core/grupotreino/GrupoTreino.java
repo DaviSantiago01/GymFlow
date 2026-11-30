@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.academia.AcademiaIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Especialidade;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
 import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
@@ -45,8 +47,8 @@ public final class GrupoTreino implements IAgregado<GrupoTreinoIdentificador> {
         if(aceitar){if(membro(aluno))throw new IllegalStateException("Aluno já participa do grupo");participacoes.add(new ParticipacaoGrupo(Optional.empty(),aluno,agora,Optional.empty()));}
         convites.set(convites.indexOf(c),resposta);
     }
-    /** A vaga no horário e a disponibilidade do professor envolvem outros agregados e são verificadas pelo serviço. */
-    public void propor(AlunoIdentificador autor,HorarioTreinoGrupo horario,ProfissionalIdentificador professor,Instant agora){exigirOrganizador(autor);treinos.add(TreinoGrupo.propor(horario,professor,autor,agora,participacoes.stream().filter(ParticipacaoGrupo::ativa).map(ParticipacaoGrupo::aluno).toList()));}
+    /** A vaga na aula e a situação dela envolvem outro agregado e são verificadas pelo serviço. */
+    public void propor(AlunoIdentificador autor,AulaIdentificador aula,Instant inicio,Especialidade modalidade,ProfissionalIdentificador professor,Instant agora){exigirOrganizador(autor);treinos.add(TreinoGrupo.propor(aula,inicio,modalidade,professor,autor,agora,participacoes.stream().filter(ParticipacaoGrupo::ativa).map(ParticipacaoGrupo::aluno).toList()));}
     public TreinoGrupo treino(long id){return treinos.stream().filter(t->t.identificador().filter(i->i==id).isPresent()).findFirst().orElseThrow(()->new NoSuchElementException("Treino do grupo inexistente"));}
     public void responderTreino(long id,long convite,AlunoIdentificador autor,boolean confirmar,Instant agora){exigirMembro(autor);var t=treino(id);treinos.set(treinos.indexOf(t),t.responder(convite,autor,confirmar,agora));}
     public void cancelarPresenca(long id,long convite,AlunoIdentificador autor,Instant agora){exigirMembro(autor);var t=treino(id);treinos.set(treinos.indexOf(t),t.cancelarPresenca(convite,autor,agora));}
@@ -62,5 +64,9 @@ public final class GrupoTreino implements IAgregado<GrupoTreinoIdentificador> {
         exigirOrganizador(autor);treinos.replaceAll(t->!t.cancelado() && t.inicio().isAfter(agora)?t.cancelar(agora):t.expirar(agora));
         convites.replaceAll(c->c.cancelar(agora));participacoes.replaceAll(p->p.ativa()?p.sair(agora):p);encerramento=Optional.of(agora);
     }
+    /** Reflete no grupo o cancelamento da aula feito pela academia; não exige organizador porque não é ação de aluno. */
+    public void aulaCancelada(AulaIdentificador aula,Instant agora){treinos.replaceAll(t->t.aula().equals(Optional.of(aula))?t.aulaCancelada(agora):t);}
+    /** Reflete no grupo a inscrição do aluno cancelada direto na grade de aulas. */
+    public void inscricaoCancelada(AulaIdentificador aula,AlunoIdentificador aluno,Instant agora){treinos.replaceAll(t->t.aula().equals(Optional.of(aula))?t.inscricaoCancelada(aluno,agora):t);}
     public void expirar(Instant agora){treinos.replaceAll(t->t.expirar(agora));}
 }

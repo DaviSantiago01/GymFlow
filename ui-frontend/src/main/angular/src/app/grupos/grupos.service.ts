@@ -75,17 +75,21 @@ export interface TreinoResumo {
   agora: string;
   professor: string | null;
 }
-export interface ProfessorOpcao {
-  identificador: string;
-  nome: string;
+/** Aula da grade em que o treino pode ser marcado, com o professor e as vagas livres. */
+export interface AulaOpcao {
+  aula: string;
+  titulo: string;
+  professor: string;
+  vagas: number;
+  limite: number;
 }
-/** Horário fixo de uma hora oferecido pela academia, com as vagas restantes e os professores livres nele. */
+/** Horário de aulas da grade na modalidade: as vagas são as livres nessas aulas, compartilhadas com a grade. */
 export interface HorarioOpcao {
   inicio: string;
   fim: string;
   vagas: number;
   aberto: boolean;
-  professores: ProfessorOpcao[];
+  aulas: AulaOpcao[];
 }
 export interface GrupoDetalhe {
   grupo: Grupo;
@@ -128,11 +132,11 @@ export function prazoDeConfirmacao(inicio: string) {
   const i = Date.parse(inicio);
   return Number.isFinite(i) ? new Date(i - ANTECEDENCIA_CONFIRMACAO_MS).toISOString() : '';
 }
-/** Situação de um horário para o organizador: só é possível escolher horários abertos, com vaga e com professor. */
+/** Situação de um horário para o organizador: só é possível escolher horários abertos com aula que tenha vaga. */
 export function situacaoHorario(h: HorarioOpcao) {
   if (!h.aberto) return 'Encerrado';
-  if (h.vagas <= 0) return 'Esgotado';
-  if (!h.professores.length) return 'Sem professor';
+  if (h.vagas <= 0) return 'Lotado';
+  if (!h.aulas.length) return 'Indisponível';
   return h.vagas === 1 ? '1 vaga' : `${h.vagas} vagas`;
 }
 /** Situação do treino de grupo na agenda do aluno. */
@@ -142,7 +146,7 @@ export function situacaoAgendamento(t: TreinoResumo, agora: number) {
   return Date.parse(t.inicio) > agora ? 'Agendado' : 'Realizado';
 }
 export function horarioDisponivel(h: HorarioOpcao) {
-  return h.aberto && h.vagas > 0 && h.professores.length > 0;
+  return h.aberto && h.vagas > 0 && h.aulas.length > 0;
 }
 export function validarAgenda(inicio: string, agora: number) {
   const i = Date.parse(inicio);
@@ -246,8 +250,14 @@ export class GruposService {
   agendamentos() {
     return this.http.get<TreinoResumo[]>(`${this.base}/meus-agendamentos`);
   }
-  horarios(grupo: string, data: string) {
-    return this.http.get<HorarioOpcao[]>(`${this.base}/${grupo}/horarios`, { params: { data } });
+  /** Modalidades oferecidas pela academia para treinos de grupo, em ordem alfabética. */
+  modalidades() {
+    return this.http.get<string[]>(`${this.base}/modalidades`);
+  }
+  horarios(grupo: string, data: string, modalidade: string) {
+    return this.http.get<HorarioOpcao[]>(`${this.base}/${grupo}/horarios`, {
+      params: { data, modalidade },
+    });
   }
   comando(caminho: string, dados: unknown = {}) {
     return this.http.post<void>(`${this.base}/${caminho}`, dados);

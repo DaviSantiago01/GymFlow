@@ -177,7 +177,8 @@ section {
   display: block;
   margin: 0.4rem 0 1.5rem;
 }
-input:not([type='checkbox']) {
+input:not([type='checkbox']),
+select {
   display: block;
   width: 100%;
   min-height: 46px;
@@ -189,6 +190,7 @@ input:not([type='checkbox']) {
   color-scheme: dark;
 }
 input:focus-visible,
+select:focus-visible,
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid #c5ff78;

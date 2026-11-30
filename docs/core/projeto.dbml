@@ -245,7 +245,11 @@ Table TGR_TREINO_GRUPO {
   TGR_PRAZO timestamptz [not null, note: 'criação < prazo < início']
   TGR_CRIACAO timestamptz [not null]
   TGR_CANCELAMENTO timestamptz
-  indexes { (GRT_ID, TGR_INICIO) TGR_PRAZO }
+  PRF_ID bigint [ref: > PRF_PROFISSIONAL.PRF_ID, note: 'professor do treino; nulo nos treinos anteriores à regra']
+  TGR_MODALIDADE varchar(60) [note: 'modalidade da aula escolhida; nula nos treinos anteriores à regra']
+  TGR_MODALIDADE_CHAVE varchar(60) [note: 'chave normalizada da modalidade, preenchida junto com TGR_MODALIDADE']
+  AUL_ID bigint [note: 'aula da grade (AUL_AULA) em que o treino foi marcado; cada presença confirmada ocupa uma inscrição nela (AIN_INSCRICAO_AULA). Nula nos treinos anteriores à regra']
+  indexes { (GRT_ID, TGR_INICIO) TGR_PRAZO (PRF_ID, TGR_INICIO) TGR_INICIO AUL_ID }
 }
 Table CTR_CONVITE_TREINO {
   CTR_ID bigint [pk, increment]

@@ -21,6 +21,7 @@ BoundedContext equipe implements equipe {
 				- Cpf cpf
 				- Cref cref
 				String contato
+				- List<Especialidade> especialidades
 				- List<DisponibilidadeProfissional> disponibilidades
 				def boolean ativo();
 				def boolean professor();
@@ -35,6 +36,10 @@ BoundedContext equipe implements equipe {
 			}
 			ValueObject Cref {
 				String valor
+			}
+			ValueObject Especialidade {
+				String nome
+				def String chave();
 			}
 			Entity DisponibilidadeProfissional {
 				long identificador key

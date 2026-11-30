@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.AlunoIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.Aula;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.InscricaoAula;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.SituacaoAula;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.spi.IAulaRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
@@ -48,6 +49,12 @@ public final class AulaRepositorioMemoria extends RepositorioMemoria<AulaIdentif
     }
 
     @Override
+    public Optional<InscricaoAula> inscricaoAtiva(Long inscricao) {
+        return inscricoes.stream().filter(i -> i.ativa() && i.id() == inscricao).findFirst()
+                .map(i -> new InscricaoAula(i.aula(), i.aluno()));
+    }
+
+    @Override
     public boolean cancelarInscricao(Long inscricao, AlunoIdentificador aluno, OffsetDateTime agora) {
         return encerrar(i -> i.id() == inscricao && i.aluno().equals(aluno));
     }
@@ -55,6 +62,11 @@ public final class AulaRepositorioMemoria extends RepositorioMemoria<AulaIdentif
     @Override
     public boolean cancelarInscricaoGestao(Long inscricao, OffsetDateTime agora) {
         return encerrar(i -> i.id() == inscricao);
+    }
+
+    @Override
+    public boolean cancelarInscricaoDoAluno(AulaIdentificador aula, AlunoIdentificador aluno, OffsetDateTime agora) {
+        return encerrar(i -> i.aula().equals(aula) && i.aluno().equals(aluno));
     }
 
     @Override

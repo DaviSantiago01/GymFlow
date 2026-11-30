@@ -128,11 +128,13 @@ BoundedContext comunidade implements comunidade {
 				def void renomear(@AlunoIdentificador autor, @NomeGrupo nome);
 				def void convidar(@AlunoIdentificador autor, @Aluno destinatario, DateTime agora);
 				def void responderConvite(long convite, @Aluno autor, boolean aceitar, DateTime agora);
-				def void propor(@AlunoIdentificador autor, @HorarioTreinoGrupo horario, @ProfissionalIdentificador professor, DateTime agora);
+				def void propor(@AlunoIdentificador autor, @AulaIdentificador aula, DateTime inicio, @Especialidade modalidade, @ProfissionalIdentificador professor, DateTime agora);
 				def void responderTreino(long treino, long convite, @AlunoIdentificador autor, boolean confirmar, DateTime agora);
 				def void cancelarPresenca(long treino, long convite, @AlunoIdentificador autor, DateTime agora);
 				def void cancelarTreino(long treino, @AlunoIdentificador autor, DateTime agora);
 				def void sair(@AlunoIdentificador autor, DateTime agora);
+				def void aulaCancelada(@AulaIdentificador aula, DateTime agora);
+				def void inscricaoCancelada(@AulaIdentificador aula, @AlunoIdentificador aluno, DateTime agora);
 				def void encerrar(@AlunoIdentificador autor, DateTime agora);
 				def void expirar(DateTime agora);
 
@@ -141,9 +143,7 @@ BoundedContext comunidade implements comunidade {
 					void alterar(@GrupoTreino grupo);
 					@GrupoTreino bloquear(@GrupoTreinoIdentificador identificador);
 					List<@GrupoTreinoIdentificador> vencidos(DateTime agora, int limite);
-					void bloquearAgenda(@AcademiaIdentificador academia);
-					int contarTreinosNoHorario(@AcademiaIdentificador academia, DateTime inicio, DateTime fim);
-					boolean professorOcupado(@ProfissionalIdentificador professor, DateTime inicio, DateTime fim);
+					List<@GrupoTreinoIdentificador> comTreinoNaAula(@AulaIdentificador aula);
 				}
 			}
 			Entity ParticipacaoGrupo {
@@ -171,6 +171,11 @@ BoundedContext comunidade implements comunidade {
 				DateTime cancelamento nullable
 				- List<ConviteTreino> convites
 				- ProfissionalIdentificador professor nullable
+				- Especialidade modalidade nullable
+				- AulaIdentificador aula nullable
+				def List<@AlunoIdentificador> confirmados();
+				def @TreinoGrupo aulaCancelada(DateTime agora);
+				def @TreinoGrupo inscricaoCancelada(@AlunoIdentificador aluno, DateTime agora);
 				def @TreinoGrupo responder(long convite, @AlunoIdentificador autor, boolean confirmar, DateTime agora);
 				def @TreinoGrupo cancelarPresenca(long convite, @AlunoIdentificador autor, DateTime agora);
 				def @TreinoGrupo cancelar(DateTime agora);
@@ -193,12 +198,6 @@ BoundedContext comunidade implements comunidade {
 			ValueObject NomeGrupo {
 				String valor
 			}
-			ValueObject HorarioTreinoGrupo {
-				DateTime inicio
-				def DateTime fim();
-				def boolean aceitaProposta(DateTime agora);
-				def boolean dentroDaJornada(@Profissional professor);
-			}
 			enum SituacaoConviteGrupo {
 				PENDENTE, ACEITO, RECUSADO, CANCELADO
 			}
@@ -207,7 +206,9 @@ BoundedContext comunidade implements comunidade {
 			}
 			DomainEvent TreinoGrupoProposto {
 				- GrupoTreinoIdentificador grupo
-				- HorarioTreinoGrupo horario
+				- AulaIdentificador aula
+				DateTime inicio
+				- Especialidade modalidade
 				- ProfissionalIdentificador professor
 				DateTime prazo
 				- List<AlunoIdentificador> convidados
@@ -223,7 +224,8 @@ BoundedContext comunidade implements comunidade {
 				void renomear(@GrupoTreinoIdentificador identificador, @NomeGrupo nome);
 				void convidar(@GrupoTreinoIdentificador identificador, @AlunoIdentificador destinatario);
 				void responderGrupo(@GrupoTreinoIdentificador identificador, long convite, boolean aceitar);
-				void propor(@GrupoTreinoIdentificador identificador, DateTime inicio, @ProfissionalIdentificador professor);
+				void propor(@GrupoTreinoIdentificador identificador, @AulaIdentificador aula);
+				@GrupoTreino organizado(@GrupoTreinoIdentificador identificador);
 				void responderTreino(@GrupoTreinoIdentificador identificador, long treino, long convite, boolean confirmar);
 				void cancelarPresenca(@GrupoTreinoIdentificador identificador, long treino, long convite);
 				void cancelarTreino(@GrupoTreinoIdentificador identificador, long treino);

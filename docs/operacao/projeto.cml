@@ -271,6 +271,8 @@ BoundedContext operacao implements operacao {
 					void inscrever(@AulaIdentificador aula, @AlunoIdentificador aluno, DateTime instante);
 					boolean cancelarInscricao(long inscricao, @AlunoIdentificador aluno, DateTime agora);
 					boolean cancelarInscricaoGestao(long inscricao, DateTime agora);
+					InscricaoAula inscricaoAtiva(Long inscricao);
+					boolean cancelarInscricaoDoAluno(@AulaIdentificador aula, @AlunoIdentificador aluno, DateTime agora);
 					void cancelarInscritos(@AulaIdentificador aula, String titulo, DateTime instante);
 				}
 			}

@@ -5,16 +5,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.ParametrosAcademia;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.academia.AcademiaIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.Aluno;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.AlunoIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.Aula;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.AulaServico;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.PeriodoAula;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.SituacaoAula;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.AlunoRepositorioMemoria;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.AulaRepositorioMemoria;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.EventosMemoria;
@@ -22,13 +29,8 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.GrupoTr
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.ProfissionalRepositorioMemoria;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.RelogioMemoria;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.SegurancaMemoria;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ClassificacaoProfissional;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cref;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.DisponibilidadeProfissional;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Especialidade;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.SituacaoProfissional;
 import io.cucumber.java.pt.Dado;
 import io.cucumber.java.pt.Então;
 import io.cucumber.java.pt.Quando;
@@ -36,6 +38,10 @@ import io.cucumber.java.pt.Quando;
 public class GrupoTreinoStepDefinitions {
     private static final AcademiaIdentificador UNIDADE_PAULISTA = new AcademiaIdentificador("1");
     private static final AcademiaIdentificador OUTRA_UNIDADE = new AcademiaIdentificador("2");
+    /** Modalidade e professor das aulas dos cenários que não tratam deles. */
+    private static final String MODALIDADE_PADRAO = "Musculação";
+    private static final String PROFESSOR_PADRAO = "Carlos Lima";
+    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Map<String, SituacaoConviteTreino> PRESENCAS = Map.of("pendente", SituacaoConviteTreino.PENDENTE,
             "confirmada", SituacaoConviteTreino.CONFIRMADO, "expirada", SituacaoConviteTreino.EXPIRADO,
             "cancelada", SituacaoConviteTreino.CANCELADO, "recusada", SituacaoConviteTreino.RECUSADO);
@@ -43,11 +49,18 @@ public class GrupoTreinoStepDefinitions {
     private final SegurancaMemoria seguranca = new SegurancaMemoria();
     private final AlunoRepositorioMemoria alunos = new AlunoRepositorioMemoria();
     private final GrupoTreinoRepositorioMemoria grupos = new GrupoTreinoRepositorioMemoria();
-    private final ProfissionalRepositorioMemoria profissionais = new ProfissionalRepositorioMemoria();
+    private final AulaRepositorioMemoria aulas = new AulaRepositorioMemoria();
     private final EventosMemoria eventos = new EventosMemoria();
-    private final GrupoTreinoServico servico = new GrupoTreinoServico(seguranca, grupos, alunos, profissionais,
-            new AulaRepositorioMemoria(), RelogioMemoria.ACADEMIA, eventos);
+    private final GrupoTreinoServico servico = new GrupoTreinoServico(seguranca, grupos, alunos, aulas,
+            RelogioMemoria.ACADEMIA, eventos);
     private final Map<String, ProfissionalIdentificador> professores = new HashMap<>();
+    private final Map<String, AulaIdentificador> grade = new HashMap<>();
+    /** Serviço da grade com os treinos de grupo registrados como ouvintes, como na configuração da infraestrutura. */
+    private final AulaServico aulaServico = new AulaServico(seguranca, aulas, alunos, new ProfissionalRepositorioMemoria(),
+            RelogioMemoria.ACADEMIA);
+    {
+        aulaServico.adicionarOuvinte(new SincronizacaoTreinosGrupo(grupos));
+    }
     private String grupoAtual;
     private RuntimeException recusa;
 
@@ -63,14 +76,43 @@ public class GrupoTreinoStepDefinitions {
         alunos.incluir(new Aluno(Optional.empty(), usuario, usuario, OUTRA_UNIDADE));
     }
 
-    @Dado("que o professor {string} trabalha às sextas das {word} às {word}")
-    public void professor(String nome, String inicio, String fim) {
-        var id = new ProfissionalIdentificador(String.valueOf(professores.size() + 1));
-        profissionais.incluir(new Profissional(Optional.of(id), nome, new Cpf("52998224725"), new Cref("012345-G/SP"),
-                "carlos.lima@academia.com.br", Set.of(ClassificacaoProfissional.PROFESSOR), List.of(),
-                List.of(DisponibilidadeProfissional.nova(DayOfWeek.FRIDAY, LocalTime.parse(inicio), LocalTime.parse(fim))),
-                SituacaoProfissional.ATIVO));
-        professores.put(nome, id);
+    @Dado("que a grade tem a aula {string} em {word} às {word} com {int} vaga(s)")
+    public void aula(String titulo, String data, String hora, int vagas) {
+        aulaDe(titulo, MODALIDADE_PADRAO, PROFESSOR_PADRAO, data, hora, vagas);
+    }
+
+    /** As aulas da grade duram 50 minutos, como as cadastradas pelo gestor. */
+    @Dado("que a grade tem a aula {string} de {string} com {string} em {word} às {word} com {int} vaga(s)")
+    public void aulaDe(String titulo, String modalidade, String professor, String data, String hora, int vagas) {
+        var inicio = LocalTime.parse(hora);
+        var id = professores.computeIfAbsent(professor, n -> new ProfissionalIdentificador(String.valueOf(professores.size() + 1)));
+        var aula = aulas.incluir(new Aula(Optional.empty(), titulo, modalidade, Optional.empty(), LocalDate.parse(data, DATA),
+                new PeriodoAula(inicio, inicio.plusMinutes(50)), vagas, id, SituacaoAula.ABERTA));
+        grade.put(titulo, aula.getIdentificador().orElseThrow());
+    }
+
+    @Dado("que {string} já se inscreveu pela grade na aula {string}")
+    public void inscreveu(String aluno, String titulo) {
+        aulas.inscrever(grade.get(titulo), aluno(aluno), OffsetDateTime.now(RelogioMemoria.ACADEMIA.withZone(ParametrosAcademia.FUSO)));
+    }
+
+    @Quando("a academia cancela a aula {string}")
+    public void academiaCancela(String titulo) {
+        seguranca.autenticar("gestor", "ADMINISTRADOR");
+        tentar(() -> aulaServico.cancelar(grade.get(titulo)));
+    }
+
+    @Quando("{string} cancela a inscrição na aula {string} pela grade")
+    public void cancelaPelaGrade(String aluno, String titulo) {
+        var inscricao = aulas.inscricoes(grade.get(titulo)).stream().filter(i -> i.ativa() && i.aluno().equals(aluno(aluno)))
+                .findFirst().orElseThrow();
+        seguranca.autenticarAluno(aluno);
+        tentar(() -> aulaServico.cancelarInscricao(inscricao.id()));
+    }
+
+    @Dado("que a aula {string} foi cancelada")
+    public void aulaCancelada(String titulo) {
+        aulas.alterar(aulas.buscarPorIdentificador(grade.get(titulo)).cancelar());
     }
 
     @Dado("que {string} criou o grupo {string} convidando {string}")
@@ -92,17 +134,17 @@ public class GrupoTreinoStepDefinitions {
         seguranca.autenticarAluno(organizador);
     }
 
-    @Dado("que {string} organiza o grupo {string} com treino em {word} às {word} com {string}")
-    public void organizaComTreino(String organizador, String nome, String data, String hora, String professor) {
+    @Dado("que {string} organiza o grupo {string} com treino na aula {string}")
+    public void organizaComTreino(String organizador, String nome, String aula) {
         seguranca.autenticarAluno(organizador);
         servico.criar(new NomeGrupo(nome), List.of());
-        servico.propor(grupo(nome).getIdentificador().orElseThrow(), RelogioMemoria.instante(data, hora), professores.get(professor));
+        servico.propor(grupo(nome).getIdentificador().orElseThrow(), grade.get(aula));
     }
 
-    @Dado("que o grupo {string} de {string} com {string} tem treino em {word} às {word} com {string}")
-    public void grupoComTreino(String nome, String organizador, String membro, String data, String hora, String professor) {
+    @Dado("que o grupo {string} de {string} com {string} tem treino na aula {string}")
+    public void grupoComTreino(String nome, String organizador, String membro, String aula) {
         organiza(organizador, nome, membro);
-        servico.propor(grupo(nome).getIdentificador().orElseThrow(), RelogioMemoria.instante(data, hora), professores.get(professor));
+        servico.propor(grupo(nome).getIdentificador().orElseThrow(), grade.get(aula));
     }
 
     @Quando("{string} tenta renomear o grupo {string} para {string}")
@@ -132,11 +174,41 @@ public class GrupoTreinoStepDefinitions {
         tentar(() -> responder(convidado, aluno, true));
     }
 
-    @Quando("{string} propõe um treino do grupo {string} em {word} às {word} com {string}")
-    public void propor(String organizador, String nome, String data, String hora, String professor) {
+    @Quando("{string} propõe um treino do grupo {string} na aula {string}")
+    public void propor(String organizador, String nome, String aula) {
         seguranca.autenticarAluno(organizador);
-        tentar(() -> servico.propor(grupo(nome).getIdentificador().orElseThrow(), RelogioMemoria.instante(data, hora),
-                professores.get(professor)));
+        tentar(() -> servico.propor(grupo(nome).getIdentificador().orElseThrow(), grade.get(aula)));
+    }
+
+    @Então("o treino das {word} é de {string} com {string}")
+    public void modalidadeEProfessor(String hora, String modalidade, String professor) {
+        var treino = treino(hora);
+        assertEquals(Optional.of(new Especialidade(modalidade)), treino.modalidade());
+        assertEquals(Optional.of(professores.get(professor)), treino.professor());
+    }
+
+    /** Vagas livres = limite da aula menos as inscrições ativas, sejam de treinos de grupo ou feitas na grade. */
+    @Então("a aula {string} tem {int} vaga(s) livre(s)")
+    public void vagasLivres(String titulo, int vagas) {
+        var id = grade.get(titulo);
+        assertEquals(vagas, aulas.buscarPorIdentificador(id).limite() - aulas.contarInscritos(id));
+    }
+
+    @Então("{string} está inscrito na aula {string}")
+    public void inscrito(String aluno, String titulo) {
+        assertTrue(aulas.existeInscricaoAtiva(grade.get(titulo), aluno(aluno)));
+    }
+
+    @Então("{string} não está inscrito na aula {string}")
+    public void naoInscrito(String aluno, String titulo) {
+        assertFalse(aulas.existeInscricaoAtiva(grade.get(titulo), aluno(aluno)));
+    }
+
+    @Quando("{string} cancela o treino das {word}")
+    public void cancelarTreino(String organizador, String hora) {
+        var treino = treino(hora);
+        seguranca.autenticarAluno(organizador);
+        tentar(() -> servico.cancelarTreino(grupo(grupoAtual).getIdentificador().orElseThrow(), treino.identificador().orElseThrow()));
     }
 
     @Dado("que {string} confirmou a presença no treino das {word}")

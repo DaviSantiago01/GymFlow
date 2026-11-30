@@ -19,8 +19,9 @@ Prefixo: `/backend/core/grupo-treino`. Sessão de aluno obrigatória; POST exige
 | GET | `/convites` | Convites de entrada próprios; `pagina`, `historico=false` |
 | POST | `/{g}/convites/{c}/aceitar` | Aceitar entrada |
 | POST | `/{g}/convites/{c}/recusar` | Recusar entrada |
-| GET | `/{g}/horarios?data=2026-12-10` | Somente o organizador. Lista os horários do dia (06h–21h, uma hora cada) com `inicio`, `fim`, `vagas` restantes, `aberto` (ainda aceita proposta) e os `professores` livres no horário. |
-| POST | `/{g}/propor` | `{"inicio":"2026-12-10T18:00:00-03:00","professor":"1"}` — horário em hora cheia, com vaga, e professor livre nele (RN09–RN10). |
+| GET | `/modalidades` | Modalidades das aulas abertas da grade de hoje em diante, sem repetição e em ordem alfabética (RN11). |
+| GET | `/{g}/horarios?data=2026-12-10&modalidade=Pilates` | Somente o organizador. Agrupa por horário de início as aulas abertas da grade naquele dia e modalidade: `inicio`, `fim`, `aberto` (ainda aceita proposta), `vagas` (soma das vagas livres das aulas, as mesmas da grade) e `aulas` (`aula`, `titulo`, `professor`, `vagas`, `limite`), sem as lotadas nem aquelas em que o organizador já está inscrito. Sem aula na data, a lista é vazia. |
+| POST | `/{g}/propor` | `{"aula":"12"}` — aula aberta da grade com vaga; o treino assume o início, a modalidade e o professor dela, e o organizador ocupa uma vaga da aula (RN09–RN11). |
 | GET | `/{g}/treinos/{t}/visualizacao` | Treino, contagens, convite próprio e respostas dos participantes |
 | GET | `/{g}/treinos/{t}/convite` | Contexto do convite de treino |
 | GET | `/{g}/treinos/{t}/confirmados` | Lista atual dos confirmados |

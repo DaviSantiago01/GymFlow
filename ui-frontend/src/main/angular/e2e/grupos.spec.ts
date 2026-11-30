@@ -40,18 +40,26 @@ async function abrirGrupos(page: Page) {
     page.getByRole('heading', { name: 'Meus grupos de treino', exact: true }),
   ).toBeVisible();
 }
-/** Primeiro horário livre (com vaga e professor) a partir de depois de amanhã, para não depender da hora do teste. */
+/**
+ * Primeiro horário com aula da grade que ainda tem vaga, em alguma modalidade, a partir de depois de amanhã, para não depender
+ * da hora do teste.
+ */
 async function proximoHorario(page: Page, grupo: string) {
+  const resposta = await page.request.get(`${base}/modalidades`);
+  expect(resposta.ok()).toBe(true);
+  const modalidades = (await resposta.json()) as string[];
   const dia = new Date();
   dia.setUTCDate(dia.getUTCDate() + 2);
   for (let i = 0; i < 14; i++, dia.setUTCDate(dia.getUTCDate() + 1)) {
     const data = dia.toISOString().slice(0, 10);
-    const r = await page.request.get(`${base}/${grupo}/horarios`, { params: { data } });
-    expect(r.ok()).toBe(true);
-    const livre = ((await r.json()) as HorarioOpcao[]).find(
-      (h) => h.aberto && h.vagas > 0 && h.professores.length > 0,
-    );
-    if (livre) return { data, horario: livre };
+    for (const modalidade of modalidades) {
+      const r = await page.request.get(`${base}/${grupo}/horarios`, { params: { data, modalidade } });
+      expect(r.ok()).toBe(true);
+      const livre = ((await r.json()) as HorarioOpcao[]).find(
+        (h) => h.aberto && h.vagas > 0 && h.aulas.length > 0,
+      );
+      if (livre) return { data, modalidade, horario: livre };
+    }
   }
   throw new Error('Nenhum horário livre nas próximas duas semanas');
 }
@@ -59,31 +67,33 @@ interface HorarioOpcao {
   inicio: string;
   aberto: boolean;
   vagas: number;
-  professores: { identificador: string; nome: string }[];
+  aulas: { aula: string; titulo: string; professor: string }[];
 }
 async function propor(page: Page) {
   await page.getByRole('link', { name: 'Propor treino', exact: true }).click();
   const grupo = page.url().split('/').at(-2)!;
-  const { data, horario } = await proximoHorario(page, grupo);
+  const { data, modalidade, horario } = await proximoHorario(page, grupo);
   await page.getByLabel('Data do treino', { exact: true }).fill(data);
+  await page.getByLabel('Modalidade', { exact: true }).selectOption(modalidade);
   const hora = new Date(horario.inicio).toLocaleTimeString('pt-BR', {
     timeZone: 'America/Sao_Paulo',
     hour: '2-digit',
     minute: '2-digit',
   });
   await page.getByRole('radio', { name: new RegExp(`^${hora} –`) }).click();
-  await page.getByRole('radio', { name: horario.professores[0].nome, exact: true }).check();
+  const aula = horario.aulas[0];
+  await page.getByRole('radio', { name: `${aula.professor} · ${aula.titulo}` }).check();
   await expect(page.getByText(/encerra automaticamente uma hora antes do treino, em/)).toBeVisible();
   await page.getByRole('button', { name: 'Propor treino e enviar convites' }).click();
   await expect(page.getByRole('heading', { name: 'Treinos agendados', exact: true })).toBeVisible();
-  await expect(page.getByText(`Professor: ${horario.professores[0].nome}`)).toBeVisible();
+  await expect(page.getByText(`Professor: ${aula.professor}`)).toBeVisible();
   // Quem propõe já fica confirmado e o treino vai para "Meus agendamentos".
   await expect(page.locator('.sucesso')).toContainText('Sua presença já está confirmada');
   await expect(page.locator('.situacao')).toContainText('Presença confirmada');
   await expect(page.getByRole('button', { name: 'Confirmar presença', exact: true })).toHaveCount(0);
   await page.goto('/core/aulas/minhas');
   await expect(page.getByRole('heading', { name: 'Treinos em grupo', exact: true })).toBeVisible();
-  await expect(page.getByText(`Professor: ${horario.professores[0].nome}`)).toBeVisible();
+  await expect(page.getByText(`Professor: ${aula.professor}`)).toBeVisible();
   await page.goBack();
 }
 test('organizador e membro percorrem convites, presença, saída e encerramento', async ({
@@ -190,12 +200,11 @@ test('tela deixa de permitir cancelar a presença quando o prazo termina', async
   expect(
     (
       await comando(page, `${g}/propor`, {
-        inicio: horario.inicio,
-        professor: horario.professores[0].identificador,
+        aula: horario.aulas[0].aula,
       })
     ).ok(),
   ).toBe(true);
-  // Os treinos usam horários fixos; o relógio do navegador é adiantado até o fim do prazo (início - 1h).
+  // Os treinos seguem o horário da aula; o relógio do navegador é adiantado até o fim do prazo (início - 1h).
   await page.clock.install();
   await page.goto('/core/grupo-treino/convites-treino');
   // O organizador já está confirmado; o cancelamento da presença vale até uma hora antes do início.
