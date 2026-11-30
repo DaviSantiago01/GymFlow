@@ -45,7 +45,8 @@ public final class AlunoServico extends AgregadoServicoAbstrato<AlunoIdentificad
         this.alunos = Objects.requireNonNull(repositorio);
         this.credenciais = Objects.requireNonNull(credenciais);
         this.vinculos = Objects.requireNonNull(vinculos);
-        this.historico = Objects.requireNonNull(historico);
+        // O serviço conversa com o histórico sempre através do proxy de proteção.
+        this.historico = new HistoricoAlunoProtegido(historico);
         this.relogio = Objects.requireNonNull(relogio);
         this.eventos = Objects.requireNonNull(eventos);
     }

@@ -2,7 +2,7 @@
 
 Atualização dos convites em 06/11/2026: a busca agora usa o nome de usuário exato do login, sem diferenciar maiúsculas, e não lista alunos ao abrir a tela. O resultado mostra usuário e nome para identificação. Foram executados 50 testes de integração dos grupos em H2 isolado, todos aprovados, e o build Angular. Nenhuma conta foi adicionada ao banco de desenvolvimento nesta correção. Os totais abaixo documentam a validação completa anterior.
 
-Validação em 06/11/2026, no projeto real `treinoconectacore`, preservando os módulos D5. Requisitos e desenhos das páginas 21–28 de [atividade.pdf](../atividade.pdf), com decisões documentadas em [F004](../core/funcionalidades/F004-grupos-treino.md).
+Validação em 06/11/2026, no projeto real `treinoconectacore`, preservando os módulos D5. Requisitos e desenhos das páginas 21–28 de [atividade.pdf](../atividade.pdf), com decisões documentadas em [F018](../core/funcionalidades/F018-grupos-treino.md).
 
 ## Implementação
 

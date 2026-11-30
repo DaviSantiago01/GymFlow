@@ -4,8 +4,10 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.apache.commons.lang3.Validate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Autorizacao;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.AlunoIdentificador;
@@ -25,12 +27,23 @@ public final class AulaServico extends AgregadoServicoAbstrato<AulaIdentificador
     private final IAlunoRepositorio alunos;
     private final IProfissionalRepositorio profissionais;
     private final Clock relogio;
+    /** Sujeito do padrão Observer: quem quiser saber dos cancelamentos se inscreve aqui. */
+    private final List<OuvinteAula> ouvintes = new CopyOnWriteArrayList<>();
 
     public AulaServico(ISegurancaServico seguranca, IAulaRepositorio aulas, IAlunoRepositorio alunos,
             IProfissionalRepositorio profissionais, Clock relogio) {
         super(seguranca,aulas,"Aula %s já existe",INEXISTENTE);
         this.aulas=Objects.requireNonNull(aulas); this.alunos=Objects.requireNonNull(alunos);
         this.profissionais=Objects.requireNonNull(profissionais); this.relogio=Objects.requireNonNull(relogio);
+        adicionarOuvinte(new CancelamentoDasInscricoes(aulas));
+    }
+
+    public void adicionarOuvinte(OuvinteAula ouvinte) {
+        ouvintes.add(Objects.requireNonNull(ouvinte));
+    }
+
+    public void removerOuvinte(OuvinteAula ouvinte) {
+        ouvintes.remove(ouvinte);
     }
 
     @Override public AulaAutorizacoes criarAutorizacoes(Optional<AulaIdentificador> identificador) {
@@ -60,7 +73,11 @@ public final class AulaServico extends AgregadoServicoAbstrato<AulaIdentificador
     public Aula cancelar(AulaIdentificador identificador) {
         validarAutorizacao(Optional.of(identificador),AulaAutorizacoes::getExcluir);
         var atual=aulas.bloquear(identificador); var cancelada=atual.cancelar();
-        aulas.alterar(cancelada); aulas.cancelarInscritos(identificador,atual.titulo(),OffsetDateTime.now(relogio));
+        aulas.alterar(cancelada);
+        var instante=OffsetDateTime.now(relogio);
+        for (var ouvinte : ouvintes) {
+            ouvinte.aulaCancelada(identificador, atual, instante);
+        }
         return cancelada;
     }
 

@@ -79,9 +79,6 @@ public final class ProblemaEquipamentoServico extends AgregadoServicoAbstrato<Pr
     }
 
     private void interditarSeNecessario(Equipamento equipamento, DadosProblema dados) {
-        if (dados.exigeInterdicao() && equipamento.situacao() != SituacaoEquipamento.INTERDITADO) {
-            operacao.registrarMudanca(equipamento, equipamento.mudar(equipamento.area(), SituacaoEquipamento.INTERDITADO),
-                    operacao.hoje(), Optional.empty(), Optional.of("Interdição por problema de segurança"));
-        }
+        new InterdicaoPorProblema(dados).aplicar(operacao, equipamento);
     }
 }

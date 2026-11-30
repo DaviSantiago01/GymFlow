@@ -59,10 +59,7 @@ public final class OrdemManutencaoServico extends AgregadoServicoAbstrato<OrdemM
         var equipamento = preparar(identificador);
         var atual = ordens.buscarPorIdentificador(identificador);
         ordens.alterar(atual.iniciar(data, operacao.hoje()));
-        if (equipamento.situacao() != SituacaoEquipamento.EM_MANUTENCAO) {
-            operacao.registrarMudanca(equipamento, equipamento.mudar(equipamento.area(), SituacaoEquipamento.EM_MANUTENCAO),
-                    operacao.hoje(), Optional.empty(), Optional.of("Início de ordem de manutenção"));
-        }
+        new InicioDeManutencao().aplicar(operacao, equipamento);
     }
 
     public void concluir(OrdemManutencaoIdentificador identificador, LocalDate data, String servico,

@@ -8,7 +8,7 @@ e `Aluno` (existente, só referenciado). Quem opera é o administrador da academ
 
 ## Decisões e limites
 - `Profissional` é o cadastro de RH da academia. Ele não altera os cadastros existentes `Professor` (perfis avaliados em
-  F003) nem `Personal` (contas de login que prescrevem treinos em F003/F004). Unificar esses cadastros fica como
+  F017) nem `Personal` (contas de login que prescrevem treinos em F003/F004). Unificar esses cadastros fica como
   evolução futura, com migração própria.
 - CPF é guardado só com os dígitos e validado pelos dígitos verificadores. CREF segue o formato `000000-G/UF` (G
   graduado, P provisionado) com UF válida. O contato é texto livre (telefone ou e-mail), com até 100 caracteres.

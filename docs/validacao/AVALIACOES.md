@@ -6,7 +6,7 @@
 
 Validação local em 05/11/2026. Implementação na pasta `treinoconectacore`, mantendo
 os seis módulos D5, autenticação, cadastro e reservas. A funcionalidade 2 do PDF
-recebe o código F003 porque F002 já identifica o cadastro de alunos.
+recebe o código F017. Ela começou como F003, mas esse número já era da prescrição de treinos e foi trocado para não haver duas especificações com o mesmo código.
 
 ## 1. Implementação
 
@@ -197,4 +197,4 @@ A modelagem usa identificadores independentes e uma tabela separada de
 participação, permitindo que uma futura regra por treino seja introduzida por
 migração explícita, com revisão das chaves e da política de recriação. Nenhuma
 dependência de Treino inexistente bloqueia o fluxo atual. A decisão detalhada está
-em [F003-avaliacoes.md](../core/funcionalidades/F003-avaliacoes.md).
+em [F017-avaliacoes.md](../core/funcionalidades/F017-avaliacoes.md).

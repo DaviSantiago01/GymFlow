@@ -67,7 +67,7 @@ automática na inicialização. Foi salva cópia do banco anterior à V4 em
 `../.tools/treino-conecta-antes-treinos-20261105.mv.db`, fora do Git.
 
 Contrato atualizado em [api-avaliacoes.md](../core/api-avaliacoes.md), regras em
-[F003-avaliacoes.md](../core/funcionalidades/F003-avaliacoes.md) e modelos em
+[F017-avaliacoes.md](../core/funcionalidades/F017-avaliacoes.md) e modelos em
 `docs/treinamento/projeto.cml` e `docs/core/projeto.dbml`. A decisão anterior da RN03 e
 as capturas 13–18 são históricas; o esclarecimento do usuário e esta entrega
 substituem a regra por aluno-professor e o antigo acesso direto ao formulário.

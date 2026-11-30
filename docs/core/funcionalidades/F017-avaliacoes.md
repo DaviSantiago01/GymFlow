@@ -1,4 +1,4 @@
-# F003 — Avaliação por treino (funcionalidade 2 do PDF)
+# F017 — Avaliação por treino (funcionalidade 2 do PDF)
 
 Referência inicial: páginas 10–21 de `docs/atividade.pdf`. A regra foi esclarecida
 explicitamente pelo usuário em 05/11/2026: **uma avaliação por treino**, inclusive

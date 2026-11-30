@@ -44,25 +44,25 @@ A coluna **Origem** aponta a especificação detalhada em `docs/core/funcionalid
 
 | Nº | Regra | Origem |
 | --- | --- | --- |
-| RN09 | A avaliação tem cinco notas inteiras de 0 a 5: auxílio nos exercícios, pontualidade, postura profissional e respeito, didática e comunicação e adequação da dificuldade. | F003 RN001 |
-| RN10 | O comentário é opcional, tem até 500 caracteres e é guardado sem espaços nas pontas. | F003 RN002 |
-| RN11 | Cada treino recebe uma única avaliação. Depois de excluída, a avaliação daquele treino não pode ser refeita. | F003 RN003 |
-| RN12 | Só o aluno do treino avalia, e só depois que o treino foi concluído. Só o autor altera ou exclui a avaliação, e a data de criação não muda na alteração. | F003 RN004 |
-| RN13 | A média geral do professor considera as cinco notas de todas as avaliações existentes. Professor sem avaliações aparece como "Sem avaliações", nunca com nota zero. | F003 RN005 |
+| RN09 | A avaliação tem cinco notas inteiras de 0 a 5: auxílio nos exercícios, pontualidade, postura profissional e respeito, didática e comunicação e adequação da dificuldade. | F017 RN001 |
+| RN10 | O comentário é opcional, tem até 500 caracteres e é guardado sem espaços nas pontas. | F017 RN002 |
+| RN11 | Cada treino recebe uma única avaliação. Depois de excluída, a avaliação daquele treino não pode ser refeita. | F017 RN003 |
+| RN12 | Só o aluno do treino avalia, e só depois que o treino foi concluído. Só o autor altera ou exclui a avaliação, e a data de criação não muda na alteração. | F017 RN004 |
+| RN13 | A média geral do professor considera as cinco notas de todas as avaliações existentes. Professor sem avaliações aparece como "Sem avaliações", nunca com nota zero. | F017 RN005 |
 
 ### Grupo de treino
 
 | Nº | Regra | Origem |
 | --- | --- | --- |
-| RN14 | O nome do grupo é obrigatório, tem até 60 caracteres e é guardado sem espaços nas pontas. | F004 RN01 |
-| RN15 | Quem cria o grupo é o organizador e já entra como membro. Só o organizador renomeia, convida, propõe ou cancela treinos e encerra o grupo. | F004 RN02 |
-| RN16 | Só alunos da mesma academia podem ser convidados. Quem já participa ou tem convite pendente não recebe outro. Só o convidado aceita ou recusa o próprio convite. | F004 RN03 |
-| RN17 | O treino do grupo começa em hora cheia, entre 06h e 21h, com mais de uma hora de antecedência. O prazo de confirmação termina uma hora antes do início. Todos os membros recebem convite e o organizador já fica confirmado. | F004 RN04 e RN09 |
-| RN18 | O professor escolhido precisa trabalhar no horário e não pode estar em outro treino de grupo ou aula ao mesmo tempo. Cada horário comporta no máximo dois treinos de grupo. | F004 RN09 e RN10 |
-| RN19 | Só o convidado confirma ou recusa a presença, enquanto o convite estiver pendente e o prazo não tiver terminado. | F004 RN05 |
-| RN20 | No prazo de confirmação, os convites pendentes expiram e as presenças confirmadas continuam valendo. | F004 RN06 |
-| RN21 | A presença confirmada pode ser cancelada até uma hora antes do treino, inclusive no minuto exato. | F004 RN07 |
-| RN22 | O membro só sai do grupo se não tiver presença confirmada em treino futuro. O organizador não sai: ele encerra o grupo, o que cancela os treinos futuros e mantém o histórico. | F004 RN08 |
+| RN14 | O nome do grupo é obrigatório, tem até 60 caracteres e é guardado sem espaços nas pontas. | F018 RN01 |
+| RN15 | Quem cria o grupo é o organizador e já entra como membro. Só o organizador renomeia, convida, propõe ou cancela treinos e encerra o grupo. | F018 RN02 |
+| RN16 | Só alunos da mesma academia podem ser convidados. Quem já participa ou tem convite pendente não recebe outro. Só o convidado aceita ou recusa o próprio convite. | F018 RN03 |
+| RN17 | O treino do grupo começa em hora cheia, entre 06h e 21h, com mais de uma hora de antecedência. O prazo de confirmação termina uma hora antes do início. Todos os membros recebem convite e o organizador já fica confirmado. | F018 RN04 e RN09 |
+| RN18 | O professor escolhido precisa trabalhar no horário e não pode estar em outro treino de grupo ou aula ao mesmo tempo. Cada horário comporta no máximo dois treinos de grupo. | F018 RN09 e RN10 |
+| RN19 | Só o convidado confirma ou recusa a presença, enquanto o convite estiver pendente e o prazo não tiver terminado. | F018 RN05 |
+| RN20 | No prazo de confirmação, os convites pendentes expiram e as presenças confirmadas continuam valendo. | F018 RN06 |
+| RN21 | A presença confirmada pode ser cancelada até uma hora antes do treino, inclusive no minuto exato. | F018 RN07 |
+| RN22 | O membro só sai do grupo se não tiver presença confirmada em treino futuro. O organizador não sai: ele encerra o grupo, o que cancela os treinos futuros e mantém o histórico. | F018 RN08 |
 
 As regras das demais funcionalidades (planos de treino, avaliação física, metas, planos e mensalidades, profissionais, equipamentos, aulas, desafios, relatórios e recomendações) estão nas especificações F003 a F016 em `docs/core/funcionalidades`.
 

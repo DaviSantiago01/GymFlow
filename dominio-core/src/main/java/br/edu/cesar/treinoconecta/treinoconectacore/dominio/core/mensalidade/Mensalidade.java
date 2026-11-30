@@ -20,8 +20,6 @@ import dev.sauloaraujo.d5.framework.dominio.IAgregado;
  * valor devido inclui multa e juros proporcionais aos dias de atraso.
  */
 public final class Mensalidade implements IAgregado<MensalidadeIdentificador> {
-    private static final BigDecimal CEM = new BigDecimal("100");
-
     private final Optional<MensalidadeIdentificador> identificador;
     private final AdesaoPlanoIdentificador adesao;
     private final AlunoIdentificador aluno;
@@ -80,21 +78,31 @@ public final class Mensalidade implements IAgregado<MensalidadeIdentificador> {
     }
 
     public BigDecimal multaEm(LocalDate hoje) {
-        if (!atrasadaEm(hoje)) {
-            return BigDecimal.ZERO.setScale(2);
-        }
-        return valor.multiply(ParametrosFinanceiros.PERCENTUAL_MULTA).divide(CEM, 2, RoundingMode.HALF_UP);
+        return atrasadaEm(hoje) ? new MultaPorAtraso(new ValorDoPlano(valor), valor, vencimento).acrescimoEm(hoje)
+                : BigDecimal.ZERO.setScale(2);
     }
 
     public BigDecimal jurosEm(LocalDate hoje) {
-        var dias = BigDecimal.valueOf(diasDeAtraso(hoje));
-        return valor.multiply(ParametrosFinanceiros.PERCENTUAL_JUROS_MENSAL).multiply(dias)
-                .divide(CEM.multiply(BigDecimal.valueOf(ParametrosFinanceiros.DIAS_DO_MES_PARA_JUROS)), 2, RoundingMode.HALF_UP);
+        return atrasadaEm(hoje) ? new JurosPorAtraso(new ValorDoPlano(valor), valor, vencimento).acrescimoEm(hoje)
+                : BigDecimal.ZERO.setScale(2);
     }
 
-    /** Valor a pagar na data: o valor do plano, acrescido de multa e juros quando a mensalidade está atrasada. */
+    /**
+     * Valor a pagar na data: o valor do plano, acrescido de multa e juros quando a mensalidade está atrasada. Os
+     * acréscimos são decoradores empilhados sobre o valor do plano (padrão Decorator).
+     */
     public BigDecimal valorDevidoEm(LocalDate hoje) {
-        return valor.add(multaEm(hoje)).add(jurosEm(hoje));
+        return calculoDeCobranca(hoje).valorEm(hoje);
+    }
+
+    /** Monta a pilha de decoradores que vale para a data informada. */
+    public CalculoCobranca calculoDeCobranca(LocalDate hoje) {
+        CalculoCobranca calculo = new ValorDoPlano(valor);
+        if (atrasadaEm(hoje)) {
+            calculo = new MultaPorAtraso(calculo, valor, vencimento);
+            calculo = new JurosPorAtraso(calculo, valor, vencimento);
+        }
+        return calculo;
     }
 
     public Mensalidade registrarPagamento(FormaPagamento forma, Instant agora, LocalDate hoje) {

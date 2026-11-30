@@ -1,4 +1,4 @@
-# F004 — Grupos de treino
+# F018 — Grupos de treino
 
 ## Decisões e limites
 Implementação das páginas 21–28 de atividade.pdf. O agregado GrupoTreino mantém participações, convites de entrada e TreinoGrupo com convites de presença. As alterações bloqueiam a raiz e são transacionais; não existe exclusão física pela API. Consultas usam projeções independentes.

@@ -56,15 +56,16 @@ public final class ReservaArmarioServico extends AgregadoServicoAbstrato<Reserva
         eventos.publicar(ReservaArmarioConfirmada.de(confirmada));
         return confirmada;
     }
-    public ReservaArmario cancelar(ReservaArmarioIdentificador id) { return finalizar(id, true); }
-    public ReservaArmario encerrar(ReservaArmarioIdentificador id) { return finalizar(id, false); }
-    private ReservaArmario finalizar(ReservaArmarioIdentificador id, boolean cancelamento) {
+    public ReservaArmario cancelar(ReservaArmarioIdentificador id) { return finalizar(id, FinalizacaoReserva.CANCELAMENTO); }
+    public ReservaArmario encerrar(ReservaArmarioIdentificador id) { return finalizar(id, FinalizacaoReserva.LIBERACAO); }
+    private ReservaArmario finalizar(ReservaArmarioIdentificador id, FinalizacaoReserva estrategia) {
         Objects.requireNonNull(id);
+        Objects.requireNonNull(estrategia);
         validarAlunoAutenticado();
         var aluno = alunos.bloquearPorUsuario(getSegurancaServico().getUsuario()).getIdentificador().orElseThrow();
         var reserva = reservas.bloquear(id);
         var agora = relogio.instant();
-        var finalizada = cancelamento ? reserva.cancelar(aluno, agora) : reserva.encerrar(aluno, agora);
+        var finalizada = estrategia.finalizar(reserva, aluno, agora);
         reservas.alterar(finalizada);
         eventos.publicar(ReservaArmarioFinalizada.de(finalizada));
         return finalizada;
