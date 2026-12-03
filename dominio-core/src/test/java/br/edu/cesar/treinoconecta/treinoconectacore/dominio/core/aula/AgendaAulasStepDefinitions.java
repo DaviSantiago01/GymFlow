@@ -19,6 +19,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cl
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Cref;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.DisponibilidadeProfissional;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Especialidade;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Profissional;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.SituacaoProfissional;
@@ -39,7 +40,8 @@ public class AgendaAulasStepDefinitions {
     @Dado("que o professor {string} está ativo para dar aulas")
     public void professor(String nome) {
         profissionais.incluir(new Profissional(Optional.of(CARLOS), nome, new Cpf("314.159.265-90"), new Cref("045812-G/PE"),
-                "carlos.lima@academia.com.br", Set.of(ClassificacaoProfissional.PROFESSOR), List.of(),
+                "carlos.lima@academia.com.br", Set.of(ClassificacaoProfissional.PROFESSOR),
+                List.of(new Especialidade("Funcional"), new Especialidade("Pilates")),
                 List.of(DisponibilidadeProfissional.nova(DayOfWeek.THURSDAY, LocalTime.of(6, 0), LocalTime.of(22, 0))),
                 SituacaoProfissional.ATIVO));
         alunos.incluir(new Aluno(Optional.empty(), "mariana", "Mariana Costa"));
@@ -48,14 +50,30 @@ public class AgendaAulasStepDefinitions {
 
     @Dado("que a aula {string} de {word} das {word} às {word} já está agendada com {int} vagas")
     public void agendada(String titulo, String data, String inicio, String fim, int vagas) {
+        agendadaNa(titulo, "Funcional", data, inicio, fim, vagas);
+    }
+
+    private void agendadaNa(String titulo, String modalidade, String data, String inicio, String fim, int vagas) {
         seguranca.autenticar("fernanda.lima", "ADMINISTRADOR");
-        servico.cadastrar(new DadosAula(titulo, "Funcional", Optional.empty(), RelogioMemoria.data(data),
+        servico.cadastrar(new DadosAula(titulo, modalidade, Optional.empty(), RelogioMemoria.data(data),
                 new PeriodoAula(LocalTime.parse(inicio), LocalTime.parse(fim)), vagas, CARLOS));
     }
 
     @Quando("o gestor agenda a aula {string} de {word} das {word} às {word} com {int} vagas")
     public void agendar(String titulo, String data, String inicio, String fim, int vagas) {
         tentar(() -> agendada(titulo, data, inicio, fim, vagas));
+    }
+
+    @Quando("o gestor agenda a aula {string} na modalidade {string} de {word} das {word} às {word} com {int} vagas")
+    public void agendarNa(String titulo, String modalidade, String data, String inicio, String fim, int vagas) {
+        tentar(() -> agendadaNa(titulo, modalidade, data, inicio, fim, vagas));
+    }
+
+    @Dado("que o professor {string} foi inativado")
+    public void inativado(String nome) {
+        var professor = profissionais.buscarPorIdentificador(CARLOS);
+        assertEquals(nome, professor.getNome());
+        profissionais.alterar(professor.inativar(false));
     }
 
     @Dado("que {string} se inscreveu na aula {string}")

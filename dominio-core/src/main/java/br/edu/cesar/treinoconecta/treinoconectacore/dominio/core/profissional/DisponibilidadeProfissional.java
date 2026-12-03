@@ -40,6 +40,12 @@ public final class DisponibilidadeProfissional {
         return identificador.equals(Optional.of(valor));
     }
 
+    /** Indica se o período [início, fim) cabe inteiro nesta disponibilidade. */
+    public boolean cobre(DayOfWeek outroDia, LocalTime outroInicio, LocalTime outroFim) {
+        return dia == Objects.requireNonNull(outroDia) && !inicio.isAfter(Objects.requireNonNull(outroInicio))
+                && !fim.isBefore(Objects.requireNonNull(outroFim));
+    }
+
     public Optional<Long> getIdentificador() { return identificador; }
     public DayOfWeek getDia() { return dia; }
     public LocalTime getInicio() { return inicio; }

@@ -53,6 +53,7 @@ BoundedContext comunidade implements comunidade {
 				String biografia
 				boolean demonstracao
 				def @Professor perfilDe(@ProfissionalIdentificador profissional, String nome);
+				def @Professor renomear(String novoNome);
 
 				Repository IProfessorRepositorio {
 					@Professor buscarPorIdentificador(@ProfessorIdentificador identificador);
@@ -64,6 +65,8 @@ BoundedContext comunidade implements comunidade {
 			}
 			Service ProfessorServico {
 				@Professor buscar(@ProfessorIdentificador identificador);
+				@Professor sincronizarComProfissional(@ProfissionalIdentificador profissional, String nome);
+				void sincronizarQuadro(List<@Profissional> equipe);
 			}
 		}
 

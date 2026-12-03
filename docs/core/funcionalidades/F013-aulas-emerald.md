@@ -8,13 +8,15 @@ Gestores e instrutores gerenciam turmas; alunos consultam a grade, inscrevem-se 
 
 Título, modalidade, data, horário e professor ativo são obrigatórios. O limite de vagas deve ser maior que zero e não pode ficar abaixo da ocupação atual.
 
+A modalidade precisa ser uma das especialidades do professor no cadastro da equipe (F008), sem diferenciar maiúsculas e acentos; caso contrário a aula é recusada com "O professor não atende a modalidade X.". O horário da aula precisa caber inteiro em uma disponibilidade do professor no dia da semana da aula; caso contrário: "A aula precisa estar dentro da disponibilidade do professor nesse dia.". As duas regras valem no cadastro e na edição e ficam em `AulaServico`.
+
 ### RN002 - Choque de horário
 
 Um mesmo professor não pode ministrar aulas com horários sobrepostos no mesmo dia.
 
 ### RN003 - Inscrição e lotação
 
-O aluno não pode manter inscrição duplicada na mesma turma. Turmas canceladas ou lotadas não aceitam novas inscrições; cancelar uma inscrição reabre a vaga.
+O aluno não pode manter inscrição duplicada na mesma turma. Turmas canceladas ou lotadas não aceitam novas inscrições; cancelar uma inscrição reabre a vaga. Turmas cujo professor foi inativado também não aceitam inscrições ("O professor desta aula está inativo; as inscrições estão encerradas.").
 
 ### RN004 - Cancelamento pelo aluno
 

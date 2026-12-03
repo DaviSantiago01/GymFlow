@@ -25,10 +25,13 @@ BoundedContext equipe implements equipe {
 				- List<DisponibilidadeProfissional> disponibilidades
 				def boolean ativo();
 				def boolean professor();
+				def boolean atende(@Especialidade modalidade);
+				def boolean disponivelEm(DayOfWeek dia, Time inicio, Time fim);
 
 				Repository IProfissionalRepositorio {
 					@Profissional bloquear(@ProfissionalIdentificador identificador);
 					List<@Profissional> professoresAtivos();
+					List<@Profissional> todos();
 				}
 			}
 			ValueObject ProfissionalIdentificador {

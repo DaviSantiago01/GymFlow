@@ -14,4 +14,6 @@ public interface IProfissionalRepositorio extends IAgregadoRepositorio<Profissio
     boolean existePorCref(Cref cref, Optional<ProfissionalIdentificador> identificadorIgnorado);
     /** Profissionais ativos classificados como professor, em ordem de nome. */
     List<Profissional> professoresAtivos();
+    /** Toda a equipe, ativa ou não, em ordem de nome. */
+    List<Profissional> todos();
 }

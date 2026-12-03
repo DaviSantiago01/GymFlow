@@ -104,4 +104,9 @@ public final class ProfissionalRepositorio
     public List<Profissional> professoresAtivos() {
         return repositorioJpa.professores(SituacaoProfissional.ATIVO).stream().map(this::paraAgregado).toList();
     }
+
+    @Override
+    public List<Profissional> todos() {
+        return repositorioJpa.todosPorNome().stream().map(this::paraAgregado).toList();
+    }
 }

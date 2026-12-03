@@ -20,5 +20,10 @@ public record Professor(Optional<ProfessorIdentificador> identificador, Optional
     public static Professor perfilDe(ProfissionalIdentificador profissional,String nome) {
         return new Professor(Optional.empty(),Optional.of(Objects.requireNonNull(profissional)),nome,"","",false);
     }
+    /** O perfil acompanha o nome do profissional no cadastro da equipe. */
+    public Professor renomear(String novoNome) {
+        Validate.validState(profissional.isPresent(),"Só perfis do cadastro da equipe acompanham o nome do profissional");
+        return new Professor(identificador,profissional,novoNome,especialidade,biografia,demonstracao);
+    }
     public Optional<ProfessorIdentificador> getIdentificador() { return identificador; }
 }

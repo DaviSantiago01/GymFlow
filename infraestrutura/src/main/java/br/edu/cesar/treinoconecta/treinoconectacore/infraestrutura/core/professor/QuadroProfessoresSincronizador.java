@@ -5,54 +5,42 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.professor.Professor;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.professor.spi.IProfessorRepositorio;
+import org.springframework.transaction.annotation.Transactional;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.professor.ProfessorServico;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalCadastrado;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalEditado;
-import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.spi.IProfissionalRepositorio;
 
 /**
- * Mantém o quadro de professores (F017) alinhado ao cadastro da equipe (F008): todo profissional tem um perfil
- * avaliável, com o mesmo nome. Reage aos eventos do cadastro e, ao iniciar, cobre profissionais gravados por carga
- * direta no banco.
+ * Entrega ao domínio os eventos do cadastro da equipe (F008). A regra de manter o quadro de professores (F017)
+ * alinhado à equipe fica em {@link ProfessorServico}; aqui só se liga o evento ao serviço.
  */
 @Component
 public class QuadroProfessoresSincronizador {
-    private final JdbcTemplate banco;
-    private final IProfessorRepositorio professores;
+    private final ProfessorServico quadro;
+    private final IProfissionalRepositorio profissionais;
 
-    public QuadroProfessoresSincronizador(JdbcTemplate banco, IProfessorRepositorio professores) {
-        this.banco = Objects.requireNonNull(banco);
-        this.professores = Objects.requireNonNull(professores);
+    public QuadroProfessoresSincronizador(ProfessorServico quadro, IProfissionalRepositorio profissionais) {
+        this.quadro = Objects.requireNonNull(quadro);
+        this.profissionais = Objects.requireNonNull(profissionais);
     }
 
+    /** Cobre profissionais gravados por carga direta no banco, que não passaram pelo cadastro. */
     @EventListener(ApplicationReadyEvent.class)
     @Order(Ordered.HIGHEST_PRECEDENCE)
+    @Transactional
     public void sincronizarTodos() {
-        banco.update("insert into PRO_PROFESSOR(PRO_NOME,PRO_ESPECIALIDADE,PRO_BIOGRAFIA,PRO_DEMONSTRACAO,PRF_ID) "
-                + "select f.PRF_NOME,'','',false,f.PRF_ID from PRF_PROFISSIONAL f "
-                + "where not exists (select 1 from PRO_PROFESSOR p where p.PRF_ID=f.PRF_ID)");
-        banco.update("update PRO_PROFESSOR p set PRO_NOME=(select f.PRF_NOME from PRF_PROFISSIONAL f where f.PRF_ID=p.PRF_ID) "
-                + "where exists (select 1 from PRF_PROFISSIONAL f where f.PRF_ID=p.PRF_ID and f.PRF_NOME<>p.PRO_NOME)");
+        quadro.sincronizarQuadro(profissionais.todos());
     }
 
     @EventListener
     public void aoCadastrar(ProfissionalCadastrado evento) {
-        sincronizar(evento.profissional(), evento.nome());
+        quadro.sincronizarComProfissional(evento.profissional(), evento.nome());
     }
 
     @EventListener
     public void aoEditar(ProfissionalEditado evento) {
-        sincronizar(evento.profissional(), evento.nome());
-    }
-
-    private void sincronizar(ProfissionalIdentificador profissional, String nome) {
-        professores.buscarPorProfissional(profissional).ifPresentOrElse(perfil -> {
-            if (!perfil.nome().equals(nome))
-                professores.alterar(new Professor(perfil.identificador(), perfil.profissional(), nome, perfil.especialidade(),
-                        perfil.biografia(), perfil.demonstracao()));
-        }, () -> professores.incluir(Professor.perfilDe(profissional, nome)));
+        quadro.sincronizarComProfissional(evento.profissional(), evento.nome());
     }
 }

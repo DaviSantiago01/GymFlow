@@ -59,8 +59,12 @@ O quadro de professores lista somente perfis de profissionais **ativos** do
 cadastro oficial da equipe (F008). Cada profissional tem exatamente um perfil
 avaliável (PRO_PROFESSOR.PRF_ID único), criado quando ele é cadastrado e
 renomeado quando o cadastro muda de nome, pelos eventos de domínio
-`ProfissionalCadastrado` e `ProfissionalEditado`. Ao iniciar, a aplicação também
-cria o perfil de profissionais gravados por carga direta no banco. A
+`ProfissionalCadastrado` e `ProfissionalEditado`. A regra fica no domínio
+(`ProfessorServico.sincronizarComProfissional` e `Professor.renomear`); a
+infraestrutura só entrega os eventos ao serviço. Ao iniciar, a aplicação chama
+`ProfessorServico.sincronizarQuadro` com toda a equipe, o que cria o perfil de
+profissionais gravados por carga direta no banco. Cenários BDD em
+`quadro-professores.feature`. A
 especialidade exibida é a lista de especialidades do profissional; sem nenhuma,
 mostra a classificação (professor, personal trainer ou ambos). A busca considera
 nome e especialidades. Profissional inativado sai do quadro, mas o perfil, os
@@ -89,8 +93,11 @@ desenvolvimento, u/v recebem três treinos de demonstração, com professores re
 do quadro (profissionais ativos). Outros alunos podem
 carregá-los uma única vez pelo botão da tela. A operação é idempotente e não apaga
 treinos reais; demonstração é desabilitada fora desse perfil e em produção.
-Treinos de demonstração antigos, de professores fictícios e ainda não avaliados,
-são reatribuídos a profissionais ativos do quadro na próxima carga.
+Treinos de demonstração antigos, de professores fictícios, são reatribuídos a
+profissionais ativos do quadro ao iniciar a aplicação e na próxima carga, levando
+junto a avaliação que o aluno já tenha feito (`RealocacaoTreinosDemonstracao`).
+Assim, avaliar qualquer treino de demonstração atualiza as médias do quadro, e todo
+profissional cadastrado na equipe aparece no quadro logo após o cadastro (RN006).
 Esses exemplos não trazem avaliações. Já a carga de demonstração da academia
 (alunos fictícios cadastrados pela gestão) registra treinos concluídos e
 avaliações desses alunos para os profissionais da equipe, por isso o quadro

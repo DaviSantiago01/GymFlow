@@ -326,7 +326,10 @@ public class CargaDemonstracao {
             var contato = nome.toLowerCase().replace(' ', '.').replace('í', 'i').replace('á', 'a') + "@gymflow.com.br";
             var id = profissionais.cadastrar(nome, new Cpf(cpf((String) p[1])), new Cref((String) p[2]), contato, classificacoes)
                     .getIdentificador().orElseThrow();
-            profissionais.adicionarEspecialidade(id, new Especialidade((String) p[3]));
+            var especialidades = new ArrayList<Especialidade>(List.of(new Especialidade((String) p[3])));
+            for (var modalidade : GradeDemonstracao.MODALIDADES.getOrDefault(nome, List.of()))
+                if (!especialidades.contains(new Especialidade(modalidade))) especialidades.add(new Especialidade(modalidade));
+            for (var especialidade : especialidades) profissionais.adicionarEspecialidade(id, especialidade);
             var manha = p[5].equals("manha");
             for (var dia : List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY,
                     DayOfWeek.FRIDAY)) {
@@ -629,18 +632,21 @@ public class CargaDemonstracao {
     }
 
     private List<AulaIdentificador> agendarAulas(List<AlunoIdentificador> novosAlunos, List<ProfissionalIdentificador> equipe, LocalDate hoje) {
-        String[][] turmas = { { "Pilates de solo", "Pilates" }, { "Spinning 45", "Ciclismo" }, { "Funcional em circuito", "Funcional" },
-            { "Alongamento", "Mobilidade" }, { "HIIT 30", "Funcional" }, { "Abdominal e core", "Funcional" },
-            { "Corrida na esteira", "Corrida" }, { "Yoga flow", "Mobilidade" }, { "Jump", "Aeróbico" }, { "Ritmos", "Dança" } };
+        // Título, modalidade (atendida pelo professor), posição do professor na equipe, dia útil a partir de segunda e hora;
+        // o horário cabe no turno do professor (manhã 6h-13h, noite 14h-21h), como exige a grade (F013).
+        Object[][] turmas = { { "Pilates de solo", "Pilates", 4, 0, 8 }, { "Spinning 45", "Ciclismo indoor", 5, 0, 19 },
+            { "Funcional em circuito", "Funcional", 0, 1, 9 }, { "Alongamento", "Alongamento", 7, 1, 19 },
+            { "HIIT 30", "Funcional", 1, 2, 18 }, { "Abdominal e core", "Mobilidade", 4, 2, 10 },
+            { "Corrida na esteira", "Corrida", 6, 3, 8 }, { "Yoga flow", "Mobilidade", 7, 3, 19 },
+            { "Jump", "Aeróbico", 3, 4, 18 }, { "Ritmos", "Dança", 3, 4, 20 } };
         var segunda = hoje.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).plusWeeks(1);
         var criadas = new ArrayList<AulaIdentificador>();
         for (int t = 0; t < turmas.length; t++) {
             como(GESTOR, Autorizacao.ADMINISTRADOR);
-            var manha = t % 2 == 0;
-            var inicio = LocalTime.of(manha ? 8 + t / 2 % 3 : 19, manha ? 0 : 0);
-            var dia = segunda.plusDays(t / 2 % 5);
-            var professor = equipe.get(manha ? 4 + (t / 2 % 2) * 2 : 5 + (t / 2 % 2) * 2);
-            criadas.add(aulas.cadastrar(new DadosAula(turmas[t][0], turmas[t][1], Optional.of("Turma aberta a todos os níveis."), dia,
+            var inicio = LocalTime.of((int) turmas[t][4], 0);
+            var dia = segunda.plusDays((int) turmas[t][3]);
+            var professor = equipe.get((int) turmas[t][2]);
+            criadas.add(aulas.cadastrar(new DadosAula((String) turmas[t][0], (String) turmas[t][1], Optional.of("Turma aberta a todos os níveis."), dia,
                     new PeriodoAula(inicio, inicio.plusMinutes(50)), 12 + t % 3 * 4, professor)).identificador().orElseThrow());
         }
         for (int i = 0; i < novosAlunos.size(); i++) {

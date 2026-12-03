@@ -41,4 +41,6 @@ public interface IProfissionalRepositorioJpa extends JpaRepository<ProfissionalJ
 
     @Query("select p from ProfissionalJpa p where p.professor = true and p.situacao = :situacao order by p.nome")
     List<ProfissionalJpa> professores(SituacaoProfissional situacao);
+    @Query("select p from ProfissionalJpa p order by p.nome")
+    List<ProfissionalJpa> todosPorNome();
 }

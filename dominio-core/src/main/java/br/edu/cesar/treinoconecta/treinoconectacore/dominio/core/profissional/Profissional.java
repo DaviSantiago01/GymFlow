@@ -154,6 +154,16 @@ public final class Profissional implements IAgregado<ProfissionalIdentificador> 
         return classificacoes.contains(ClassificacaoProfissional.PROFESSOR);
     }
 
+    /** A modalidade é atendida quando coincide com uma especialidade, ignorando maiúsculas e acentos. */
+    public boolean atende(Especialidade modalidade) {
+        return especialidades.contains(Objects.requireNonNull(modalidade));
+    }
+
+    /** O período precisa caber inteiro em uma disponibilidade do dia da semana. */
+    public boolean disponivelEm(DayOfWeek dia, LocalTime inicio, LocalTime fim) {
+        return disponibilidades.stream().anyMatch(d -> d.cobre(dia, inicio, fim));
+    }
+
     private DisponibilidadeProfissional validarSemConflito(DisponibilidadeProfissional nova,
             List<DisponibilidadeProfissional> demais) {
         for (var existente : demais) {
