@@ -1,0 +1,13 @@
+-- O quadro de professores (F017) passa a refletir o cadastro oficial da equipe (F008): cada perfil avaliável pertence
+-- a um único profissional. Perfis criados antes desta versão com o mesmo nome de um profissional são ligados a ele;
+-- os exemplos de demonstração continuam sem profissional (mantêm o histórico) e deixam de aparecer no quadro.
+ALTER TABLE PRO_PROFESSOR ADD PRF_ID BIGINT;
+ALTER TABLE PRO_PROFESSOR ADD CONSTRAINT FK_PRO_PROFISSIONAL FOREIGN KEY (PRF_ID) REFERENCES PRF_PROFISSIONAL(PRF_ID);
+ALTER TABLE PRO_PROFESSOR ADD CONSTRAINT UK_PRO_PROFISSIONAL UNIQUE (PRF_ID);
+UPDATE PRO_PROFESSOR p SET PRF_ID = (
+    SELECT MIN(f.PRF_ID) FROM PRF_PROFISSIONAL f WHERE f.PRF_NOME = p.PRO_NOME)
+WHERE p.PRO_DEMONSTRACAO = FALSE
+  AND p.PRO_ID = (SELECT MIN(q.PRO_ID) FROM PRO_PROFESSOR q WHERE q.PRO_NOME = p.PRO_NOME AND q.PRO_DEMONSTRACAO = FALSE);
+INSERT INTO PRO_PROFESSOR (PRO_NOME, PRO_ESPECIALIDADE, PRO_BIOGRAFIA, PRO_DEMONSTRACAO, PRF_ID)
+SELECT f.PRF_NOME, '', '', FALSE, f.PRF_ID FROM PRF_PROFISSIONAL f
+WHERE NOT EXISTS (SELECT 1 FROM PRO_PROFESSOR p WHERE p.PRF_ID = f.PRF_ID);

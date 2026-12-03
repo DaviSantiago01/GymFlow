@@ -70,7 +70,8 @@ public final class ExecucaoDeExercicioServico extends
                 relogio.instant());
         validarExistencia(planos::existePorIdentificador, plano, PLANO_INEXISTENTE_MODELO);
         validarExistencia(exercicios::existePorIdentificador, exercicio, EXERCICIO_INEXISTENTE_MODELO);
-        planos.buscarPorIdentificador(plano).validarExecucao(aluno, dia, exercicio, series, repeticoes);
+        var nomeExercicio = exercicios.buscarPorIdentificador(exercicio).getNome();
+        planos.buscarPorIdentificador(plano).validarExecucao(aluno, dia, exercicio, nomeExercicio, series, repeticoes);
         return repositorio.incluir(execucao);
     }
 
@@ -102,6 +103,12 @@ public final class ExecucaoDeExercicioServico extends
     public BigDecimal buscarMaiorCargaValida(AlunoIdentificador aluno, ExercicioIdentificador exercicio) {
         var historico = consultarHistorico(aluno, exercicio);
         return historico.buscarMaiorCargaValida(exercicios.buscarPorIdentificador(exercicio));
+    }
+
+    /** Limite que separa as cargas válidas das inválidas (RN009). */
+    public BigDecimal buscarCargaMaxima(ExercicioIdentificador exercicio) {
+        Objects.requireNonNull(exercicio);
+        return exercicios.buscarPorIdentificador(exercicio).getCargaMaxima();
     }
 
     public PlanoDeTreino buscarPlanoAtivoDoAlunoAutenticado() {

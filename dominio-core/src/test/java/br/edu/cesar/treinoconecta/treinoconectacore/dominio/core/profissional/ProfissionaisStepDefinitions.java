@@ -49,10 +49,12 @@ public final class ProfissionaisStepDefinitions {
     private final IVinculoPersonalAlunoRepositorio vinculos = mock(IVinculoPersonalAlunoRepositorio.class);
     private final IAlunoRepositorio alunos = mock(IAlunoRepositorio.class);
     private final Clock relogio = mock(Clock.class);
+    private final br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.EventosMemoria eventos = new br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.memoria.EventosMemoria();
     private final Map<String, Profissional> profissionaisCadastrados = new LinkedHashMap<>();
     private final Map<String, VinculoPersonalAluno> vinculosCadastrados = new LinkedHashMap<>();
     private final Set<String> alunosCadastrados = new HashSet<>();
-    private final ProfissionalServico servico = new ProfissionalServico(seguranca, profissionais, vinculos);
+    private final ProfissionalServico servico = new ProfissionalServico(seguranca, profissionais, vinculos,
+            relogio, eventos);
     private final VinculoPersonalAlunoServico servicoVinculo = new VinculoPersonalAlunoServico(seguranca, vinculos,
             profissionais, alunos, relogio);
     private String papel = Autorizacao.ADMINISTRADOR.name();
@@ -306,6 +308,20 @@ public final class ProfissionaisStepDefinitions {
         assertEquals(SituacaoProfissional.valueOf(situacao), profissional.getSituacao());
         assertEquals(cpf, profissional.getCpf().toString());
         assertEquals(cref, profissional.getCref().toString());
+    }
+
+    @Então("o quadro de professores é avisado do cadastro de {string}")
+    public void verificarAvisoCadastro(String nome) {
+        assertNull(falha, () -> falha.getMessage());
+        assertEquals(java.util.List.of(new ProfissionalCadastrado(identificador(nome), nome, agora)),
+                eventos.doTipo(ProfissionalCadastrado.class).stream().filter(e -> e.nome().equals(nome)).toList());
+    }
+
+    @Então("o quadro de professores é avisado da alteração de {string}")
+    public void verificarAvisoAlteracao(String nome) {
+        assertNull(falha, () -> falha.getMessage());
+        assertEquals(java.util.List.of(new ProfissionalEditado(identificador(nome), nome, agora)),
+                eventos.doTipo(ProfissionalEditado.class));
     }
 
     @Então("o profissional {string} possui as classificações {string}")

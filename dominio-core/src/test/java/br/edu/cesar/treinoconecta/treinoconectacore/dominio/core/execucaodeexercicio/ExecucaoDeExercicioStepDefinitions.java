@@ -243,7 +243,8 @@ public final class ExecucaoDeExercicioStepDefinitions {
 
     @Então("a execução é rejeitada porque o exercício {string} não pertence à divisão de {string}")
     public void conferirExercicioForaDoTreino(String exercicio, String dia) {
-        assertEquals(PlanoDeTreinoServico.EXERCICIO_FORA_DA_DIVISAO_MODELO.formatted(exercicio, dia), falha.getMessage());
+        assertEquals(PlanoDeTreinoServico.EXERCICIO_FORA_DA_DIVISAO_MODELO.formatted(
+                exerciciosCadastrados.get(exercicio).getNome(), DiaSemana.valueOf(dia).getRotulo()), falha.getMessage());
     }
 
     @Então("a execução é rejeitada com a mensagem {string}")

@@ -1,7 +1,9 @@
 # Cadastro e integração de treinos reais
 
 O histórico não é uma lista fixa: consulta TRN_TREINO no banco, filtrando pelo
-Aluno autenticado. Professores e alunos precisam existir. Cada linha é o registro
+Aluno autenticado. Professores e alunos precisam existir; o PRO_ID de um treino real
+é o perfil de um profissional do cadastro da equipe (PRO_PROFESSOR.PRF_ID), criado
+automaticamente quando o profissional é cadastrado. Cada linha é o registro
 de um treino de um aluno, permitindo dois treinos do mesmo professor com avaliações
 independentes. Uma futura turma pode gerar uma linha para cada aluno participante.
 
@@ -32,7 +34,7 @@ da aplicação. Não tente abrir o arquivo simultaneamente por outro processo.
 Não grave diretamente AVP_AVALIACAO_PROFESSOR: as avaliações passam pelo comando
 autenticado `/backend/core/treino/{id}/avaliar` e suas regras de negócio.
 
-Os exemplos são outra origem de dados, marcada explicitamente como demonstração,
-com professores também de demonstração. Carregá-los não substitui nem remove os
+Os exemplos são outra origem de dados, marcada explicitamente como demonstração
+(TRN_DEMONSTRACAO), mas atribuídos a profissionais ativos reais do quadro. Carregá-los não substitui nem remove os
 treinos reais. O histórico mostra ambas as origens e calcula as avaliações a partir
 dos registros efetivamente criados pelos usuários.

@@ -10,6 +10,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Pr
 import dev.sauloaraujo.d5.framework.dominio.IAgregado;
 import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
 public final class GrupoTreino implements IAgregado<GrupoTreinoIdentificador> {
+    public static final String TREINO_NA_AULA="O grupo já tem um treino marcado nesta aula.";
     private final Optional<GrupoTreinoIdentificador> identificador;
     private NomeGrupo nome;
     private final AlunoIdentificador organizador;
@@ -48,7 +49,11 @@ public final class GrupoTreino implements IAgregado<GrupoTreinoIdentificador> {
         convites.set(convites.indexOf(c),resposta);
     }
     /** A vaga na aula e a situação dela envolvem outro agregado e são verificadas pelo serviço. */
-    public void propor(AlunoIdentificador autor,AulaIdentificador aula,Instant inicio,Especialidade modalidade,ProfissionalIdentificador professor,Instant agora){exigirOrganizador(autor);treinos.add(TreinoGrupo.propor(aula,inicio,modalidade,professor,autor,agora,participacoes.stream().filter(ParticipacaoGrupo::ativa).map(ParticipacaoGrupo::aluno).toList()));}
+    public void propor(AlunoIdentificador autor,AulaIdentificador aula,Instant inicio,Especialidade modalidade,ProfissionalIdentificador professor,Instant agora){
+        exigirOrganizador(autor);
+        // RN09: o grupo ocupa a aula uma única vez; um segundo treino dividiria as mesmas inscrições
+        if(treinos.stream().anyMatch(t->!t.cancelado() && t.aula().filter(aula::equals).isPresent()))throw new IllegalStateException(TREINO_NA_AULA);
+        treinos.add(TreinoGrupo.propor(aula,inicio,modalidade,professor,autor,agora,participacoes.stream().filter(ParticipacaoGrupo::ativa).map(ParticipacaoGrupo::aluno).toList()));}
     public TreinoGrupo treino(long id){return treinos.stream().filter(t->t.identificador().filter(i->i==id).isPresent()).findFirst().orElseThrow(()->new NoSuchElementException("Treino do grupo inexistente"));}
     public void responderTreino(long id,long convite,AlunoIdentificador autor,boolean confirmar,Instant agora){exigirMembro(autor);var t=treino(id);treinos.set(treinos.indexOf(t),t.responder(convite,autor,confirmar,agora));}
     public void cancelarPresenca(long id,long convite,AlunoIdentificador autor,Instant agora){exigirMembro(autor);var t=treino(id);treinos.set(treinos.indexOf(t),t.cancelarPresenca(convite,autor,agora));}

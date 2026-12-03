@@ -46,7 +46,8 @@ public final class ExecucaoDeExercicioAplicacaoServico extends
         var aluno = servico.resolverAluno(alunoInformado);
         var exercicios = repositorio.exerciciosExecutados(aluno);
         if (exercicioInformado.isEmpty() && exercicios.isEmpty()) {
-            return new EvolucaoExercicio(aluno, Optional.empty(), exercicios, List.of(), Optional.empty(), Optional.empty());
+            return new EvolucaoExercicio(aluno, Optional.empty(), exercicios, List.of(), Optional.empty(), Optional.empty(),
+                    Optional.empty());
         }
         // sem exercício informado, mostra o primeiro exercício executado
         var exercicio = exercicioInformado.orElseGet(() -> exercicios.get(0).identificador());
@@ -56,6 +57,6 @@ public final class ExecucaoDeExercicioAplicacaoServico extends
         }
         return new EvolucaoExercicio(aluno, Optional.of(exercicio), exercicios,
                 repositorio.listarCronologicamente(aluno, exercicio), maiorCarga,
-                servico.sugerirProgressao(aluno, exercicio));
+                servico.sugerirProgressao(aluno, exercicio), Optional.of(servico.buscarCargaMaxima(exercicio)));
     }
 }

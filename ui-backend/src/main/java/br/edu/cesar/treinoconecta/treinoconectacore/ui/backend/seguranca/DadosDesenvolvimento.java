@@ -18,7 +18,8 @@ public class DadosDesenvolvimento {
         {"aluno", "Aluno"},
     };
 
-    @Bean ApplicationRunner cadastrarExemplos(JdbcTemplate banco, PasswordEncoder senhas, PlatformTransactionManager gerenciador, ITreinoDemonstracaoRepositorio treinos, Clock relogio) {
+    /** Roda depois da carga da equipe: os treinos de exemplo usam professores do cadastro de profissionais. */
+    @Bean @org.springframework.core.annotation.Order(10) ApplicationRunner cadastrarExemplos(JdbcTemplate banco, PasswordEncoder senhas, PlatformTransactionManager gerenciador, ITreinoDemonstracaoRepositorio treinos, Clock relogio) {
         return argumentos -> new TransactionTemplate(gerenciador).executeWithoutResult(estado -> {
             for (var exemplo : ALUNOS) {
                 var usuario = exemplo[0];
@@ -26,11 +27,6 @@ public class DadosDesenvolvimento {
                     banco.update("insert into ALU_ALUNO(ALU_USUARIO,ALU_NOME) values (?,?)", usuario, exemplo[1]);
                     banco.update("insert into USU_CREDENCIAL(ALU_USUARIO,USU_SENHA) values (?,?)",usuario,senhas.encode(usuario));
                 }
-            }
-            for (String nome : new String[]{"Carlos Lima","Juliana Alves","Ana Ribeiro"}) {
-                if (Long.valueOf(0).equals(banco.queryForObject("select count(*) from PRO_PROFESSOR where PRO_NOME=? and PRO_DEMONSTRACAO=true",Long.class,nome)))
-                    banco.update("insert into PRO_PROFESSOR(PRO_NOME,PRO_ESPECIALIDADE,PRO_BIOGRAFIA,PRO_DEMONSTRACAO) values (?,?,?,true)",nome,"Treinamento físico",
-                        "Perfil de demonstração para testar avaliações. Não representa um cadastro real da academia.");
             }
             for (var exemplo : ALUNOS) {
                 var usuario = exemplo[0];

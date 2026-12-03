@@ -2,7 +2,7 @@
   <header class="pagina-cabecalho">
     <div>
       <span class="pagina-sobretitulo">Treinos</span>
-      <h1>{{ alteracao() ? 'Alterar plano de divisao' : 'Novo plano de divisao' }}</h1>
+      <h1>{{ alteracao() ? 'Alterar plano de divisão' : 'Novo plano de divisão' }}</h1>
     </div>
     <div class="pagina-links"><a routerLink="/core/plano-de-treino/pesquisa">Planos de treino</a></div>
   </header>
@@ -22,7 +22,7 @@
         <select [(ngModel)]="alunoEscolhido" [disabled]="alteracao()">
           <option value="">Selecione</option>
           @for (aluno of formulario().alunos; track aluno.identificador) {
-            <option [value]="aluno.identificador">{{ aluno.nome }}</option>
+            <option [value]="aluno.identificador">{{ aluno.nome }} ({{ aluno.usuario }})</option>
           }
         </select>
       </label>

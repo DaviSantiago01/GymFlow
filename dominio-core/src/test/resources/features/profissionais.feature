@@ -12,6 +12,7 @@ Funcionalidade: Gerenciamento de professores e personal trainers
   Cenário: RN1 - Profissional com dados obrigatórios é cadastrado ativo
     Quando eu cadastrar o profissional "Rafael Souza" com CPF "529.982.247-25", CREF "123456-G/PE" e classificação "PERSONAL_TRAINER"
     Então o profissional "Rafael Souza" fica "ATIVO" com CPF "52998224725" e CREF "123456-G/PE"
+    E o quadro de professores é avisado do cadastro de "Rafael Souza"
 
   Esquema do Cenário: RN1 - Dados obrigatórios do profissional
     Quando eu cadastrar o profissional "<nome>" com CPF "<cpf>", CREF "<cref>" e classificação "<classificacao>"
@@ -44,6 +45,7 @@ Funcionalidade: Gerenciamento de professores e personal trainers
     Dado o profissional "Rafael Souza" com CPF "529.982.247-25", CREF "123456-G/PE" e classificação "PROFESSOR"
     Quando eu alterar o contato do profissional "Rafael Souza" para "rafael@academia.com"
     Então o profissional "Rafael Souza" tem o contato "rafael@academia.com"
+    E o quadro de professores é avisado da alteração de "Rafael Souza"
 
   Cenário: RN3 - Especialidade não pode ser associada duas vezes
     Dado o profissional "Rafael Souza" com CPF "529.982.247-25", CREF "123456-G/PE" e classificação "PROFESSOR"

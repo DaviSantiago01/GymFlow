@@ -153,7 +153,9 @@ Table PRO_PROFESSOR {
   PRO_ESPECIALIDADE varchar(120) [not null]
   PRO_BIOGRAFIA varchar(1000) [not null]
   PRO_DEMONSTRACAO boolean [not null, default: false]
+  PRF_ID bigint [unique, ref: - PRF_PROFISSIONAL.PRF_ID, note: 'Profissional do cadastro da equipe dono do perfil; nulo só nos exemplos de demonstração antigos']
   indexes { PRO_NOME }
+  Note: 'Perfil avaliável do quadro de professores (F017); o quadro lista só perfis de profissionais ativos'
 }
 Table VAP_AVALIACAO_REALIZADA {
   ALU_ID bigint [not null, ref: > ALU_ALUNO.ALU_ID]

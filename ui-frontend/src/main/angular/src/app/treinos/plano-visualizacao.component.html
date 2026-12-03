@@ -38,7 +38,7 @@
     }
     @if (detalhe().planoAnterior; as anterior) {
       <p>
-        <a class="pagina-links" [routerLink]="['/core/plano-de-divisao', anterior, 'visualizacao']"
+        <a class="pagina-links" [routerLink]="['/core/plano-de-treino', anterior, 'visualizacao']"
           >Ver versão anterior</a
         >
       </p>
@@ -55,7 +55,7 @@
       @if (editavel()) {
         <a
           class="acao acao-secundaria"
-          [routerLink]="['/core/plano-de-divisao', plano().identificador, 'alteracao']"
+          [routerLink]="['/core/plano-de-treino', plano().identificador, 'alteracao']"
           >Alterar plano</a
         >
         <button class="acao acao-perigo" [disabled]="ocupado()" (click)="executar('encerrar')">

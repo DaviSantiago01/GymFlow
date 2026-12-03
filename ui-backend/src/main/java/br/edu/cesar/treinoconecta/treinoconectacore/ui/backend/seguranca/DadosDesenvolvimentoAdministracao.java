@@ -25,7 +25,8 @@ public class DadosDesenvolvimentoAdministracao {
         {"Larissa Menezes", "39053344705", "067890-G/PE", "(81) 98888-1234", true, false},
     };
 
-    @Bean ApplicationRunner cadastrarAdministracao(JdbcTemplate banco, PasswordEncoder senhas,
+    /** Roda antes dos demais exemplos, que dependem dos profissionais cadastrados aqui. */
+    @Bean @org.springframework.core.annotation.Order(0) ApplicationRunner cadastrarAdministracao(JdbcTemplate banco, PasswordEncoder senhas,
             PlatformTransactionManager gerenciador) {
         return argumentos -> new TransactionTemplate(gerenciador).executeWithoutResult(estado -> {
             cadastrarAdministrador(banco, senhas, "admin", "Administração");

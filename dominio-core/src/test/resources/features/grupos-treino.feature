@@ -97,6 +97,13 @@ Funcionalidade: Treinar em grupo
     E a aula "Musculação das 18h" tem 19 vagas livres
 
   @RN09
+  Cenário: Grupo não marca dois treinos na mesma aula
+    Dado que o grupo "Treino das Quintas" de "mariana" com "rafael" tem treino na aula "Musculação das 18h"
+    Quando "mariana" propõe um treino do grupo "Treino das Quintas" na aula "Musculação das 18h"
+    Então o grupo recusa a operação com a mensagem "O grupo já tem um treino marcado nesta aula."
+    E a aula "Musculação das 18h" tem 19 vagas livres
+
+  @RN09
   Cenário: Confirmar a presença ocupa uma vaga da aula
     Dado que o grupo "Treino das Quintas" de "mariana" com "rafael" tem treino na aula "Musculação das 18h"
     Quando "rafael" confirma a presença no treino das 18:00

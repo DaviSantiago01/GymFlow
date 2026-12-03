@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { ResolveFn } from '@angular/router';
+import { RedirectCommand, ResolveFn, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { IAgregadoAutorizacoes } from '../../d5';
 
@@ -166,6 +166,8 @@ export interface Evolucao {
   execucoes: Execucao[];
   maiorCarga: number | null;
   sugestao: Sugestao | null;
+  /** Limite do exercício: cargas acima dele (ou zeradas) não são válidas (RN009). */
+  cargaMaxima: number | null;
 }
 
 function parametros(valores: Record<string, string | number | boolean | null>): HttpParams {
@@ -196,7 +198,11 @@ export class TreinosService {
     return this.http.get<FormularioPlano>(`${this.planos}/inclusao`);
   }
   alteracao(id: string) {
-    return this.http.get<{ agregado: PlanoAgregado; formulario: FormularioPlano }>(
+    return this.http.get<{
+      agregado: PlanoAgregado;
+      formulario: FormularioPlano;
+      gerenciavel: boolean;
+    }>(
       `${this.planos}/${id}/alteracao`,
     );
   }
@@ -240,10 +246,20 @@ export const resolverInclusaoPlano: ResolveFn<TelaFormularioPlano> = () =>
     .formulario()
     .pipe(map((formulario) => ({ formulario, plano: null })));
 
-export const resolverAlteracaoPlano: ResolveFn<TelaFormularioPlano> = (rota) =>
-  inject(TreinosService)
-    .alteracao(rota.paramMap.get('id')!)
-    .pipe(map((recurso) => ({ formulario: recurso.formulario, plano: recurso.agregado })));
+/** Plano de outro personal não pode ser alterado: a tela volta para a visualização. */
+export const resolverAlteracaoPlano: ResolveFn<TelaFormularioPlano> = (rota) => {
+  const router = inject(Router);
+  const id = rota.paramMap.get('id')!;
+  return inject(TreinosService)
+    .alteracao(id)
+    .pipe(
+      map((recurso) =>
+        recurso.gerenciavel
+          ? { formulario: recurso.formulario, plano: recurso.agregado }
+          : new RedirectCommand(router.parseUrl(`/core/plano-de-treino/${id}/visualizacao`)),
+      ),
+    );
+};
 
 export const resolverVisualizacaoPlano: ResolveFn<DetalhePlano> = (rota) =>
   inject(TreinosService).visualizar(rota.paramMap.get('id')!);

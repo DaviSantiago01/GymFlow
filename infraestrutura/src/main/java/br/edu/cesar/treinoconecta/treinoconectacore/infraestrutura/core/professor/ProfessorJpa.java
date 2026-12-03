@@ -12,11 +12,13 @@ public class ProfessorJpa implements IAgregadoJpa<Professor> {
     @NotNull @Size(max=120) @Column(name="PRO_ESPECIALIDADE") private String especialidade;
     @NotNull @Size(max=1000) @Column(name="PRO_BIOGRAFIA") private String biografia;
     @Column(name="PRO_DEMONSTRACAO") private boolean demonstracao;
+    @Column(name="PRF_ID") private @Nullable Long profissional;
     protected ProfessorJpa() { }
-    public ProfessorJpa(@Nullable Long id,String nome,String especialidade,String biografia,boolean demonstracao) {
-        this.identificador=id;this.nome=nome;this.especialidade=especialidade;this.biografia=biografia;this.demonstracao=demonstracao;
+    public ProfessorJpa(@Nullable Long id,@Nullable Long profissional,String nome,String especialidade,String biografia,boolean demonstracao) {
+        this.identificador=id;this.profissional=profissional;this.nome=nome;this.especialidade=especialidade;this.biografia=biografia;this.demonstracao=demonstracao;
     }
     public Long getIdentificador() { return java.util.Objects.requireNonNull(identificador); }
     public String getNome() { return nome; } public String getEspecialidade() { return especialidade; }
     public String getBiografia() { return biografia; } public boolean isDemonstracao() { return demonstracao; }
+    public @Nullable Long getProfissional() { return profissional; }
 }

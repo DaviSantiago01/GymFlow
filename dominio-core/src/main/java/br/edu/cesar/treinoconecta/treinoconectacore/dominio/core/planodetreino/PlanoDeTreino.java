@@ -54,7 +54,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
     private static void validarDias(List<DivisaoTreino> divisoes) {
         var dias = new HashSet<DiaSemana>();
         for (var divisao : divisoes) {
-            Validate.isTrue(dias.add(divisao.dia()), PlanoDeTreinoServico.DIA_REPETIDO_MODELO, divisao.dia());
+            Validate.isTrue(dias.add(divisao.dia()), PlanoDeTreinoServico.DIA_REPETIDO_MODELO, divisao.dia().getRotulo());
         }
     }
 
@@ -98,13 +98,15 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
         return revisado;
     }
 
+    /** O nome do exercício serve apenas para a mensagem da RN006. */
     public void validarExecucao(AlunoIdentificador executor, DiaSemana dia, ExercicioIdentificador exercicio,
-            int series, int repeticoes) {
+            String nomeExercicio, int series, int repeticoes) {
+        Objects.requireNonNull(nomeExercicio);
         Objects.requireNonNull(executor);
         if (!aluno.equals(executor)) {
             throw new NaoAutorizadoExcecao(PlanoDeTreinoServico.PLANO_DE_OUTRO_ALUNO);
         }
-        var serie = buscarSeriePrescrita(dia, exercicio);
+        var serie = buscarSeriePrescrita(dia, exercicio, nomeExercicio);
         Validate.isTrue(series <= serie.quantidade(), PlanoDeTreinoServico.SERIES_ACIMA_DO_PLANO_MODELO,
                 serie.quantidade());
         Validate.isTrue(repeticoes <= serie.repeticoesMaximas(), PlanoDeTreinoServico.REPETICOES_ACIMA_DO_PLANO_MODELO,
@@ -139,7 +141,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
         return limite;
     }
 
-    private Serie buscarSeriePrescrita(DiaSemana dia, ExercicioIdentificador exercicio) {
+    private Serie buscarSeriePrescrita(DiaSemana dia, ExercicioIdentificador exercicio, String nomeExercicio) {
         Objects.requireNonNull(dia);
         Objects.requireNonNull(exercicio);
         for (var divisao : divisoes) {
@@ -148,7 +150,7 @@ public final class PlanoDeTreino implements IAgregado<PlanoDeTreinoIdentificador
             }
         }
         throw new IllegalArgumentException(
-                String.format(PlanoDeTreinoServico.EXERCICIO_FORA_DA_DIVISAO_MODELO, exercicio, dia));
+                String.format(PlanoDeTreinoServico.EXERCICIO_FORA_DA_DIVISAO_MODELO, nomeExercicio, dia.getRotulo()));
     }
 
     private void validarResponsavel(PersonalIdentificador responsavel) {

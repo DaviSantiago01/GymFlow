@@ -21,7 +21,7 @@
         <select [(ngModel)]="alunoEscolhido" [disabled]="correcao()">
           <option value="">Selecione</option>
           @for (aluno of formulario().alunos; track aluno.identificador) {
-            <option [value]="aluno.identificador">{{ aluno.nome }}</option>
+            <option [value]="aluno.identificador">{{ aluno.nome }} ({{ aluno.usuario }})</option>
           }
         </select>
       </label>

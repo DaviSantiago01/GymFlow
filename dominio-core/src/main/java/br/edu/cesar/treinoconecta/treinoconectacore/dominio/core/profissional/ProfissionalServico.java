@@ -1,6 +1,7 @@
 package br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional;
 
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Cpf;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Objects;
@@ -8,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import org.apache.commons.lang3.Validate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Autorizacao;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.spi.IEventoDominioPublicador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.spi.IProfissionalRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.vinculopersonal.spi.IVinculoPersonalAlunoRepositorio;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoServicoAbstrato;
@@ -39,12 +41,16 @@ public final class ProfissionalServico
 
     private final IProfissionalRepositorio repositorio;
     private final IVinculoPersonalAlunoRepositorio vinculos;
+    private final Clock relogio;
+    private final IEventoDominioPublicador eventos;
 
     public ProfissionalServico(ISegurancaServico seguranca, IProfissionalRepositorio repositorio,
-            IVinculoPersonalAlunoRepositorio vinculos) {
+            IVinculoPersonalAlunoRepositorio vinculos, Clock relogio, IEventoDominioPublicador eventos) {
         super(seguranca, repositorio, IDENTIFICADOR_EXISTENTE_MODELO, IDENTIFICADOR_INEXISTENTE_MODELO);
         this.repositorio = Objects.requireNonNull(repositorio);
         this.vinculos = Objects.requireNonNull(vinculos);
+        this.relogio = Objects.requireNonNull(relogio);
+        this.eventos = Objects.requireNonNull(eventos);
     }
 
     @Override
@@ -59,7 +65,10 @@ public final class ProfissionalServico
         validarAutorizacao(Optional.empty(), ProfissionalAutorizacoes::getCadastrar);
         var profissional = Profissional.cadastrar(nome, cpf, cref, contato, classificacoes);
         validarDocumentosUnicos(profissional, Optional.empty());
-        return repositorio.incluir(profissional);
+        var cadastrado = repositorio.incluir(profissional);
+        eventos.publicar(new ProfissionalCadastrado(cadastrado.getIdentificador().orElseThrow(), cadastrado.getNome(),
+                relogio.instant()));
+        return cadastrado;
     }
 
     public Profissional editar(ProfissionalIdentificador identificador, String nome, Cpf cpf, Cref cref, String contato,
@@ -68,7 +77,9 @@ public final class ProfissionalServico
         var editado = repositorio.bloquear(identificador).editar(nome, cpf, cref, contato, classificacoes,
                 vinculos.existeAtivoDoProfissional(identificador));
         validarDocumentosUnicos(editado, Optional.of(identificador));
-        return salvar(editado);
+        var salvo = salvar(editado);
+        eventos.publicar(new ProfissionalEditado(identificador, salvo.getNome(), relogio.instant()));
+        return salvo;
     }
 
     public Profissional adicionarEspecialidade(ProfissionalIdentificador identificador, Especialidade especialidade) {

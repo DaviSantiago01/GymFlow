@@ -47,13 +47,16 @@ BoundedContext comunidade implements comunidade {
 			Entity Professor {
 				aggregateRoot
 				- ProfessorIdentificador identificador key
+				- ProfissionalIdentificador profissional nullable
 				String nome
 				String especialidade
 				String biografia
 				boolean demonstracao
+				def @Professor perfilDe(@ProfissionalIdentificador profissional, String nome);
 
 				Repository IProfessorRepositorio {
 					@Professor buscarPorIdentificador(@ProfessorIdentificador identificador);
+					@Professor buscarPorProfissional(@ProfissionalIdentificador profissional);
 				}
 			}
 			ValueObject ProfessorIdentificador {

@@ -101,7 +101,7 @@ export class PlanoFormularioComponent {
     // RN003: o mesmo exercício não pode se repetir na divisão
     const repetido = divisao.series.some((serie) => serie.exercicio === divisao.exercicioEscolhido);
     const motivo = repetido
-      ? `O exercício ${this.nomeExercicio(divisao.exercicioEscolhido)} já faz parte do divisao ${divisao.nome}`
+      ? `O exercício ${this.nomeExercicio(divisao.exercicioEscolhido)} já faz parte da divisão ${divisao.nome}`
       : '';
     this.repeticoes.set({ ...this.repeticoes(), [divisao.dia]: motivo });
     if (repetido) return;

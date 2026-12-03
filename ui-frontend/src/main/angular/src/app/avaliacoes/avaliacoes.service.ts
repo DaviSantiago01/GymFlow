@@ -78,6 +78,7 @@ interface Pesquisa<T> {
 }
 export interface AlunoResumo {
   identificador: string;
+  usuario: string;
   nome: string;
 }
 export interface MedidaCorporal {

@@ -32,7 +32,7 @@ As validações das cinco notas, comentário, autoria e médias continuam vigent
 
 As contas u/u e v/v recebem três treinos de demonstração no desenvolvimento.
 Contas novas podem usar Carregar treinos de demonstração. A ação é idempotente,
-não apaga registros reais e só usa professores de demonstração. Não cria
+não apaga registros reais e usa profissionais ativos do cadastro da equipe. Não cria
 avaliações fictícias. Fora de desenvolvimento, ou com produção ativo, é negada.
 
 Treinos reais usam a mesma persistência e aparecem automaticamente após cadastro

@@ -218,6 +218,8 @@ class TreinosIntegracaoTest {
         var revisao = enviar(PLANOS + plano + "/revisar", personal("q"),
                 "{\"nome\":\"X\",\"frequenciaSemanal\":1,\"divisoes\":%s}".formatted(treinos(4, 12)));
         assertEquals(403, revisao.getResponse().getStatus());
+        assertFalse(sucesso(consultar(PLANOS + plano + "/alteracao", personal("q"))).path("gerenciavel").asBoolean());
+        assertTrue(sucesso(consultar(PLANOS + plano + "/alteracao", personal("p"))).path("gerenciavel").asBoolean());
     }
 
     @Test

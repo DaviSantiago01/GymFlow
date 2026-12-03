@@ -53,6 +53,21 @@ BigDecimal DECIMAL128 e apresentação pt-BR com uma casa decimal. Sem avaliaç�
 médias null, texto Sem avaliações. Dez recentes, criação decrescente, ID no
 desempate. Edição conserva criação; exclusão remove a contribuição às médias.
 
+## RN006 — Quadro de professores vem do cadastro da equipe
+
+O quadro de professores lista somente perfis de profissionais **ativos** do
+cadastro oficial da equipe (F008). Cada profissional tem exatamente um perfil
+avaliável (PRO_PROFESSOR.PRF_ID único), criado quando ele é cadastrado e
+renomeado quando o cadastro muda de nome, pelos eventos de domínio
+`ProfissionalCadastrado` e `ProfissionalEditado`. Ao iniciar, a aplicação também
+cria o perfil de profissionais gravados por carga direta no banco. A
+especialidade exibida é a lista de especialidades do profissional; sem nenhuma,
+mostra a classificação (professor, personal trainer ou ambos). A busca considera
+nome e especialidades. Profissional inativado sai do quadro, mas o perfil, os
+treinos e as avaliações permanecem. A migração V17 ligou pelo nome os perfis já
+existentes; perfis antigos sem profissional correspondente (os exemplos de
+demonstração) continuam no banco, sem aparecer no quadro.
+
 ## Histórico, dados reais e demonstração
 
 Treino registra aluno, professor, descrição, início, término, conclusão e indicador
@@ -60,10 +75,14 @@ de demonstração. O histórico é paginado e inclui somente treinos concluídos
 aluno, em ordem decrescente de início/ID. Datas e horas são exibidas em Brasília.
 
 O usuário autorizou exemplos cadastrados e claramente identificados. No perfil
-desenvolvimento, u/v recebem três treinos de demonstração. Outros alunos podem
+desenvolvimento, u/v recebem três treinos de demonstração, com professores reais
+do quadro (profissionais ativos). Outros alunos podem
 carregá-los uma única vez pelo botão da tela. A operação é idempotente e não apaga
 treinos reais; demonstração é desabilitada fora desse perfil e em produção.
-Não são semeadas avaliações. Treinos reais usam a mesma tabela com demonstração
+Esses exemplos não trazem avaliações. Já a carga de demonstração da academia
+(alunos fictícios cadastrados pela gestão) registra treinos concluídos e
+avaliações desses alunos para os profissionais da equipe, por isso o quadro
+abre com médias. Treinos reais usam a mesma tabela com demonstração
 false, conforme [registro de treinos reais](../treinos-reais.md).
 
 Armários mantém Minha reserva e Histórico de reservas somente na navegação interna

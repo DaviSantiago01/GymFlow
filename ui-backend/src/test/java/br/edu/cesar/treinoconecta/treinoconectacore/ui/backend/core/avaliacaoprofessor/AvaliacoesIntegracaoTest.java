@@ -43,10 +43,16 @@ class AvaliacoesIntegracaoTest {
         mvc=MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
         for(String tabela:List.of("AVP_AVALIACAO_PROFESSOR","VAT_TREINO_AVALIADO","TRN_TREINO","VAP_AVALIACAO_REALIZADA","RSV_RESERVA_ARMARIO","USU_CREDENCIAL","ALU_ALUNO","PRO_PROFESSOR")) banco.update("delete from "+tabela);
         for(String nome:List.of("u","v")) inserirAluno(nome);
-        banco.update("insert into PRO_PROFESSOR(PRO_NOME,PRO_ESPECIALIDADE,PRO_BIOGRAFIA) values ('Ana Souza','Musculação','Professora da academia'),('Bruno Lima','Mobilidade','Professor da academia')");
+        // O quadro só lista perfis de profissionais ativos do cadastro da equipe.
+        professorCadastrado("Ana Souza","96385274107","Professora da academia");
+        professorCadastrado("Bruno Lima","85274196308","Professor da academia");
         professor=banco.queryForObject("select PRO_ID from PRO_PROFESSOR where PRO_NOME='Ana Souza'",Long.class).toString();
         segundo=banco.queryForObject("select PRO_ID from PRO_PROFESSOR where PRO_NOME='Bruno Lima'",Long.class).toString();
         relogio.agora.set(INICIO);
+    }
+    void professorCadastrado(String nome,String cpf,String biografia) {
+        banco.update("merge into PRF_PROFISSIONAL(PRF_NOME,PRF_CPF,PRF_CREF,PRF_CONTATO,PRF_PROFESSOR,PRF_PERSONAL_TRAINER,PRF_SITUACAO) key(PRF_CPF) values (?,?,?,'contato',true,false,'ATIVO')",nome,cpf,cpf.substring(0,6)+"-G/PE");
+        banco.update("insert into PRO_PROFESSOR(PRO_NOME,PRO_ESPECIALIDADE,PRO_BIOGRAFIA,PRF_ID) select PRF_NOME,'',?,PRF_ID from PRF_PROFISSIONAL where PRF_CPF=?",biografia,cpf);
     }
     void inserirAluno(String nome) { banco.update("insert into ALU_ALUNO(ALU_USUARIO,ALU_NOME) values (?,?)",nome,"Aluno "+nome); }
     org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.UserRequestPostProcessor aluno(String nome) { return user(nome).authorities(new SimpleGrantedAuthority("USUARIO")); }

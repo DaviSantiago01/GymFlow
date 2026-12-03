@@ -89,3 +89,15 @@
   border-radius: 4px 4px 0 0;
   background: #6aa62c;
 }
+.barra.invalida {
+  background: repeating-linear-gradient(45deg, #c0392b 0 4px, transparent 4px 8px);
+  border: 1px solid #c0392b;
+}
+.etiqueta-invalida {
+  margin-left: var(--espaco-1, 4px);
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid #c0392b;
+  color: #e57368;
+  font-size: 11px;
+}

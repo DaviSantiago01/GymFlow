@@ -25,7 +25,7 @@ public final class PlanoDeTreinoServico
     public static final String NOME_DIVISAO_INVALIDO = "Informe um nome de divisão com até 60 caracteres";
     public static final String FREQUENCIA_INVALIDA = "A frequência semanal deve estar entre 1 e 7 dias";
     public static final String VERSAO_INVALIDA = "A versão do plano deve ser maior que zero";
-    public static final String DIA_REPETIDO_MODELO = "O plano já possui uma divisão em %s";
+    public static final String DIA_REPETIDO_MODELO = "O plano já possui uma divisão para %s";
     public static final String EXERCICIO_REPETIDO_MODELO = "O exercício %s já faz parte da divisão %s";
     public static final String SEM_EXERCICIO_REPETIDO_MODELO = "A divisão %s não possui exercício repetido";
     public static final String SERIE_INEXISTENTE_MODELO = "O exercício %s não faz parte da divisão %s";

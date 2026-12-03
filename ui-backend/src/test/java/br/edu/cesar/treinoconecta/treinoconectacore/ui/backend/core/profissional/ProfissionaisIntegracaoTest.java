@@ -46,7 +46,7 @@ class ProfissionaisIntegracaoTest {
     void preparar() {
         LimpezaBanco.limparDependentes(banco);
         mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
-        for (var tabela : new String[] {"PES_PROFISSIONAL_ESPECIALIDADE", "DSP_DISPONIBILIDADE_PROFISSIONAL", "PRF_PROFISSIONAL",
+        for (var tabela : new String[] {"PES_PROFISSIONAL_ESPECIALIDADE", "DSP_DISPONIBILIDADE_PROFISSIONAL", "PRO_PROFESSOR", "PRF_PROFISSIONAL",
                 "USU_CREDENCIAL", "ALU_ALUNO"}) {
             banco.update("delete from " + tabela);
         }
@@ -171,6 +171,34 @@ class ProfissionaisIntegracaoTest {
                 .replace("PERSONAL_TRAINER", "PROFESSOR"))).path("profissional").path("identificador").asString();
         falha(enviar(VINCULOS + "vincular", administrador(), "{\"profissional\":\"%s\",\"aluno\":\"%d\"}".formatted(professora, mariana)),
                 409, "Somente profissionais classificados como personal trainer podem ser vinculados a alunos");
+    }
+
+    private JsonNode quadro(String busca) throws Exception {
+        return sucesso(mvc.perform(get("/backend/core/professor/pesquisa").param("busca", busca)
+                .with(user("u").authorities(new SimpleGrantedAuthority("USUARIO")))).andReturn()).path("resultado");
+    }
+
+    @Test
+    void quadroDeProfessoresSegueOCadastroDaEquipe() throws Exception {
+        var rafael = cadastrarRafael();
+        var perfil = quadro("rafael").path("projecoes").path(0);
+        assertEquals(1, quadro("rafael").path("total").asInt());
+        assertEquals("Rafael Souza", perfil.path("nome").asString());
+        assertEquals("Personal trainer", perfil.path("especialidade").asString());
+        assertEquals(false, perfil.path("demonstracao").asBoolean());
+
+        sucesso(enviar(PROFISSIONAIS + rafael + "/especialidades/adicionar", administrador(), "{\"nome\":\"Musculação\"}"));
+        assertEquals("Musculação", quadro("musculação").path("projecoes").path(0).path("especialidade").asString());
+
+        sucesso(enviar(PROFISSIONAIS + rafael + "/editar", administrador(), RAFAEL.replace("Rafael Souza", "Rafael Souto")));
+        assertEquals("Rafael Souto", quadro("rafael").path("projecoes").path(0).path("nome").asString());
+        assertEquals(perfil.path("identificador").asString(),
+                quadro("rafael").path("projecoes").path(0).path("identificador").asString());
+
+        sucesso(enviar(PROFISSIONAIS + rafael + "/inativar", administrador(), ""));
+        assertEquals(0, quadro("rafael").path("total").asInt());
+        assertEquals(1, banco.queryForObject("select count(*) from PRO_PROFESSOR where PRF_ID = ?", Long.class,
+                Long.valueOf(rafael)));
     }
 
     @Test

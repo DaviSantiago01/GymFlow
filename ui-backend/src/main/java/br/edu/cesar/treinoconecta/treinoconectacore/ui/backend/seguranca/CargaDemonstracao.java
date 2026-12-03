@@ -155,6 +155,7 @@ public class CargaDemonstracao {
         { "Renata Queiroz", "459703681", "094572-G/PE", "Alongamento", false, "noite" },
     };
 
+    /** Biografias dos perfis do quadro de professores, que já existem para cada profissional cadastrado. */
     private static final String[][] PROFESSORES = {
         { "Thiago Nascimento", "Musculação e força", "Treina atletas amadores há 9 anos e cuida da técnica antes da carga." },
         { "Patrícia Gomes", "Funcional e HIIT", "Monta circuitos curtos para quem tem pouco tempo e quer condicionamento." },
@@ -286,7 +287,7 @@ public class CargaDemonstracao {
         avaliarFisicamente(novosAlunos, hoje);
         definirPerfis(novosAlunos);
         cadastrarArmariosEReservas(novosAlunos, hoje);
-        avaliarProfessores(novosAlunos, hoje);
+        avaliarProfessores(novosAlunos, equipe, hoje);
         var turmas = agendarAulas(novosAlunos, equipe, hoje);
         organizarGrupos(novosAlunos, turmas);
         cadastrarEquipamentos(hoje);
@@ -517,11 +518,21 @@ public class CargaDemonstracao {
         }
     }
 
-    /** Professores avaliados, sessões concluídas nas últimas semanas e avaliações com notas variadas. */
-    private void avaliarProfessores(List<AlunoIdentificador> novosAlunos, LocalDate hoje) {
+    /**
+     * Professores avaliados, sessões concluídas nas últimas semanas e avaliações com notas variadas. Os perfis
+     * avaliados são os dos profissionais da equipe, criados pelo próprio cadastro; aqui só ganham biografia.
+     */
+    private void avaliarProfessores(List<AlunoIdentificador> novosAlunos, List<ProfissionalIdentificador> equipe,
+            LocalDate hoje) {
         var ids = new ArrayList<ProfessorIdentificador>();
         for (var p : PROFESSORES) {
-            ids.add(professores.incluir(new Professor(Optional.empty(), p[0], p[1], p[2], false)).identificador().orElseThrow());
+            for (int j = 0; j < PROFISSIONAIS.length; j++) {
+                if (!PROFISSIONAIS[j][0].equals(p[0])) continue;
+                var perfil = professores.buscarPorProfissional(equipe.get(j)).orElseThrow(
+                        () -> new IllegalStateException("O profissional " + p[0] + " não tem perfil no quadro de professores"));
+                professores.alterar(new Professor(perfil.identificador(), perfil.profissional(), perfil.nome(), p[1], p[2], false));
+                ids.add(perfil.identificador().orElseThrow());
+            }
         }
         for (int i = 0; i < novosAlunos.size(); i++) {
             como(ALUNOS[i][1], Autorizacao.USUARIO);

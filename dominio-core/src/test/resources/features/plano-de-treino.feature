@@ -131,12 +131,12 @@ Funcionalidade: Prescrição de planos de treino
 
     Exemplos:
       | objetivo    | series | minimo | maximo | mensagem                                    |
-      | FORCA       | 2      | 3      | 6      | O objetivo FORCA exige de 3 a 6 séries      |
-      | FORCA       | 4      | 3      | 8      | O objetivo FORCA exige de 1 a 6 repetições  |
-      | HIPERTROFIA | 6      | 8      | 12     | O objetivo HIPERTROFIA exige de 3 a 5 séries |
-      | HIPERTROFIA | 4      | 5      | 12     | O objetivo HIPERTROFIA exige de 6 a 12 repetições |
-      | RESISTENCIA | 1      | 12     | 20     | O objetivo RESISTENCIA exige de 2 a 4 séries |
-      | RESISTENCIA | 3      | 12     | 21     | O objetivo RESISTENCIA exige de 12 a 20 repetições |
+      | FORCA       | 2      | 3      | 6      | O objetivo Força exige de 3 a 6 séries      |
+      | FORCA       | 4      | 3      | 8      | O objetivo Força exige de 1 a 6 repetições  |
+      | HIPERTROFIA | 6      | 8      | 12     | O objetivo Hipertrofia exige de 3 a 5 séries |
+      | HIPERTROFIA | 4      | 5      | 12     | O objetivo Hipertrofia exige de 6 a 12 repetições |
+      | RESISTENCIA | 1      | 12     | 20     | O objetivo Resistência exige de 2 a 4 séries |
+      | RESISTENCIA | 3      | 12     | 21     | O objetivo Resistência exige de 12 a 20 repetições |
 
   Esquema do Cenário: RN017 - Valores dentro da faixa do objetivo são aceitos
     Dado uma divisão "A" na "SEGUNDA" com objetivo "<objetivo>"

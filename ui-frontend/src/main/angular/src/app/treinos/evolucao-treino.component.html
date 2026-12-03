@@ -64,16 +64,27 @@
               execucao.series +
               ' séries, ' +
               execucao.repeticoes +
-              ' repetições'
+              ' repetições' +
+              (valida(execucao) ? '' : ' (carga inválida)')
             "
           >
             @if (rotuloVisivel(execucao, ultima)) {
               <small>{{ numero(execucao.carga) }}</small>
             }
-            <div class="barra" [style.height.%]="altura(execucao)"></div>
+            <div
+              class="barra"
+              [class.invalida]="!valida(execucao)"
+              [style.height.%]="altura(execucao)"
+            ></div>
           </div>
         }
       </div>
+      @if (existeInvalida()) {
+        <p class="aviso">
+          Cargas zeradas ou acima do limite de {{ numero(evolucao().cargaMaxima) }} kg do exercício estão
+          destacadas e não entram na maior carga nem na sugestão de progressão.
+        </p>
+      }
     </section>
 
     <section class="bloco tabela-dados" aria-label="Execuções em ordem cronológica">
@@ -90,7 +101,12 @@
           @for (execucao of evolucao().execucoes; track execucao.identificador) {
             <tr>
               <td>{{ dataHora(execucao.data) }}</td>
-              <td>{{ numero(execucao.carga) }} kg</td>
+              <td>
+                {{ numero(execucao.carga) }} kg
+                @if (!valida(execucao)) {
+                  <span class="etiqueta-invalida">carga inválida</span>
+                }
+              </td>
               <td>{{ execucao.repeticoes }}</td>
               <td>{{ execucao.series }}</td>
             </tr>

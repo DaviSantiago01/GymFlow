@@ -42,7 +42,8 @@ public class PlanoDeTreinoControlador extends
     @Override
     protected IAgregadoRecurso<PlanoDeTreino, PlanoDeTreinoAutorizacoes> alteracao(PlanoDeTreino agregado,
             PlanoDeTreinoAutorizacoes autorizacoes) {
-        return new PlanoDeTreinoAlteracaoRecurso(agregado, autorizacoes, consultas.formulario());
+        return new PlanoDeTreinoAlteracaoRecurso(agregado, autorizacoes, consultas.formulario(),
+                servico.podeGerenciar(agregado));
     }
 
     @GetMapping("{identificador}/visualizacao")
