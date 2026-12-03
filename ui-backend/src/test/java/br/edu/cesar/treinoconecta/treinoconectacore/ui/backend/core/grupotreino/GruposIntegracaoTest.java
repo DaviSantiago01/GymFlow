@@ -58,6 +58,23 @@ class GruposIntegracaoTest {
  String situacao(String t,String u){return banco.queryForObject("select CTR_SITUACAO from CTR_CONVITE_TREINO where TGR_ID=? and ALU_ID=?",String.class,t,alunoId(u));}
  long total(String tabela){return banco.queryForObject("select count(*) from "+tabela,Long.class);}
  void expirar(){new ExpiracaoConvites(repositorio,relogio,new TransactionTemplate(transacoes)).processar();}
+ /** Grade do aluno em três passos: só aulas abertas que ainda não começaram contam em cada passo. */
+ @Test void gradeDoAlunoVaiDaModalidadeAoProfessorEAsAulas()throws Exception{
+  aula("Funcional cedo",MODALIDADE,professor,HOJE,8,0,10);
+  aula("Yoga 15h","Yoga",outroProfessor,HOJE,15,0,10);
+  var cancelada=aula("Yoga cancelada","Yoga",professor,HOJE.plusDays(1),10,0,10);banco.update("update AUL_AULA set AUL_STATUS='CANCELADA' where AUL_ID=?",cancelada);
+  var modalidades=grade("modalidades");
+  assertEquals(List.of(MODALIDADE,"Yoga"),nomes(modalidades,"modalidade"));
+  assertEquals(1,modalidades.path(0).path("aulas").asInt());assertEquals(1,modalidades.path(1).path("professores").asInt());
+  var professores=grade("professores?modalidade=Yoga");
+  assertEquals(List.of("Ana Ribeiro"),nomes(professores,"nome"));
+  assertEquals(HOJE.toString(),professores.path(0).path("proximaData").asText());assertEquals("15:00:00",professores.path(0).path("proximoInicio").asText());
+  var aulas=grade("aulas?modalidade="+MODALIDADE+"&professor="+professor);
+  assertEquals(List.of(aulaTreze),nomes(aulas,"identificador"));
+  assertEquals(0,grade("aulas?modalidade=Yoga&professor="+professor).size());
+ }
+ JsonNode grade(String rota)throws Exception{return json.readTree(mvc.perform(get("/backend/core/aulas-desafios/grade/"+rota).with(aluno("u"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());}
+ static List<String> nomes(JsonNode lista,String campo){var r=new ArrayList<String>();lista.forEach(n->r.add(n.path(campo).asText()));return r;}
  @Test void criaNormalizaNomeIncluiOrganizadorEVinculaAcademia()throws Exception{var g=criar();var d=consultar(g+"/visualizacao","u");assertEquals("Grupo dos colegas",d.path("grupo").path("nome").asText());assertEquals(1,d.path("membros").size());assertTrue(d.path("grupo").path("souOrganizador").asBoolean());assertEquals(1,total("PGR_PARTICIPACAO_GRUPO"));assertEquals("Treino Conecta",d.path("grupo").path("academia").asText());}
  @ParameterizedTest @ValueSource(strings={"","   ","\t\n"}) void rejeitaNomeEmBranco(String nome)throws Exception{verificar(postando("criar","u",Map.of("nome",nome,"convidados",List.of())),422);assertEquals(0,total("GRT_GRUPO_TREINO"));}
  @Test void limitaNomeDepoisDeRemoverEspacos()throws Exception{verificar(postando("criar","u",Map.of("nome","a".repeat(61))),422);verificar(postando("criar","u",Map.of("nome","  "+"a".repeat(60)+"  ")),200);}

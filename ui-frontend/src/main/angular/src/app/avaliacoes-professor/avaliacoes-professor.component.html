@@ -91,6 +91,10 @@
               <dt>Professor</dt>
               <dd>{{ t.professorNome }}</dd>
             </div>
+            <div>
+              <dt>Modalidade</dt>
+              <dd>{{ listar(t.professorModalidades) }}</dd>
+            </div>
           </dl>
           @if (t.avaliacao) {
             <a
@@ -172,7 +176,7 @@
       </div>
     </div>
     <form class="busca" (ngSubmit)="pesquisar()">
-      <label for="busca-professor">Buscar por nome ou especialidade</label>
+      <label for="busca-professor">Buscar por nome ou modalidade</label>
       <div>
         <input
           id="busca-professor"
@@ -193,7 +197,15 @@
             <span class="avatar">{{ iniciais(p.nome) }}</span>
             <div>
               <h3>{{ p.nome }}</h3>
-              <small>{{ p.especialidade }}</small>
+              @if (p.modalidades.length) {
+                <ul class="modalidades" aria-label="Modalidades">
+                  @for (m of p.modalidades; track m) {
+                    <li>{{ m }}</li>
+                  }
+                </ul>
+              } @else {
+                <small>{{ p.especialidade }}</small>
+              }
             </div>
           </div>
           @if (p.demonstracao) {
@@ -217,7 +229,7 @@
       } @empty {
         <section class="vazio">
           <h3>Nenhum professor encontrado</h3>
-          <p>Tente outro nome ou especialidade.</p>
+          <p>Tente outro nome ou modalidade.</p>
         </section>
       }
     </div>
@@ -254,7 +266,15 @@
           <span class="avatar grande">{{ iniciais(perfil.professor.nome) }}</span>
           <div>
             <h2>{{ perfil.professor.nome }}</h2>
-            <p>{{ perfil.professor.especialidade }}</p>
+            @if (perfil.professor.modalidades.length) {
+              <ul class="modalidades" aria-label="Modalidades">
+                @for (m of perfil.professor.modalidades; track m) {
+                  <li>{{ m }}</li>
+                }
+              </ul>
+            } @else {
+              <p>{{ perfil.professor.especialidade }}</p>
+            }
             @if (perfil.professor.demonstracao) {
               <span class="demonstracao">Perfil de demonstração</span>
             }
@@ -338,6 +358,9 @@
       <p class="sobretitulo">SUA OPINIÃO FAZ A DIFERENÇA</p>
       <h2>{{ modo() === 'editar' ? 'Editar avaliação' : 'Avaliar treino' }}</h2>
       <h3>{{ dados().treino?.professorNome ?? dados().avaliacao?.professorNome }}</h3>
+      @if (dados().treino?.professorModalidades?.length) {
+        <p class="datas">Modalidade: {{ listar(dados().treino!.professorModalidades) }}</p>
+      }
       <p class="datas">
         @if (dados().treino; as t) {
           {{ t.descricao }} · {{ t.inicio | date: 'dd/MM/yyyy HH:mm' : '-0300' }} (Brasília)

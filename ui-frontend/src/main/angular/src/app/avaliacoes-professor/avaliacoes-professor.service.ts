@@ -21,6 +21,8 @@ export interface Professor {
   identificador: string;
   nome: string;
   especialidade: string;
+  /** Modalidades do profissional no cadastro da equipe; vazia quando ele não tem nenhuma. */
+  modalidades: string[];
   biografia: string;
   demonstracao: boolean;
   estatisticas: Estatisticas;
@@ -55,6 +57,7 @@ export interface Treino {
   identificador: string;
   professor: string;
   professorNome: string;
+  professorModalidades: string[];
   descricao: string;
   inicio: string;
   termino: string;

@@ -185,10 +185,12 @@ class ProfissionaisIntegracaoTest {
         assertEquals(1, quadro("rafael").path("total").asInt());
         assertEquals("Rafael Souza", perfil.path("nome").asString());
         assertEquals("Personal trainer", perfil.path("especialidade").asString());
+        assertEquals(0, perfil.path("modalidades").size());
         assertEquals(false, perfil.path("demonstracao").asBoolean());
 
         sucesso(enviar(PROFISSIONAIS + rafael + "/especialidades/adicionar", administrador(), "{\"nome\":\"Musculação\"}"));
         assertEquals("Musculação", quadro("musculação").path("projecoes").path(0).path("especialidade").asString());
+        assertEquals("Musculação", quadro("musculação").path("projecoes").path(0).path("modalidades").path(0).asString());
 
         sucesso(enviar(PROFISSIONAIS + rafael + "/editar", administrador(), RAFAEL.replace("Rafael Souza", "Rafael Souto")));
         assertEquals("Rafael Souto", quadro("rafael").path("projecoes").path(0).path("nome").asString());

@@ -151,6 +151,22 @@ button:disabled {
   height: 36px;
   font-size: 0.8rem;
 }
+.modalidades {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.modalidades li {
+  font-size: 0.72rem;
+  color: #c5ff78;
+  background: #233024;
+  border: 1px solid #3c5236;
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+}
 .demonstracao {
   display: inline-block;
   align-self: flex-start;

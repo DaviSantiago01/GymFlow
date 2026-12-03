@@ -104,3 +104,14 @@ progress { width: 100%; height: 9px; accent-color: var(--cor-destaque, #c5ff78);
   .titulo-painel { align-items: flex-start; flex-direction: column; }
   .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.passos { display: flex; gap: .5rem; flex-wrap: wrap; list-style: none; margin: 0 0 1.2rem; padding: 0; }
+.passos li { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--cor-borda, #29313b); color: var(--cor-texto-suave, #aab3a3); font-size: .82rem; font-weight: 650; }
+.passos li.feito { border-color: #3c5236; color: #c5ff78; }
+.passos li.ativo { border-color: var(--cor-destaque, #c5ff78); background: var(--cor-destaque, #c5ff78); color: var(--cor-destaque-texto, #17200e); }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .8rem; }
+.opcao { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; text-align: left; padding: .9rem 1rem; border: 1px solid var(--cor-borda, #29313b); border-radius: 12px; background: var(--cor-superficie-alta, #1f2631); color: var(--cor-texto, #e5e8ef); font: inherit; cursor: pointer; }
+.opcao:hover, .opcao:focus-visible { border-color: var(--cor-destaque, #c5ff78); }
+.opcao strong { font-size: 1rem; }
+.opcao span { color: var(--cor-texto-suave, #aab3a3); font-size: .82rem; }
+.titulo-painel .acoes { display: flex; gap: .5rem; flex-wrap: wrap; }

@@ -216,6 +216,10 @@ class AvaliacoesIntegracaoTest {
             .andExpect(jsonPath("$.resultado.total").value(11)).andExpect(jsonPath("$.resultado.projecoes.length()").value(9))
             .andExpect(jsonPath("$.resultado.projecoes[0].identificador").value(primeiro)).andExpect(jsonPath("$.resultado.projecoes[0].professorNome").value("Ana Souza"))
             .andExpect(jsonPath("$.resultado.projecoes[0].inicio").value(INICIO.minusSeconds(7200).toString())).andExpect(jsonPath("$.resultado.projecoes[0].demonstracao").value(false));
+        // A modalidade exibida no histórico é a do cadastro do profissional que conduziu o treino.
+        banco.update("merge into PES_PROFISSIONAL_ESPECIALIDADE(PRF_ID,PES_CHAVE,PES_NOME) key(PRF_ID,PES_CHAVE) select PRF_ID,'musculação','Musculação' from PRO_PROFESSOR where PRO_ID=?",Long.valueOf(professor));
+        mvc.perform(get(TRN+"pesquisa").with(aluno("u"))).andExpect(jsonPath("$.resultado.projecoes[0].professorModalidades[0]").value("Musculação"));
+        mvc.perform(get(TRN+primeiro+"/visualizacao").with(aluno("u"))).andExpect(jsonPath("$.professorModalidades[0]").value("Musculação"));
         mvc.perform(get(TRN+"pesquisa").param("tamanhoPagina","9").param("indicePagina","1").with(aluno("u"))).andExpect(jsonPath("$.resultado.projecoes.length()").value(2));
     }
     @Test void demonstracaoNaoEstaDisponivelForaDoPerfilDesenvolvimento() throws Exception {

@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Aula, Avaliacao, Desafio, AulasDesafiosService, Professor } from './aulas-desafios.service';
+import { Aula, Avaliacao, Desafio, AulasDesafiosService, ModalidadeGrade, Professor, ProfessorGrade } from './aulas-desafios.service';
 import { GruposService, TreinoResumo, situacaoAgendamento } from '../grupos/grupos.service';
 
 @Component({
@@ -18,6 +18,11 @@ export class AulasDesafiosComponent implements OnInit {
   readonly id = Number(this.route.snapshot.paramMap.get('id'));
   readonly aulas = signal<Aula[]>([]);
   readonly aulaAtual = signal<Aula | null>(null);
+  /** Grade do aluno: primeiro a modalidade, depois o professor e, por fim, as aulas dele. */
+  readonly modalidadesGrade = signal<ModalidadeGrade[]>([]);
+  readonly professoresGrade = signal<ProfessorGrade[]>([]);
+  readonly modalidadeEscolhida = signal<string | null>(null);
+  readonly professorEscolhido = signal<ProfessorGrade | null>(null);
   readonly desafios = signal<Desafio[]>([]);
   readonly professores = signal<Professor[]>([]);
   readonly alunos = signal<{ identificador: number; nome: string }[]>([]);
@@ -44,7 +49,8 @@ export class AulasDesafiosComponent implements OnInit {
 
   carregar() {
     this.erro.set(''); this.sucesso.set('');
-    if (this.modo.startsWith('aulas-gestao') || this.modo === 'aulas-grade') {
+    if (this.modo === 'aulas-grade') this.carregarGrade();
+    if (this.modo.startsWith('aulas-gestao')) {
       this.api.aulas(this.filtroData, this.modalidade, this.busca).subscribe({ next: x => this.aulas.set(x), error: e => this.falha(e) });
       if (this.modo === 'aulas-gestao') this.api.notificacoes().subscribe({ next: x => this.notificacoes.set(x), error: () => this.notificacoes.set([]) });
       if (this.modo === 'aulas-gestao') this.api.professores().subscribe({ next: x => this.professores.set(x), error: e => this.falha(e) });
@@ -69,6 +75,23 @@ export class AulasDesafiosComponent implements OnInit {
     }
   }
 
+  carregarGrade() {
+    this.api.modalidadesGrade().subscribe({ next: x => this.modalidadesGrade.set(x), error: e => this.falha(e) });
+    const modalidade = this.modalidadeEscolhida();
+    if (!modalidade) return;
+    this.api.professoresGrade(modalidade).subscribe({ next: x => this.professoresGrade.set(x), error: e => this.falha(e) });
+    const professor = this.professorEscolhido();
+    if (professor) this.api.aulasGrade(modalidade, professor.identificador).subscribe({ next: x => this.aulas.set(x), error: e => this.falha(e) });
+  }
+  escolherModalidade(modalidade: string) {
+    this.modalidadeEscolhida.set(modalidade); this.professorEscolhido.set(null); this.professoresGrade.set([]); this.aulas.set([]);
+    this.erro.set(''); this.sucesso.set(''); this.carregarGrade();
+  }
+  escolherProfessor(professor: ProfessorGrade) {
+    this.professorEscolhido.set(professor); this.aulas.set([]); this.erro.set(''); this.sucesso.set(''); this.carregarGrade();
+  }
+  trocarModalidade() { this.modalidadeEscolhida.set(null); this.professorEscolhido.set(null); this.professoresGrade.set([]); this.aulas.set([]); }
+  trocarProfessor() { this.professorEscolhido.set(null); this.aulas.set([]); }
   salvarAula() {
     this.executar(this.api.salvarAula(this.aulaForm, this.editandoAula ?? undefined), () => {
       this.sucesso.set(this.editandoAula ? 'Aula atualizada.' : 'Aula cadastrada.');
@@ -81,8 +104,10 @@ export class AulasDesafiosComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   cancelarAula(a: Aula) { if (confirm(`Cancelar a turma “${a.titulo}” e notificar os inscritos?`)) this.executar(this.api.cancelarAula(a.identificador), () => { this.sucesso.set('Turma cancelada e inscritos notificados.'); this.carregar(); }); }
-  inscreverAula(a: Aula) { this.executar(this.api.inscrever(a.identificador), () => { this.sucesso.set('Inscrição confirmada.'); this.carregar(); }); }
-  cancelarInscricao(id: number) { this.executar(this.api.cancelarInscricao(id), () => { this.sucesso.set('Inscrição cancelada; a vaga foi liberada.'); this.carregar(); }); }
+  inscreverAula(a: Aula) { this.executar(this.api.inscrever(a.identificador), () => { this.recarregar(); this.sucesso.set('Inscrição confirmada.'); }); }
+  cancelarInscricao(id: number) { this.executar(this.api.cancelarInscricao(id), () => { this.recarregar(); this.sucesso.set('Inscrição cancelada; a vaga foi liberada.'); }); }
+  /** Na grade, recarrega só o passo atual, sem perder a modalidade e o professor escolhidos. */
+  private recarregar() { if (this.modo === 'aulas-grade') this.carregarGrade(); else this.carregar(); }
   cancelarInscricaoGestao(id: number) { this.executar(this.api.cancelarInscricaoGestao(id), () => { this.sucesso.set('Inscrição cancelada e vaga liberada.'); this.carregar(); }); }
   criarDesafio() { this.executar(this.api.criarDesafio(this.desafioForm), () => { this.sucesso.set('Desafio criado.'); this.desafioForm = { titulo: '', indicador: 'PESO', inicio: '', fim: '' }; this.carregar(); }); }
   carregarAvaliacoes(id: number) { this.avaliacaoForm.desafio = id; this.api.avaliacoes(id).subscribe({ next: x => this.avaliacoes.set(x), error: e => this.falha(e) }); }

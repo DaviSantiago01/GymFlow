@@ -68,6 +68,16 @@ treinos e as avaliações permanecem. A migração V17 ligou pelo nome os perfis
 existentes; perfis antigos sem profissional correspondente (os exemplos de
 demonstração) continuam no banco, sem aparecer no quadro.
 
+## RN007 — Modalidades do professor
+
+As modalidades de um professor são as especialidades do seu cadastro na equipe
+(F008) — o mesmo conceito que a grade de aulas e os treinos em grupo usam como
+modalidade. O quadro e o perfil mostram as modalidades como etiquetas (sem
+nenhuma, a classificação do profissional). No histórico do aluno, cada treino
+mostra a modalidade do professor que o conduziu, e o formulário de avaliação
+repete essa informação; treinos de professores sem cadastro mostram "Não
+informada".
+
 ## Histórico, dados reais e demonstração
 
 Treino registra aluno, professor, descrição, início, término, conclusão e indicador
@@ -79,6 +89,8 @@ desenvolvimento, u/v recebem três treinos de demonstração, com professores re
 do quadro (profissionais ativos). Outros alunos podem
 carregá-los uma única vez pelo botão da tela. A operação é idempotente e não apaga
 treinos reais; demonstração é desabilitada fora desse perfil e em produção.
+Treinos de demonstração antigos, de professores fictícios e ainda não avaliados,
+são reatribuídos a profissionais ativos do quadro na próxima carga.
 Esses exemplos não trazem avaliações. Já a carga de demonstração da academia
 (alunos fictícios cadastrados pela gestão) registra treinos concluídos e
 avaliações desses alunos para os profissionais da equipe, por isso o quadro

@@ -4,8 +4,13 @@ import java.time.*;import java.util.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aula.spi.IAulaAplicacaoRepositorio;import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aulasdesafios.*;import br.edu.cesar.treinoconecta.treinoconectacore.dominio.Autorizacao;import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.*;import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.ProfissionalIdentificador;import dev.sauloaraujo.d5.framework.aplicacao.impl.AgregadoAplicacaoServicoAbstrato;import dev.sauloaraujo.d5.framework.dominio.spi.ISegurancaServico;import dev.sauloaraujo.d5.framework.dominio.spi.NaoAutorizadoExcecao;
 
 public final class AulaAplicacaoServico extends AgregadoAplicacaoServicoAbstrato<AulaIdentificador,Aula,AulaAutorizacoes,AulasDesafiosDados.AulaLinha,AulasDesafiosConsulta>{
- private final IAulaAplicacaoRepositorio consultas;private final AulaServico dominio;private final ISegurancaServico seguranca;
- public AulaAplicacaoServico(IAulaAplicacaoRepositorio consultas,AulaServico dominio,ISegurancaServico seguranca){super(consultas,dominio);this.consultas=Objects.requireNonNull(consultas);this.dominio=Objects.requireNonNull(dominio);this.seguranca=Objects.requireNonNull(seguranca);}
+ private final IAulaAplicacaoRepositorio consultas;private final AulaServico dominio;private final ISegurancaServico seguranca;private final Clock relogio;
+ public AulaAplicacaoServico(IAulaAplicacaoRepositorio consultas,AulaServico dominio,ISegurancaServico seguranca,Clock relogio){super(consultas,dominio);this.consultas=Objects.requireNonNull(consultas);this.dominio=Objects.requireNonNull(dominio);this.seguranca=Objects.requireNonNull(seguranca);this.relogio=Objects.requireNonNull(relogio);}
+ /** Grade do aluno em três passos: modalidade, professor daquela modalidade e, por fim, as aulas dele. */
+ public List<AulasDesafiosDados.ModalidadeGrade> modalidadesDaGrade(){return consultas.modalidadesDaGrade(agora());}
+ public List<AulasDesafiosDados.ProfessorGrade> professoresDaGrade(String modalidade){return consultas.professoresDaGrade(modalidade,agora());}
+ public List<AulasDesafiosDados.AulaLinha> aulasDaGrade(String modalidade,long professor){return consultas.aulasDaGrade(modalidade,professor,agora(),seguranca.getUsuario());}
+ private LocalDateTime agora(){return LocalDateTime.now(relogio.withZone(br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.ParametrosAcademia.FUSO));}
  public List<AulasDesafiosDados.AulaLinha> aulas(Optional<LocalDate>d,Optional<String>m,Optional<String>b){return consultas.aulas(d,m,b,seguranca.getUsuario());}
  public AulasDesafiosDados.AulaLinha aula(long id){return consultas.aula(id,seguranca.getUsuario()).orElseThrow(()->new NoSuchElementException("Aula não encontrada"));}
  public List<AulasDesafiosDados.InscricaoLinha> minhasAulas(){return consultas.minhasAulas(seguranca.getUsuario());}

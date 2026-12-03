@@ -10,6 +10,10 @@ export interface Desafio {
   identificador: number; titulo: string; indicador: string; inicio: string; fim: string; status: string; participantes: number;
 }
 export interface Professor { identificador: number; nome: string }
+/** Passo 1 da grade do aluno: modalidades com aulas futuras abertas. */
+export interface ModalidadeGrade { modalidade: string; aulas: number; professores: number }
+/** Passo 2: professores que conduzem aulas futuras da modalidade escolhida. */
+export interface ProfessorGrade { identificador: number; nome: string; aulas: number; proximaData: string; proximoInicio: string }
 export interface Avaliacao {
   identificador: number; desafio: number; aluno: number; alunoNome: string; profissional: number; profissionalNome: string;
   tipo: string; peso: number; cintura: number; gordura: number; registro: string; bloqueada: boolean;
@@ -26,6 +30,13 @@ export class AulasDesafiosService {
     if (modalidade) params = params.set('modalidade', modalidade);
     if (busca) params = params.set('busca', busca);
     return this.http.get<Aula[]>('/backend/core/aulas-desafios/aulas', { params });
+  }
+  modalidadesGrade() { return this.http.get<ModalidadeGrade[]>('/backend/core/aulas-desafios/grade/modalidades'); }
+  professoresGrade(modalidade: string) {
+    return this.http.get<ProfessorGrade[]>('/backend/core/aulas-desafios/grade/professores', { params: { modalidade } });
+  }
+  aulasGrade(modalidade: string, professor: number) {
+    return this.http.get<Aula[]>('/backend/core/aulas-desafios/grade/aulas', { params: { modalidade, professor } });
   }
   aula(id: number) { return this.http.get<Aula>(`/backend/core/aulas-desafios/aulas/${id}`); }
   salvarAula(dados: unknown, id?: number) {

@@ -115,6 +115,10 @@ export class AvaliacoesProfessorComponent {
       queryParamsHandling: 'merge',
     });
   }
+  /** Modalidades do professor em texto corrido; o cadastro pode não ter nenhuma. */
+  listar(modalidades: readonly string[] | undefined) {
+    return modalidades?.length ? modalidades.join(', ') : 'Não informada';
+  }
   iniciais(nome: string) {
     return nome
       .split(' ')

@@ -28,9 +28,11 @@ ser trocado na edição. Alunos não podem cadastrar treinos reais pela API gen�
 Pesquisa D5: `indicePagina` começa em zero, `tamanhoPagina` máximo 50. A interface
 usa nove registros. Professores aceitam `busca` até 100 caracteres, sem distinção
 de maiúsculas; caracteres LIKE são escapados. Respostas paginadas usam
-`resultado.projecoes` e `resultado.total`.
+`resultado.projecoes` e `resultado.total`. Professores expõem `modalidades` (lista)
+e `especialidade` (as modalidades em texto ou, sem nenhuma, a classificação).
 
-Treinos expõem identificador, professor, professorNome, descricao, inicio, termino,
+Treinos expõem identificador, professor, professorNome, professorModalidades
+(especialidades do profissional no cadastro da equipe), descricao, inicio, termino,
 demonstracao, avaliacao (ID ou null) e jaAvaliou. Datas são instantes ISO-8601;
 a interface apresenta data/hora em Brasília. Avaliações também expõem treino,
 treinoInicio e demonstracao; treino null identifica registro anterior à V4.

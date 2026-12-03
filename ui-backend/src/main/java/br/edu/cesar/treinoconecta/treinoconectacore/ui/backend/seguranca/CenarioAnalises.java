@@ -28,14 +28,16 @@ public class CenarioAnalises {
     private final CenarioDemonstracao cenario;
     private final Environment ambiente;
     private final CargaDemonstracao carga;
+    private final GradeDemonstracao grade;
 
     public CenarioAnalises(JdbcTemplate banco, PlatformTransactionManager gerenciador, CenarioDemonstracao cenario,
-            Environment ambiente, CargaDemonstracao carga) {
+            Environment ambiente, CargaDemonstracao carga, GradeDemonstracao grade) {
         this.banco = Objects.requireNonNull(banco);
         this.transacao = new TransactionTemplate(Objects.requireNonNull(gerenciador));
         this.cenario = Objects.requireNonNull(cenario);
         this.ambiente = Objects.requireNonNull(ambiente);
         this.carga = Objects.requireNonNull(carga);
+        this.grade = Objects.requireNonNull(grade);
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -47,6 +49,8 @@ public class CenarioAnalises {
             completarContatos();
         }
         carga.carregar();
+        // Depois da carga: a grade usa os profissionais e mantém aulas abertas para as próximas semanas.
+        grade.carregar();
     }
 
     /** CPF e telefone fictícios para os alunos de exemplo, usados na exportação mascarada dos relatórios. */
