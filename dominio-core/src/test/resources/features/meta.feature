@@ -61,6 +61,12 @@ Funcionalidade: Metas de evolução física
     Quando eu ajustar a meta para o valor "78" de "2026-11-01" a "2027-01-31"
     Então o valor desejado da meta é "78"
 
+  Cenário: RN010 - Meta encerrada não pode ser alterada
+    Dado uma meta ativa de "CINTURA" com valor "80" de "2026-11-01" a "2026-12-31"
+    Quando eu encerrar a meta
+    E eu ajustar a meta para o valor "78" de "2026-11-01" a "2027-01-31"
+    Então a meta é rejeitada com a mensagem "Somente uma meta ativa pode ser alterada"
+
   Esquema do Cenário: RN011 - Percentual de cumprimento e situação da meta
     Dado uma meta de "CINTURA" partindo de "<inicial>" com valor desejado "<desejado>"
     Quando eu calcular o cumprimento com o valor atual "<atual>"
@@ -90,4 +96,9 @@ Funcionalidade: Metas de evolução física
   Cenário: RN012 - Avaliação que não atinge mantém a meta ativa
     Dado uma meta ativa de "CINTURA" com valor "80" de "2026-11-01" a "2026-12-31"
     Quando uma nova avaliação em "2026-11-08" registrar "CINTURA" de "85"
+    Então a meta continua ativa
+
+  Cenário: RN012 - Avaliação fora do período da meta não marca a meta
+    Dado uma meta ativa de "CINTURA" com valor "80" de "2026-11-09" a "2026-12-31"
+    Quando uma nova avaliação em "2026-11-08" registrar "CINTURA" de "78"
     Então a meta continua ativa

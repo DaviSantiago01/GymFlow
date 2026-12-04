@@ -88,6 +88,12 @@ Funcionalidade: Prescrição de planos de treino
     Então a situação do plano é "ATIVO"
     E a situação do plano anterior é "SUBSTITUIDO"
 
+  Cenário: RN011 - Substituição sem plano ativo é rejeitada
+    Dado um rascunho do aluno "1" com a divisão "A" na "SEGUNDA" e frequência 1
+    Quando eu substituir o plano atual pelo rascunho
+    Então o plano é rejeitado com a mensagem "O aluno não possui plano ativo para substituir"
+    E a situação do plano é "RASCUNHO"
+
   Cenário: RN012 - Personal responsável encerra o plano
     Dado um plano ativo do aluno "1" sob responsabilidade do personal "1"
     Quando eu encerrar o plano

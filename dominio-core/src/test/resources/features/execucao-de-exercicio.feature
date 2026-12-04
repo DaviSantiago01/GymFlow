@@ -45,6 +45,10 @@ Funcionalidade: Registro e acompanhamento da execução de exercícios
     Quando eu registrar no plano "1" na "TERCA" o exercício "1" com 4 séries, 12 repetições e carga "40"
     Então a execução é rejeitada porque o exercício "1" não pertence à divisão de "TERCA"
 
+  Cenário: RN006 - Plano inexistente é rejeitado
+    Quando eu registrar no plano "99" na "SEGUNDA" o exercício "1" com 4 séries, 12 repetições e carga "40"
+    Então a execução é rejeitada com a mensagem "Não existe plano de treino com o identificador 99"
+
   Cenário: RN007 - Execução guarda data, exercício, séries, repetições e carga
     Quando eu registrar no plano "1" na "SEGUNDA" o exercício "1" com 3 séries, 10 repetições e carga "42.5"
     Então a execução guarda o exercício "1", 3 séries, 10 repetições, carga "42.5" e a data atual
@@ -90,6 +94,10 @@ Funcionalidade: Registro e acompanhamento da execução de exercícios
     Quando eu consultar a sugestão de progressão do exercício "1"
     Então não há sugestão de progressão
 
+  Cenário: RN008 - Exercício sem execuções anteriores não gera sugestão
+    Quando eu consultar a sugestão de progressão do exercício "1"
+    Então não há sugestão de progressão
+
   Cenário: RN009 - Percentual da categoria parte da última carga válida
     Dado as execuções do exercício "1" no plano "1"
       | data                 | series | repeticoes | carga |
@@ -127,6 +135,11 @@ Funcionalidade: Registro e acompanhamento da execução de exercícios
     Então as cargas em ordem cronológica são "40,42,45"
     E as repetições em ordem cronológica são "8,10,12"
     E as séries em ordem cronológica são "3,4,4"
+
+  Cenário: RN013 - Exercício sem execuções tem histórico vazio
+    Quando eu consultar o histórico do exercício "1"
+    Então o histórico do exercício "1" tem 0 execuções
+    E não há maior carga válida
 
   Cenário: RN014 - Alterar o plano não modifica as execuções registradas
     Dado as execuções do exercício "1" no plano "1"

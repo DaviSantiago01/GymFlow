@@ -128,6 +128,10 @@ Funcionalidade: Avaliação física e acompanhamento da evolução
     Quando eu consultar o histórico de "CINTURA" do aluno "1"
     Então os valores do histórico são "95,90"
 
+  Cenário: RN015 - Aluno sem avaliações tem histórico vazio
+    Quando eu consultar o histórico de "CINTURA" do aluno "1"
+    Então não há valores no histórico
+
   Cenário: RN016 - Data futura é rejeitada
     Quando eu registrar para o aluno "1" em "2026-11-10" peso "80" e altura "180"
     Então a avaliação é rejeitada com a mensagem "A data da avaliação não pode ser futura"
@@ -154,6 +158,10 @@ Funcionalidade: Avaliação física e acompanhamento da evolução
     Quando eu excluir a avaliação de "2026-11-01"
     E eu consultar a situação atual do aluno "1"
     Então a avaliação considerada é a de "2026-10-01"
+
+  Cenário: RN017 - Aluno sem avaliação válida não possui situação atual
+    Quando eu consultar a situação atual do aluno "1"
+    Então não há avaliação considerada
 
   Esquema do Cenário: RN018 - Evolução é interpretada por indicador
     Dado uma avaliação do aluno "1" em "2026-11-01" com "<indicador>" de "<antes>"

@@ -58,7 +58,7 @@ BoundedContext treinamento implements treinamento {
 				def @PlanoDeTreino encerrar(@PersonalIdentificador responsavel, DateTime agora);
 				def @PlanoDeTreino substituir(@PersonalIdentificador responsavel, DateTime agora);
 				def @PlanoDeTreino revisar(@PersonalIdentificador responsavel, String nome, int frequenciaSemanal, List<@DivisaoTreino> divisoes, DateTime agora);
-				def void validarExecucao(@AlunoIdentificador executor, @DiaSemana dia, @ExercicioIdentificador exercicio, int series, int repeticoes);
+				def void validarExecucao(@AlunoIdentificador executor, @DiaSemana dia, @ExercicioIdentificador exercicio, String nomeExercicio, int series, int repeticoes);
 				def boolean existeLimiteRepeticoes(@ExercicioIdentificador exercicio);
 				def int buscarLimiteRepeticoes(@ExercicioIdentificador exercicio);
 				Repository IPlanoDeTreinoRepositorio {
@@ -147,6 +147,7 @@ BoundedContext treinamento implements treinamento {
 				@SugestaoProgressao sugerirProgressao(@AlunoIdentificador aluno, @ExercicioIdentificador exercicio);
 				boolean existeCargaValida(@AlunoIdentificador aluno, @ExercicioIdentificador exercicio);
 				BigDecimal buscarMaiorCargaValida(@AlunoIdentificador aluno, @ExercicioIdentificador exercicio);
+				BigDecimal buscarCargaMaxima(@ExercicioIdentificador exercicio);
 				@PlanoDeTreino buscarPlanoAtivoDoAlunoAutenticado();
 				@AlunoIdentificador resolverAluno(@AlunoIdentificador informado);
 			}

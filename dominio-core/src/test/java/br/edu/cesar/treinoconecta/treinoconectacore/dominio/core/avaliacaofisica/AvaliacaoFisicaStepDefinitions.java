@@ -349,9 +349,19 @@ public final class AvaliacaoFisicaStepDefinitions {
         }
     }
 
+    @Então("não há valores no histórico")
+    public void conferirHistoricoVazio() {
+        assertTrue(pontos.isEmpty());
+    }
+
     @Então("a avaliação considerada é a de {string}")
     public void conferirSituacao(String data) {
         assertEquals(LocalDate.parse(data), situacaoAtual.orElseThrow().getData());
+    }
+
+    @Então("não há avaliação considerada")
+    public void conferirSemSituacao() {
+        assertTrue(situacaoAtual.isEmpty());
     }
 
     @Então("a correção está na versão {int} e referencia a avaliação original")
