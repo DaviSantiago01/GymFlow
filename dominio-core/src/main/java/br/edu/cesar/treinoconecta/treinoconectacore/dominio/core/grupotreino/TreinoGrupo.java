@@ -24,7 +24,7 @@ public record TreinoGrupo(Optional<Long> identificador,Instant inicio,Instant pr
         return new TreinoGrupo(Optional.empty(),inicio,prazo,agora,Optional.empty(),membros.stream().map(a->a.equals(organizador)?new ConviteTreino(Optional.empty(),a,SituacaoConviteTreino.CONFIRMADO,agora,Optional.of(agora),Optional.empty(),Optional.empty()):new ConviteTreino(Optional.empty(),a,SituacaoConviteTreino.PENDENTE,agora,Optional.empty(),Optional.empty(),Optional.empty())).toList(),Optional.of(professor),Optional.of(modalidade),Optional.of(aula));
     }
     /** Alunos com presença confirmada, que ocupam vaga na aula do treino. */
-    public List<AlunoIdentificador> confirmados(){return convites.stream().filter(c->c.situacao()==SituacaoConviteTreino.CONFIRMADO).map(ConviteTreino::aluno).toList();}
+    public List<AlunoIdentificador> confirmados(){return convites.stream().filter(ConviteTreino::ocupaVaga).map(ConviteTreino::aluno).toList();}
     public boolean cancelado(){return cancelamento.isPresent();}
     public void exigirAgendado(){if(cancelado())throw new IllegalStateException("Treino cancelado");}
     public TreinoGrupo atualizar(List<ConviteTreino> novos){return new TreinoGrupo(identificador,inicio,prazo,criacao,cancelamento,novos,professor,modalidade,aula);}
@@ -36,7 +36,7 @@ public record TreinoGrupo(Optional<Long> identificador,Instant inicio,Instant pr
     /** A academia cancelou a aula do treino: o treino que ainda não começou é cancelado junto. */
     public TreinoGrupo aulaCancelada(Instant agora){return !cancelado() && agora.isBefore(inicio)?cancelar(agora,"AULA_CANCELADA"):this;}
     /** A inscrição do aluno na aula foi cancelada pela grade: a presença confirmada dele no treino é cancelada. */
-    public TreinoGrupo inscricaoCancelada(AlunoIdentificador aluno,Instant agora){return cancelado()?this:atualizar(convites.stream().map(c->c.aluno().equals(aluno) && c.situacao()==SituacaoConviteTreino.CONFIRMADO?c.cancelar(agora,"INSCRICAO_CANCELADA"):c).toList());}
+    public TreinoGrupo inscricaoCancelada(AlunoIdentificador aluno,Instant agora){return cancelado()?this:atualizar(convites.stream().map(c->c.aluno().equals(aluno) && c.ocupaVaga()?c.cancelar(agora,"INSCRICAO_CANCELADA"):c).toList());}
     public TreinoGrupo expirar(Instant agora){return atualizar(convites.stream().map(c->c.expirar(prazo,agora)).toList());}
     public TreinoGrupo retirar(AlunoIdentificador aluno,Instant agora){return atualizar(convites.stream().map(c->c.aluno().equals(aluno) && c.situacaoEm(prazo,agora)==SituacaoConviteTreino.PENDENTE?c.cancelar(agora,"SAIDA_GRUPO"):c.expirar(prazo,agora)).toList());}
 }

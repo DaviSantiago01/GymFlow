@@ -12,9 +12,8 @@ public class AulasDesafiosControlador {
  @GetMapping("professores") public List<AulasDesafiosDados.PessoaLinha> professores(){return aulas.professores();}
  @GetMapping("alunos") public List<AulasDesafiosDados.PessoaLinha> alunos(){return desafios.alunos();}
  @GetMapping("aulas") public List<AulasDesafiosDados.AulaLinha> aulas(@RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) Optional<LocalDate> data,@RequestParam Optional<String> modalidade,@RequestParam Optional<String> busca){return aulas.aulas(data,modalidade,busca);}
- @GetMapping("grade/modalidades") public List<AulasDesafiosDados.ModalidadeGrade> modalidadesDaGrade(){return aulas.modalidadesDaGrade();}
- @GetMapping("grade/professores") public List<AulasDesafiosDados.ProfessorGrade> professoresDaGrade(@RequestParam String modalidade){return aulas.professoresDaGrade(modalidade);}
- @GetMapping("grade/aulas") public List<AulasDesafiosDados.AulaLinha> aulasDaGrade(@RequestParam String modalidade,@RequestParam long professor){return aulas.aulasDaGrade(modalidade,professor);}
+ /** Grade do aluno no dia: faixas de uma hora do funcionamento, cada uma com as aulas abertas que começam nela. */
+ @GetMapping("grade") public AulasDesafiosDados.GradeDia grade(@RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate data){return aulas.gradeDoDia(data);}
  @GetMapping("aulas/{id}") public AulasDesafiosDados.AulaLinha aula(@PathVariable long id){return aulas.aula(id);}
  @PostMapping("aulas") public AulasDesafiosDados.AulaLinha cadastrarAula(@Valid @RequestBody AulaRequisicao r){return aulas.cadastrar(r.titulo(),r.modalidade(),Optional.ofNullable(r.descricao()).filter(x->!x.isBlank()),r.data(),r.inicio(),r.fim(),r.limite(),r.professor());}
  @PutMapping("aulas/{id}") public AulasDesafiosDados.AulaLinha editarAula(@PathVariable long id,@Valid @RequestBody AulaRequisicao r){return aulas.editar(id,r.titulo(),r.modalidade(),Optional.ofNullable(r.descricao()).filter(x->!x.isBlank()),r.data(),r.inicio(),r.fim(),r.limite(),r.professor());}

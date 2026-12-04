@@ -50,30 +50,26 @@ public final class ReservaArmario implements IAgregado<ReservaArmarioIdentificad
         return new ReservaArmario(Optional.empty(), aluno, armario, agora, periodo.inicio(), periodo.termino(),
                 Optional.empty(), SituacaoReserva.ATIVA);
     }
+    // Padrão State: as transições são delegadas à situação atual (SituacaoReserva).
     public boolean ativaEm(Instant agora) {
-        return situacao == SituacaoReserva.ATIVA && Objects.requireNonNull(agora).isBefore(termino);
+        return situacao.ativaEm(this, Objects.requireNonNull(agora));
     }
     public ReservaArmario vencer(Instant agora) {
-        Objects.requireNonNull(agora);
-        if (situacao != SituacaoReserva.ATIVA || agora.isBefore(termino)) return this;
-        return finalizar(SituacaoReserva.VENCIDA, termino);
+        return situacao.vencer(this, Objects.requireNonNull(agora));
     }
     public ReservaArmario cancelar(AlunoIdentificador responsavel, Instant agora) {
-        return encerrarPeloResponsavel(responsavel, agora, SituacaoReserva.CANCELADA);
+        exigirResponsavel(responsavel);
+        return situacao.cancelar(this, Objects.requireNonNull(agora));
     }
     public ReservaArmario encerrar(AlunoIdentificador responsavel, Instant agora) {
-        return encerrarPeloResponsavel(responsavel, agora, SituacaoReserva.ENCERRADA);
+        exigirResponsavel(responsavel);
+        return situacao.encerrar(this, Objects.requireNonNull(agora));
     }
-    private ReservaArmario encerrarPeloResponsavel(AlunoIdentificador responsavel, Instant agora, SituacaoReserva destino) {
-        Objects.requireNonNull(responsavel);
-        Objects.requireNonNull(agora);
-        if (!aluno.equals(responsavel)) throw new NaoAutorizadoExcecao("Esta reserva pertence a outro aluno");
-        Validate.validState(ativaEm(agora), "A reserva já foi finalizada");
-        Validate.validState(!agora.isBefore(confirmacao), "Horário anterior à confirmação");
-        Validate.validState(destino != SituacaoReserva.ENCERRADA || !agora.isBefore(inicio), "O uso do armário ainda não começou; você pode cancelar a reserva");
-        return finalizar(destino, agora);
+    private void exigirResponsavel(AlunoIdentificador responsavel) {
+        if (!aluno.equals(Objects.requireNonNull(responsavel))) throw new NaoAutorizadoExcecao("Esta reserva pertence a outro aluno");
     }
-    private ReservaArmario finalizar(SituacaoReserva destino, Instant quando) {
+    /** Usado pelos estados de {@link SituacaoReserva} para fazer a transição. */
+    ReservaArmario finalizar(SituacaoReserva destino, Instant quando) {
         return new ReservaArmario(identificador, aluno, armario, confirmacao, inicio, termino, Optional.of(quando), destino);
     }
     public Optional<ReservaArmarioIdentificador> getIdentificador() { return identificador; }

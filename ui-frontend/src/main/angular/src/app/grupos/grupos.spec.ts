@@ -8,6 +8,7 @@ import {
   podeCancelarPresenca,
   situacaoHorario,
   horarioDisponivel,
+  situacaoAula,
   HorarioOpcao,
   TreinoResumo,
 } from './grupos.service';
@@ -53,26 +54,38 @@ describe('Regras da interface de grupos', () => {
     expect(podeCancelarPresenca(confirmado, inicio - 3599999)).toBe(false);
     expect(podeCancelarPresenca(t, inicio - 7200000)).toBe(false);
   });
-  it('mostra as vagas livres das aulas do horário e bloqueia aula lotada', () => {
-    const aulas = [
-      { aula: '1', titulo: 'Funcional 13h', professor: 'Carlos Lima', vagas: 15, limite: 20 },
-      { aula: '2', titulo: 'Funcional 13h B', professor: 'Ana Ribeiro', vagas: 1, limite: 12 },
-    ];
-    const h: HorarioOpcao = {
+  it('resume o horário da grade pelas aulas que ainda aceitam o grupo', () => {
+    const aula = {
+      aula: '1',
+      titulo: 'Funcional 13h',
+      modalidade: 'Funcional',
+      professor: 'Carlos Lima',
       inicio: '2026-11-06T16:00:00Z',
       fim: '2026-11-06T16:50:00Z',
-      vagas: 16,
+      vagas: 15,
+      limite: 20,
+      situacao: 'DISPONIVEL' as const,
+    };
+    const h: HorarioOpcao = {
+      inicio: '2026-11-06T16:00:00Z',
+      fim: '2026-11-06T17:00:00Z',
       aberto: true,
-      aulas,
+      vagas: 16,
+      aulas: [aula, { ...aula, aula: '2', professor: 'Ana Ribeiro', vagas: 1, limite: 12 }],
     };
     expect(situacaoHorario(h)).toBe('16 vagas');
     expect(horarioDisponivel(h)).toBe(true);
-    expect(situacaoHorario({ ...h, vagas: 1, aulas: aulas.slice(1) })).toBe('1 vaga');
-    const lotado = { ...h, vagas: 0, aulas: [] };
-    expect(situacaoHorario(lotado)).toBe('Lotado');
-    expect(horarioDisponivel(lotado)).toBe(false);
-    // Com vaga, mas o organizador já está inscrito em todas as aulas do horário.
-    expect(situacaoHorario({ ...h, aulas: [] })).toBe('Indisponível');
+    expect(situacaoHorario({ ...h, vagas: 1, aulas: h.aulas.slice(1) })).toBe('1 vaga');
+    // Horário sem aula pode ser escolhido: a tela avisa que não há aula marcada nele.
+    const vazio = { ...h, vagas: 0, aulas: [] };
+    expect(situacaoHorario(vazio)).toBe('Sem aula');
+    expect(horarioDisponivel(vazio)).toBe(true);
+    const lotada = { ...aula, vagas: 0, situacao: 'LOTADA' as const };
+    expect(situacaoHorario({ ...h, vagas: 0, aulas: [lotada] })).toBe('Lotado');
+    expect(situacaoAula(lotada)).toBe('Lotada');
+    // O organizador já está inscrito na única aula do horário.
+    expect(situacaoHorario({ ...h, vagas: 0, aulas: [{ ...aula, situacao: 'INSCRITO' }] })).toBe('Indisponível');
     expect(situacaoHorario({ ...h, aberto: false })).toBe('Encerrado');
+    expect(horarioDisponivel({ ...h, aberto: false })).toBe(false);
   });
 });

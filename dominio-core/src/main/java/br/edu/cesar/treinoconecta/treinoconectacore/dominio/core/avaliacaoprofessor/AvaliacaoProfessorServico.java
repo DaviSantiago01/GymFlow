@@ -4,7 +4,6 @@ import java.time.Clock;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.treino.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.treino.spi.ITreinoRepositorio;
 import java.util.*;
-import org.apache.commons.lang3.Validate;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.spi.IAlunoRepositorio;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.professor.*;
@@ -36,9 +35,10 @@ public final class AvaliacaoProfessorServico extends AgregadoServicoAbstrato<Ava
         return alunos.bloquearPorUsuario(getSegurancaServico().getUsuario()).getIdentificador().orElseThrow();
     }
     public AvaliacaoProfessor avaliar(TreinoIdentificador treino,NotasAvaliacao notas,Optional<String> comentario) {
-        var aluno=autor();var aula=treinos.bloquear(Objects.requireNonNull(treino));aula.exigirAvaliavel(aluno,relogio.instant());
-        var nova=AvaliacaoProfessor.criar(aluno,aula.professor(),treino,notas,comentario,relogio.instant());
-        Validate.validState(!avaliacoes.jaAvaliou(treino),"Você já avaliou este treino. Uma avaliação excluída não pode ser recriada");
+        var aluno=autor();var aula=treinos.bloquear(Objects.requireNonNull(treino));aula.exigirAluno(aluno);
+        var agora=relogio.instant();
+        // Padrão State: a situação do treino decide se ele aceita a avaliação.
+        var nova=SituacaoAvaliacaoTreino.de(aula,avaliacoes.jaAvaliou(treino),agora).avaliar(aula,notas,comentario,agora);
         avaliacoes.registrarParticipacao(treino);
         var registrada=avaliacoes.incluir(nova);
         eventos.publicar(new AvaliacaoProfessorRegistrada(registrada.identificador().orElseThrow(),registrada.professor(),treino,registrada.notas(),registrada.criacao()));

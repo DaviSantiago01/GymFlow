@@ -30,18 +30,29 @@ Ao cancelar uma turma, todas as inscrições ativas passam a canceladas pela aca
 
 Inscrições canceladas e concluídas permanecem associadas à turma e ao cadastro real do aluno.
 
-### RN007 - Agendamento pela grade: modalidade, professor e aula
+### RN007 - Agendamento pela grade: data, horário e aula
 
-O aluno agenda em três passos. Primeiro escolhe a modalidade, entre as que têm
-aulas abertas que ainda não começaram (com a quantidade de aulas e de
-professores). Depois escolhe um dos professores com aulas dessa modalidade, vendo
-quantas aulas cada um tem e o próximo horário. Por fim vê as aulas daquele
-professor naquela modalidade e agenda uma delas. Aulas canceladas, já iniciadas ou
-de profissionais inativos não aparecem em nenhum passo. Rotas:
-`GET /backend/core/aulas-desafios/grade/modalidades`,
-`GET .../grade/professores?modalidade=` e
-`GET .../grade/aulas?modalidade=&professor=`. O cancelamento de uma inscrição é
-feito em Meus agendamentos.
+O aluno agenda em três passos, e o organizador de um grupo marca o treino do
+grupo da mesma forma:
+
+1. Escolhe a data (hoje ou adiante; data passada é recusada com "Escolha hoje ou
+   uma data futura.").
+2. Vê a grade completa do dia: uma faixa de uma hora para cada hora de
+   funcionamento da academia (dias úteis das 6h às 22h, sábado das 8h às 14h,
+   domingo das 8h às 12h), cada uma com a quantidade de aulas. Faixas que já
+   passaram ficam encerradas. Uma aula marcada fora do funcionamento ganha a sua
+   faixa, para não ficar escondida (`GradeHorarios`).
+3. Escolhe a faixa e vê as aulas abertas que começam nela, com modalidade,
+   professor, horário e vagas; escolhe uma e confirma. Sem aula na faixa, a tela
+   mostra "Não há aula marcada neste horário.".
+
+Só aparecem aulas abertas, de professor ativo e que ainda não começaram. Aula
+esgotada ou em que o aluno já está inscrito aparece, mas não pode ser escolhida.
+No treino de grupo, a aula também precisa começar daqui a mais de uma hora (a
+confirmação encerra uma hora antes). Rotas:
+`GET /backend/core/aulas-desafios/grade?data=` (aluno) e
+`GET /backend/core/grupo-treino/{g}/horarios?data=` (organizador). O cancelamento
+de uma inscrição é feito em Meus agendamentos.
 
 ### Grade de desenvolvimento
 

@@ -31,35 +31,56 @@
   @if (modo === 'aulas-grade') {
     <section class="bloco grade-passos">
       <ol class="passos" aria-label="Etapas do agendamento">
-        <li [class.ativo]="!modalidadeEscolhida()" [class.feito]="modalidadeEscolhida()">1. Modalidade</li>
-        <li [class.ativo]="modalidadeEscolhida() && !professorEscolhido()" [class.feito]="professorEscolhido()">2. Professor</li>
-        <li [class.ativo]="professorEscolhido()">3. Aula</li>
+        <li [class.ativo]="!horarioEscolhido()" [class.feito]="horarioEscolhido()">1. Data e horário</li>
+        <li [class.ativo]="horarioEscolhido() && !aulaEscolhida()" [class.feito]="aulaEscolhida()">2. Aula</li>
+        <li [class.ativo]="aulaEscolhida()">3. Confirmação</li>
       </ol>
+      <div class="titulo-painel"><div><h2>Escolha a data</h2><p>A grade mostra todos os horários de funcionamento da academia no dia (horário de Brasília).</p></div></div>
+      <label class="campo-data">Data<input type="date" name="dataGrade" [min]="hoje" [ngModel]="dataGrade" (ngModelChange)="escolherData($event)"></label>
 
-      @if (!modalidadeEscolhida()) {
-        <div class="titulo-painel"><div><h2>Escolha a modalidade</h2><p>Mostramos só as modalidades com aulas abertas a partir de agora.</p></div></div>
-        <div class="opcoes">
-          @for (m of modalidadesGrade(); track m.modalidade) {
-            <button type="button" class="opcao" (click)="escolherModalidade(m.modalidade)">
-              <strong>{{ m.modalidade }}</strong>
-              <span>{{ m.aulas }} aula(s) · {{ m.professores }} professor(es)</span>
-            </button>
-          } @empty {<p class="vazio">Ainda não há aulas abertas na grade.</p>}
+      @if (dataGrade) {
+        <h3 class="subtitulo">Horários de {{ dataGrade + 'T12:00:00' | date:"EEEE, dd/MM/yyyy" }}</h3>
+        @if (carregandoGrade() && !grade()) {
+          <p class="vazio">Carregando horários…</p>
+        } @else if (grade(); as g) {
+          <div class="horarios-grade" role="radiogroup" aria-label="Horários do dia">
+            @for (h of g.horarios; track h.inicio) {
+              <button type="button" class="horario-grade" role="radio" [attr.aria-checked]="horarioEscolhido()?.inicio === h.inicio"
+                [class.escolhido]="horarioEscolhido()?.inicio === h.inicio" [class.com-aula]="h.aulas.length && !h.encerrado"
+                [disabled]="h.encerrado" (click)="escolherHorario(h)">
+                <strong>{{ h.inicio | slice:0:5 }}</strong><small>{{ resumoHorario(h) }}</small>
+              </button>
+            }
+          </div>
+        }
+      }
+
+      @if (horarioEscolhido(); as h) {
+        <div class="titulo-painel"><div><h2>Aulas das {{ h.inicio | slice:0:5 }} às {{ h.fim | slice:0:5 }}</h2><p>Escolha a aula pela modalidade e pelo professor.</p></div></div>
+        @if (h.aulas.length) {
+          <div class="cartoes" role="radiogroup" aria-label="Aulas do horário">
+            @for (a of h.aulas; track a.identificador) {
+              <button type="button" class="cartao aula-opcao" role="radio" [attr.aria-checked]="aulaEscolhida()?.identificador === a.identificador"
+                [class.escolhido]="aulaEscolhida()?.identificador === a.identificador" [disabled]="!podeAgendar(a)" (click)="escolherAula(a)">
+                <span class="cartao-topo"><span class="estado" [class.fechado]="!podeAgendar(a)">{{ a.inscrito ? 'Você já está inscrito' : a.ocupacao >= a.limite ? 'Esgotada' : 'Aberta' }}</span><span class="modalidade">{{ a.modalidade }}</span></span>
+                <strong class="titulo-aula">{{ a.titulo }}</strong>
+                <span>Professor: <strong>{{ a.professorNome }}</strong></span>
+                <span>{{ a.inicio | slice:0:5 }}–{{ a.fim | slice:0:5 }} · {{ a.limite - a.ocupacao }} de {{ a.limite }} vagas livres</span>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="vazio" role="status">Não há aula marcada neste horário.</p>
+        }
+      }
+
+      @if (aulaEscolhida(); as a) {
+        <div class="confirmacao">
+          <p>Confirmar o agendamento de <strong>{{ a.modalidade }}</strong> com <strong>{{ a.professorNome }}</strong>,
+            {{ a.data + 'T12:00:00' | date:"EEEE, dd/MM" }}, das {{ a.inicio | slice:0:5 }} às {{ a.fim | slice:0:5 }}?</p>
+          <p class="nota">Você pode cancelar até 30 minutos antes do início.</p>
+          <div class="acoes"><button type="button" class="primario" [disabled]="carregando()" (click)="confirmarAula()">Confirmar agendamento</button><button type="button" class="secundario" (click)="aulaEscolhida.set(null)">Escolher outra</button></div>
         </div>
-      } @else if (!professorEscolhido()) {
-        <div class="titulo-painel"><div><h2>Escolha o professor</h2><p>Professores com aulas de <strong>{{ modalidadeEscolhida() }}</strong> disponíveis.</p></div><button type="button" class="secundario" (click)="trocarModalidade()">Trocar modalidade</button></div>
-        <div class="opcoes">
-          @for (p of professoresGrade(); track p.identificador) {
-            <button type="button" class="opcao" (click)="escolherProfessor(p)">
-              <strong>{{ p.nome }}</strong>
-              <span>{{ p.aulas }} aula(s) disponível(is)</span>
-              <span>Próxima: {{ p.proximaData | date:'EEEE, dd/MM' }} às {{ p.proximoInicio | slice:0:5 }}</span>
-            </button>
-          } @empty {<p class="vazio">Nenhum professor com aulas abertas nesta modalidade.</p>}
-        </div>
-      } @else {
-        <div class="titulo-painel"><div><h2>Escolha a aula</h2><p><strong>{{ modalidadeEscolhida() }}</strong> com <strong>{{ professorEscolhido()?.nome }}</strong></p></div><div class="acoes"><button type="button" class="secundario" (click)="trocarProfessor()">Trocar professor</button><button type="button" class="secundario" (click)="trocarModalidade()">Trocar modalidade</button></div></div>
-        <div class="cartoes">@for (a of aulas(); track a.identificador) {<article class="cartao"><div class="cartao-topo"><span class="estado" [class.fechado]="a.ocupacao>=a.limite">{{ a.ocupacao>=a.limite ? 'Esgotada' : 'Aberta' }}</span><span>{{ a.modalidade }}</span></div><h3>{{ a.titulo }}</h3><p>{{ a.data | date:'EEEE, dd/MM' }} · {{ a.inicio | slice:0:5 }}–{{ a.fim | slice:0:5 }}</p><p>Instrutor: <strong>{{ a.professorNome }}</strong></p><div class="ocupacao"><span>{{ a.ocupacao }} de {{ a.limite }} vagas preenchidas</span><progress [value]="a.ocupacao" [max]="a.limite"></progress></div>@if (a.inscrito) {<p>Você já está inscrito.</p><a class="secundario link-botao" routerLink="/core/aulas/minhas">Ver em meus agendamentos</a>} @else {<button class="primario" [disabled]="carregando()||a.ocupacao>=a.limite" (click)="inscreverAula(a)">Agendar</button>}</article>} @empty {<p class="vazio">Este professor não tem mais aulas abertas nesta modalidade.</p>}</div>
       }
     </section>
   }

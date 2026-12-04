@@ -337,7 +337,7 @@ h3 {
 }
 .horarios {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 0.6rem;
   margin-top: 0.8rem;
 }
@@ -370,5 +370,16 @@ h3 {
 }
 .horario:disabled {
   opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.horario.com-aula {
+  border-color: #3c5236;
+}
+.horario.com-aula small {
+  color: #c5ff78;
+}
+.opcao.indisponivel {
+  opacity: 0.6;
   cursor: not-allowed;
 }

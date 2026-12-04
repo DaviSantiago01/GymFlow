@@ -11,6 +11,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.grupotreino.D
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.grupotreino.*;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aluno.AlunoIdentificador;
 import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.profissional.Especialidade;
+import br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.aula.GradeHorarios;
 import dev.sauloaraujo.d5.framework.aplicacao.impl.AgregadoAplicacaoServicoAbstrato;
 import dev.sauloaraujo.d5.framework.dominio.impl.AgregadoAutorizacoes;
 public final class GrupoTreinoAplicacaoServico extends AgregadoAplicacaoServicoAbstrato<GrupoTreinoIdentificador,GrupoTreino,AgregadoAutorizacoes<GrupoTreino>,GrupoTreinoProjecao,GrupoTreinoConsulta> {
@@ -34,21 +35,29 @@ public final class GrupoTreinoAplicacaoServico extends AgregadoAplicacaoServicoA
         return List.copyOf(porChave.values());
     }
     /**
-     * Agenda do dia na modalidade: os horários são os das aulas abertas da grade, e as vagas são as livres nessas aulas.
-     * O organizador escolhe a aula (e com ela o professor); aulas lotadas ou em que ele já está inscrito não aparecem.
+     * Agenda do dia para o treino de grupo (F013 RN007 e regras do treino de grupo): todas as faixas de uma hora do
+     * funcionamento, cada uma com as aulas abertas da grade que começam nela (professor ativo, ainda não iniciadas),
+     * opcionalmente de uma modalidade. Uma aula só pode receber o grupo se começar daqui a mais de uma hora — a
+     * confirmação encerra uma hora antes —, tiver vaga e o organizador ainda não estiver inscrito nela.
      */
-    public List<HorarioOpcao> horarios(GrupoTreinoIdentificador id,LocalDate data,String modalidade){
-        var usuario=servico.organizado(id).getOrganizador();var agora=servico.agora(); // confere que o aluno organiza o grupo
-        var porInicio=new TreeMap<LocalTime,List<AulaLinha>>();
-        aulas.aulas(Optional.of(data),Optional.of(modalidade),Optional.empty(),servico.autenticado().getUsuario()).stream().filter(a->a.status().equals(ABERTA))
-                .forEach(a->porInicio.computeIfAbsent(a.inicio(),k->new ArrayList<>()).add(a));
-        return porInicio.entrySet().stream().map(e->{
-            var inicio=data.atTime(e.getKey()).atZone(FUSO).toInstant();
-            var fim=e.getValue().stream().map(AulaLinha::fim).max(Comparator.naturalOrder()).map(f->data.atTime(f).atZone(FUSO).toInstant()).orElseThrow();
-            boolean aberto=inicio.isAfter(agora.plusSeconds(ANTECEDENCIA_CONFIRMACAO_SEGUNDOS));
-            int vagas=e.getValue().stream().mapToInt(GrupoTreinoAplicacaoServico::vagas).sum();
-            var opcoes=aberto?e.getValue().stream().filter(a->vagas(a)>0 && !a.inscrito()).map(a->new AulaOpcao(String.valueOf(a.identificador()),a.titulo(),a.professorNome(),vagas(a),a.limite())).toList():List.<AulaOpcao>of();
-            return new HorarioOpcao(inicio,fim,vagas,aberto,opcoes);}).toList();
+    public List<HorarioOpcao> horarios(GrupoTreinoIdentificador id,LocalDate data,Optional<String> modalidade){
+        servico.organizado(id); // confere que o aluno organiza o grupo
+        var agora=servico.agora();var limite=agora.plusSeconds(ANTECEDENCIA_CONFIRMACAO_SEGUNDOS);
+        var chave=modalidade.filter(m->!m.isBlank()).map(m->new Especialidade(m).chave());
+        var doDia=aulas.aulasDaGrade(data,java.time.LocalDateTime.ofInstant(agora,FUSO),servico.autenticado().getUsuario()).stream()
+                .filter(a->chave.isEmpty() || new Especialidade(a.modalidade()).chave().equals(chave.get())).toList();
+        var porFaixa=new HashMap<LocalTime,List<AulaLinha>>();
+        doDia.forEach(a->porFaixa.computeIfAbsent(GradeHorarios.faixaDe(a.inicio()),f->new ArrayList<>()).add(a));
+        return GradeHorarios.faixas(data,doDia.stream().map(AulaLinha::inicio).toList()).stream().map(faixa->{
+            var inicio=data.atTime(faixa).atZone(FUSO).toInstant();var fim=inicio.plusSeconds(3600);
+            var opcoes=porFaixa.getOrDefault(faixa,List.of()).stream().map(a->opcao(a,data,limite)).toList();
+            int vagas=opcoes.stream().filter(o->o.situacao()==SituacaoAulaOpcao.DISPONIVEL).mapToInt(AulaOpcao::vagas).sum();
+            return new HorarioOpcao(inicio,fim,fim.isAfter(limite),vagas,opcoes);}).toList();
+    }
+    private static AulaOpcao opcao(AulaLinha a,LocalDate data,java.time.Instant limite){
+        var inicio=data.atTime(a.inicio()).atZone(FUSO).toInstant();var fim=data.atTime(a.fim()).atZone(FUSO).toInstant();
+        var situacao=!inicio.isAfter(limite)?SituacaoAulaOpcao.ENCERRADA:a.inscrito()?SituacaoAulaOpcao.INSCRITO:vagas(a)<=0?SituacaoAulaOpcao.LOTADA:SituacaoAulaOpcao.DISPONIVEL;
+        return new AulaOpcao(String.valueOf(a.identificador()),a.titulo(),a.modalidade(),a.professorNome(),inicio,fim,vagas(a),a.limite(),situacao);
     }
     private static int vagas(AulaLinha a){return Math.max(0,a.limite()-a.ocupacao());}
 }

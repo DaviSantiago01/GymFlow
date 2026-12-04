@@ -12,9 +12,14 @@ public final class DadosGrupos {
     public record Presenca(String identificador,String aluno,String nome,String situacao,Instant criacao,Optional<Instant> resposta,Optional<Instant> cancelamento,Optional<String> motivo){}
     public record TreinoResumo(String identificador,String grupo,String grupoNome,Instant inicio,Instant prazo,Optional<Instant> cancelamento,int convidados,int confirmados,int pendentes,Optional<Presenca> meuConvite,boolean souOrganizador,boolean membro,Instant agora,Optional<String> professor){}
     public record GrupoDetalhe(GrupoTreinoProjecao grupo,List<Membro> membros,List<ConviteEntrada> pendentes,Pagina<TreinoResumo> treinos,Instant agora){}
-    /** Aula da grade que o organizador pode escolher no horário, com o professor e as vagas livres. */
-    public record AulaOpcao(String aula,String titulo,String professor,int vagas,int limite){}
-    /** Horário oferecido para treino de grupo: vagas (uma por professor livre), se ainda aceita proposta e os professores livres nele. */
-    public record HorarioOpcao(Instant inicio,Instant fim,int vagas,boolean aberto,List<AulaOpcao> aulas){public HorarioOpcao{aulas=List.copyOf(aulas);}}
+    /** Por que uma aula do horário pode ou não receber o treino do grupo. */
+    public enum SituacaoAulaOpcao { DISPONIVEL, LOTADA, INSCRITO, ENCERRADA }
+    /** Aula aberta da grade no horário, com modalidade, professor e vagas livres; só as disponíveis podem ser escolhidas. */
+    public record AulaOpcao(String aula,String titulo,String modalidade,String professor,Instant inicio,Instant fim,int vagas,int limite,SituacaoAulaOpcao situacao){}
+    /**
+     * Faixa de uma hora da grade do dia para o treino de grupo: aberta enquanto ainda puder ter aula começando daqui a
+     * mais de uma hora; vagas somam as livres das aulas disponíveis.
+     */
+    public record HorarioOpcao(Instant inicio,Instant fim,boolean aberto,int vagas,List<AulaOpcao> aulas){public HorarioOpcao{aulas=List.copyOf(aulas);}}
     public record TreinoDetalhe(TreinoResumo treino,List<Presenca> presencas){}
 }

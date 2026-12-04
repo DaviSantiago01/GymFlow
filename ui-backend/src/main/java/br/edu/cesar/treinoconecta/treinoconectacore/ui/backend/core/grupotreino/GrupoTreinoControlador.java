@@ -40,7 +40,7 @@ public class GrupoTreinoControlador extends AgregadoControladorAbstrato<GrupoTre
     /** Modalidades das aulas abertas da grade, em ordem alfabética. */
     @GetMapping("modalidades") public List<String> modalidades(){return consultas.modalidades();}
     /** Transação somente leitura: a agenda carrega o agregado do grupo para conferir o organizador. */
-    @GetMapping("{identificador}/horarios") @Transactional(readOnly=true) public List<HorarioOpcao> horarios(@PathVariable GrupoTreinoIdentificador identificador,@RequestParam LocalDate data,@RequestParam @NotBlank String modalidade){return consultas.horarios(identificador,data,modalidade);}
+    @GetMapping("{identificador}/horarios") @Transactional(readOnly=true) public List<HorarioOpcao> horarios(@PathVariable GrupoTreinoIdentificador identificador,@RequestParam LocalDate data,@RequestParam Optional<String> modalidade){return consultas.horarios(identificador,data,modalidade);}
     @GetMapping({"{identificador}/treinos/{treino}/visualizacao","{identificador}/treinos/{treino}/convite"}) public TreinoDetalhe treino(@PathVariable GrupoTreinoIdentificador identificador,@PathVariable long treino){return consultas.treino(identificador,treino);}
     @GetMapping("{identificador}/treinos/{treino}/confirmados") public List<Presenca> confirmados(@PathVariable GrupoTreinoIdentificador identificador,@PathVariable long treino){return consultas.treino(identificador,treino).presencas().stream().filter(p->p.situacao().equals("CONFIRMADO")).toList();}
     @GetMapping("convites-treino") public Pagina<TreinoResumo> convitesTreino(@RequestParam(defaultValue="0")int pagina,@RequestParam(defaultValue="false")boolean historico){return consultas.convitesTreino(pagina,historico);}

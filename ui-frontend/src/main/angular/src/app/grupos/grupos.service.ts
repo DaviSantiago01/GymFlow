@@ -75,20 +75,26 @@ export interface TreinoResumo {
   agora: string;
   professor: string | null;
 }
-/** Aula da grade em que o treino pode ser marcado, com o professor e as vagas livres. */
+/** Por que uma aula do horário pode ou não receber o treino do grupo. */
+export type SituacaoAulaOpcao = 'DISPONIVEL' | 'LOTADA' | 'INSCRITO' | 'ENCERRADA';
+/** Aula aberta da grade no horário, com modalidade, professor e vagas livres. */
 export interface AulaOpcao {
   aula: string;
   titulo: string;
+  modalidade: string;
   professor: string;
-  vagas: number;
-  limite: number;
-}
-/** Horário de aulas da grade na modalidade: as vagas são as livres nessas aulas, compartilhadas com a grade. */
-export interface HorarioOpcao {
   inicio: string;
   fim: string;
   vagas: number;
+  limite: number;
+  situacao: SituacaoAulaOpcao;
+}
+/** Faixa de uma hora da grade do dia; as vagas somam as livres das aulas que ainda aceitam o grupo. */
+export interface HorarioOpcao {
+  inicio: string;
+  fim: string;
   aberto: boolean;
+  vagas: number;
   aulas: AulaOpcao[];
 }
 export interface GrupoDetalhe {
@@ -132,12 +138,22 @@ export function prazoDeConfirmacao(inicio: string) {
   const i = Date.parse(inicio);
   return Number.isFinite(i) ? new Date(i - ANTECEDENCIA_CONFIRMACAO_MS).toISOString() : '';
 }
-/** Situação de um horário para o organizador: só é possível escolher horários abertos com aula que tenha vaga. */
+/** Resumo de um horário da grade para o organizador. */
 export function situacaoHorario(h: HorarioOpcao) {
   if (!h.aberto) return 'Encerrado';
-  if (h.vagas <= 0) return 'Lotado';
-  if (!h.aulas.length) return 'Indisponível';
+  if (!h.aulas.length) return 'Sem aula';
+  if (!h.aulas.some((a) => a.situacao === 'DISPONIVEL')) return h.aulas.every((a) => a.situacao === 'LOTADA') ? 'Lotado' : 'Indisponível';
   return h.vagas === 1 ? '1 vaga' : `${h.vagas} vagas`;
+}
+/** Texto da situação de uma aula que não pode receber o grupo. */
+export function situacaoAula(a: AulaOpcao) {
+  return a.situacao === 'LOTADA'
+    ? 'Lotada'
+    : a.situacao === 'INSCRITO'
+      ? 'Você já está inscrito'
+      : a.situacao === 'ENCERRADA'
+        ? 'Começa em menos de uma hora'
+        : `${a.vagas} de ${a.limite} vagas livres`;
 }
 /** Situação do treino de grupo na agenda do aluno. */
 export function situacaoAgendamento(t: TreinoResumo, agora: number) {
@@ -145,8 +161,9 @@ export function situacaoAgendamento(t: TreinoResumo, agora: number) {
   if (t.meuConvite?.situacao === 'CANCELADO') return 'Presença cancelada';
   return Date.parse(t.inicio) > agora ? 'Agendado' : 'Realizado';
 }
+/** Qualquer horário aberto pode ser escolhido; sem aula, a tela avisa que não há aula marcada nele. */
 export function horarioDisponivel(h: HorarioOpcao) {
-  return h.aberto && h.vagas > 0 && h.aulas.length > 0;
+  return h.aberto;
 }
 export function validarAgenda(inicio: string, agora: number) {
   const i = Date.parse(inicio);
@@ -251,13 +268,9 @@ export class GruposService {
     return this.http.get<TreinoResumo[]>(`${this.base}/meus-agendamentos`);
   }
   /** Modalidades oferecidas pela academia para treinos de grupo, em ordem alfabética. */
-  modalidades() {
-    return this.http.get<string[]>(`${this.base}/modalidades`);
-  }
-  horarios(grupo: string, data: string, modalidade: string) {
-    return this.http.get<HorarioOpcao[]>(`${this.base}/${grupo}/horarios`, {
-      params: { data, modalidade },
-    });
+  /** Grade completa do dia: todas as faixas de uma hora do funcionamento, com as aulas abertas de cada uma. */
+  horarios(grupo: string, data: string) {
+    return this.http.get<HorarioOpcao[]>(`${this.base}/${grupo}/horarios`, { params: { data } });
   }
   comando(caminho: string, dados: unknown = {}) {
     return this.http.post<void>(`${this.base}/${caminho}`, dados);

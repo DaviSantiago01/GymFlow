@@ -1,6 +1,6 @@
 # Padrões de projeto
 
-O trabalho pede o uso de padrões de projeto. Combinamos com o professor que cada integrante aplicaria um padrão dentro das suas próprias funcionalidades. Somos sete e a lista tem seis padrões, então o Strategy aparece duas vezes, em funcionalidades diferentes.
+O trabalho pede o uso de padrões de projeto. Combinamos com o professor que cada integrante aplicaria um padrão dentro das suas próprias funcionalidades. Somos sete e a lista tem seis padrões. O Raul é o integrante a mais e, por isso, pôde escolher um padrão fora da lista: o State, aplicado às suas três funcionalidades.
 
 | Integrante | Padrão | Onde | Funcionalidade |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ O trabalho pede o uso de padrões de projeto. Combinamos com o professor que cad
 | Lucas Rodrigues | Observer | Cancelamento de aula pela academia | F013 |
 | Arthur Queiroz | Iterator | Histórico de avaliações físicas | F004 (avaliação física) |
 | Ivan Rocha | Strategy | Montagem de cada tipo de relatório | F015 |
-| Raul Ferraz | Strategy | Finalização da reserva de armário | F001 |
+| Raul Ferraz | State | Situação da reserva, da avaliação do treino e dos convites do grupo | F001, F017 e F018 |
 
 Além desses, o projeto já publica eventos de domínio (`IEventoDominioPublicador`) na conta de aluno, na reserva de armário, na avaliação do professor e nos grupos de treino. Também é uma forma de Observer: o serviço publica o evento e o Spring entrega aos ouvintes (`@EventListener`), que hoje só registram o evento no log. O Observer do Lucas é diferente: os ouvintes ficam no próprio domínio e reagem ao cancelamento da aula.
 
@@ -67,10 +67,24 @@ Todo o código citado fica em `dominio-core/src/main/java/br/edu/cesar/treinocon
 
 **Teste:** `relatorio/MontagemRelatorioTest`, além dos cenários de `relatorios.feature`, que continuam passando.
 
-## Raul: Strategy
+## Raul: State
 
-**Problema.** A reserva de armário termina de duas formas: o aluno cancela antes de usar ou libera o armário depois de usar. O serviço distinguia os casos por um parâmetro `boolean cancelamento`.
+**Problema.** As três funcionalidades do Raul giram em torno de algo que muda de situação, e cada situação aceita operações diferentes:
 
-**Solução.** [`FinalizacaoReserva`](../dominio-core/src/main/java/br/edu/cesar/treinoconecta/treinoconectacore/dominio/core/reserva/FinalizacaoReserva.java) é a estratégia, com as implementações `CANCELAMENTO` e `LIBERACAO`. O `ReservaArmarioServico` mantém um único roteiro (bloquear, finalizar e gravar) e recebe a estratégia no lugar do booleano.
+- F001: a reserva de armário ativa pode ser cancelada, liberada ou vencer; depois de finalizada, não aceita mais nada.
+- F017: o treino só pode ser avaliado depois de concluído, e uma única vez.
+- F018: o convite pendente pode ser respondido até o prazo e expira nele; só a presença confirmada ocupa vaga e pode ser cancelada.
 
-**Teste:** `reserva/FinalizacaoReservaTest`.
+Essas regras ficavam espalhadas em comparações com a situação (`situacao == ATIVA`, `situacao != PENDENTE`, `situacao == CONFIRMADO`) repetidas em cada operação.
+
+**Solução.** Cada situação virou um estado com o próprio comportamento. Os estados são constantes de `enum` que sobrescrevem os métodos da transição, o que mantém a gravação no banco pelo nome da situação. A entidade é o contexto: confere quem pede a operação e delega o resto à situação atual.
+
+- F001: [`SituacaoReserva`](../dominio-core/src/main/java/br/edu/cesar/treinoconecta/treinoconectacore/dominio/core/reserva/SituacaoReserva.java). `ATIVA` cancela, encerra e vence; `CANCELADA`, `ENCERRADA` e `VENCIDA` são finais. O contexto é `ReservaArmario`.
+- F017: [`SituacaoAvaliacaoTreino`](../dominio-core/src/main/java/br/edu/cesar/treinoconecta/treinoconectacore/dominio/core/avaliacaoprofessor/SituacaoAvaliacaoTreino.java). `AGUARDANDO_CONCLUSAO` e `AVALIADO` recusam a avaliação; `AVALIAVEL` cria. O contexto é `AvaliacaoProfessorServico`, que descobre a situação do treino com `SituacaoAvaliacaoTreino.de(...)`.
+- F018: [`SituacaoConviteGrupo`](../dominio-core/src/main/java/br/edu/cesar/treinoconecta/treinoconectacore/dominio/core/grupotreino/SituacaoConviteGrupo.java) e [`SituacaoConviteTreino`](../dominio-core/src/main/java/br/edu/cesar/treinoconecta/treinoconectacore/dominio/core/grupotreino/SituacaoConviteTreino.java). Os contextos são `ConviteGrupo` e `ConviteTreino`.
+
+As mensagens de erro e o comportamento continuam os mesmos de antes.
+
+A F001 também mantém a estratégia [`FinalizacaoReserva`](../dominio-core/src/main/java/br/edu/cesar/treinoconecta/treinoconectacore/dominio/core/reserva/FinalizacaoReserva.java) (`CANCELAMENTO` e `LIBERACAO`), feita antes. Os dois padrões se completam: a estratégia escolhe qual transição o serviço pede, e o estado decide se a reserva aceita essa transição.
+
+**Testes:** `reserva/SituacaoReservaTest`, `avaliacaoprofessor/SituacaoAvaliacaoTreinoTest` e `grupotreino/SituacaoConviteTest`, além dos cenários BDD de `reserva-armario.feature`, `avaliacao-professor.feature` e `grupos-treino.feature`, que continuam passando.

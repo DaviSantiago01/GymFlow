@@ -17,5 +17,6 @@ public record Treino(Optional<TreinoIdentificador> identificador,AlunoIdentifica
     }
     public Optional<TreinoIdentificador> getIdentificador(){return identificador;}
     public void exigirAluno(AlunoIdentificador autor){if(!aluno.equals(Objects.requireNonNull(autor))) throw new NaoAutorizadoExcecao("Este treino não pertence ao aluno autenticado");}
-    public void exigirAvaliavel(AlunoIdentificador autor,Instant agora){exigirAluno(autor);Validate.validState(concluido && !termino.isAfter(Objects.requireNonNull(agora)),"Somente treinos concluídos podem ser avaliados");}
+    /** Treino marcado como concluído e cujo término já passou no instante informado. */
+    public boolean concluidoEm(Instant agora){return concluido && !termino.isAfter(Objects.requireNonNull(agora));}
 }

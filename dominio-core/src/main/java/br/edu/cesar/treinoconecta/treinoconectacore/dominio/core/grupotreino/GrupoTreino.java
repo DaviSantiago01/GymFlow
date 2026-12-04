@@ -37,7 +37,7 @@ public final class GrupoTreino implements IAgregado<GrupoTreinoIdentificador> {
     public void convidar(AlunoIdentificador autor,Aluno destinatario,Instant agora){
         exigirOrganizador(autor);var aluno=destinatario.getIdentificador().orElseThrow();
         if(!academia.equals(destinatario.getAcademia()))throw new IllegalArgumentException("Convide somente alunos da mesma academia");
-        if(membro(aluno) || convites.stream().anyMatch(c->c.aluno().equals(aluno) && c.situacao()==SituacaoConviteGrupo.PENDENTE))throw new IllegalStateException("Aluno já participa do grupo ou possui convite pendente");
+        if(membro(aluno) || convites.stream().anyMatch(c->c.aluno().equals(aluno) && c.situacao().aguardaResposta()))throw new IllegalStateException("Aluno já participa do grupo ou possui convite pendente");
         convites.add(new ConviteGrupo(Optional.empty(),aluno,SituacaoConviteGrupo.PENDENTE,agora,Optional.empty()));
     }
     public void responderConvite(long id,Aluno autor,boolean aceitar,Instant agora){
@@ -60,7 +60,7 @@ public final class GrupoTreino implements IAgregado<GrupoTreinoIdentificador> {
     public void cancelarTreino(long id,AlunoIdentificador autor,Instant agora){exigirOrganizador(autor);var t=treino(id);treinos.set(treinos.indexOf(t),t.cancelar(agora));}
     public void sair(AlunoIdentificador autor,Instant agora){
         exigirMembro(autor);if(organizador.equals(autor))throw new IllegalStateException("O organizador deve encerrar o grupo para deixar a administração");
-        if(treinos.stream().anyMatch(t->!t.cancelado() && t.inicio().isAfter(agora) && t.convites().stream().anyMatch(c->c.aluno().equals(autor) && c.situacao()==SituacaoConviteTreino.CONFIRMADO)))throw new IllegalStateException("Cancele sua presença nos treinos futuros antes de sair");
+        if(treinos.stream().anyMatch(t->!t.cancelado() && t.inicio().isAfter(agora) && t.convites().stream().anyMatch(c->c.aluno().equals(autor) && c.ocupaVaga())))throw new IllegalStateException("Cancele sua presença nos treinos futuros antes de sair");
         participacoes.replaceAll(p->p.aluno().equals(autor) && p.ativa()?p.sair(agora):p);
         convites.replaceAll(c->c.aluno().equals(autor)?c.cancelar(agora):c);
         treinos.replaceAll(t->t.retirar(autor,agora));

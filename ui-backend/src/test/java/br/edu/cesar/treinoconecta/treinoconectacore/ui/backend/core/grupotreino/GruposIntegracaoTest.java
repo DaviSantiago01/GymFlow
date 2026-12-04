@@ -58,22 +58,27 @@ class GruposIntegracaoTest {
  String situacao(String t,String u){return banco.queryForObject("select CTR_SITUACAO from CTR_CONVITE_TREINO where TGR_ID=? and ALU_ID=?",String.class,t,alunoId(u));}
  long total(String tabela){return banco.queryForObject("select count(*) from "+tabela,Long.class);}
  void expirar(){new ExpiracaoConvites(repositorio,relogio,new TransactionTemplate(transacoes)).processar();}
- /** Grade do aluno em três passos: só aulas abertas que ainda não começaram contam em cada passo. */
- @Test void gradeDoAlunoVaiDaModalidadeAoProfessorEAsAulas()throws Exception{
-  aula("Funcional cedo",MODALIDADE,professor,HOJE,8,0,10);
-  aula("Yoga 15h","Yoga",outroProfessor,HOJE,15,0,10);
-  var cancelada=aula("Yoga cancelada","Yoga",professor,HOJE.plusDays(1),10,0,10);banco.update("update AUL_AULA set AUL_STATUS='CANCELADA' where AUL_ID=?",cancelada);
-  var modalidades=grade("modalidades");
-  assertEquals(List.of(MODALIDADE,"Yoga"),nomes(modalidades,"modalidade"));
-  assertEquals(1,modalidades.path(0).path("aulas").asInt());assertEquals(1,modalidades.path(1).path("professores").asInt());
-  var professores=grade("professores?modalidade=Yoga");
-  assertEquals(List.of("Ana Ribeiro"),nomes(professores,"nome"));
-  assertEquals(HOJE.toString(),professores.path(0).path("proximaData").asText());assertEquals("15:00:00",professores.path(0).path("proximoInicio").asText());
-  var aulas=grade("aulas?modalidade="+MODALIDADE+"&professor="+professor);
-  assertEquals(List.of(aulaTreze),nomes(aulas,"identificador"));
-  assertEquals(0,grade("aulas?modalidade=Yoga&professor="+professor).size());
+ /** Grade do aluno (F013 RN007): o dia inteiro em faixas de uma hora, cada uma com as aulas abertas que começam nela. */
+ @Test void gradeDoAlunoMostraODiaInteiroComAsAulasDeCadaHorario()throws Exception{
+  aula("Funcional cedo",MODALIDADE,professor,HOJE,8,0,10); /* já começou: às 9h locais não aparece */
+  var yoga=aula("Yoga 13h30","Yoga",outroProfessor,HOJE,13,30,10);
+  var cancelada=aula("Yoga cancelada","Yoga",professor,HOJE,15,0,10);banco.update("update AUL_AULA set AUL_STATUS='CANCELADA' where AUL_ID=?",cancelada);
+  var horarios=grade("?data=2026-11-06").path("horarios");
+  assertEquals(16,horarios.size()); /* sexta-feira: das 6h às 22h */
+  assertEquals("06:00:00",horarios.path(0).path("inicio").asText());assertTrue(horarios.path(0).path("encerrado").asBoolean());
+  assertEquals(0,horarios.path(2).path("aulas").size());assertFalse(horarios.path(3).path("encerrado").asBoolean());
+  var treze=horarios.path(7);
+  assertEquals("13:00:00",treze.path("inicio").asText());assertEquals("14:00:00",treze.path("fim").asText());
+  assertEquals(List.of(aulaTreze,yoga),nomes(treze.path("aulas"),"identificador"));
+  assertEquals(List.of(MODALIDADE,"Yoga"),nomes(treze.path("aulas"),"modalidade"));
+  assertEquals(List.of("Carlos Lima","Ana Ribeiro"),nomes(treze.path("aulas"),"professorNome"));
+  assertEquals(0,horarios.path(9).path("aulas").size()); /* a aula das 15h foi cancelada */
+  var sabado=grade("?data=2026-11-07").path("horarios");
+  assertEquals(6,sabado.size());sabado.forEach(h->assertEquals(0,h.path("aulas").size()));
+  var passada=mvc.perform(get("/backend/core/aulas-desafios/grade?data=2026-11-05").with(aluno("u"))).andExpect(status().isUnprocessableEntity()).andReturn();
+  assertEquals(br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aula.AulaAplicacaoServico.DATA_PASSADA,json.readTree(passada.getResponse().getContentAsString()).path("mensagem").asText());
  }
- JsonNode grade(String rota)throws Exception{return json.readTree(mvc.perform(get("/backend/core/aulas-desafios/grade/"+rota).with(aluno("u"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());}
+ JsonNode grade(String rota)throws Exception{return json.readTree(mvc.perform(get("/backend/core/aulas-desafios/grade"+rota).with(aluno("u"))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());}
  static List<String> nomes(JsonNode lista,String campo){var r=new ArrayList<String>();lista.forEach(n->r.add(n.path(campo).asText()));return r;}
  @Test void criaNormalizaNomeIncluiOrganizadorEVinculaAcademia()throws Exception{var g=criar();var d=consultar(g+"/visualizacao","u");assertEquals("Grupo dos colegas",d.path("grupo").path("nome").asText());assertEquals(1,d.path("membros").size());assertTrue(d.path("grupo").path("souOrganizador").asBoolean());assertEquals(1,total("PGR_PARTICIPACAO_GRUPO"));assertEquals("Treino Conecta",d.path("grupo").path("academia").asText());}
  @ParameterizedTest @ValueSource(strings={"","   ","\t\n"}) void rejeitaNomeEmBranco(String nome)throws Exception{verificar(postando("criar","u",Map.of("nome",nome,"convidados",List.of())),422);assertEquals(0,total("GRT_GRUPO_TREINO"));}
@@ -149,8 +154,17 @@ class GruposIntegracaoTest {
  @Test void aulaLotadaRecusaProposta()throws Exception{var unica=aula("Funcional individual",MODALIDADE,outroProfessor,HOJE,13,0,1);inscreverNaGrade(unica,"w");assertEquals(GrupoTreinoServico.AULA_ESGOTADA,proporNa(criar(),unica,409));assertEquals(0,total("TGR_TREINO_GRUPO"));}
  @Test void organizadorJaInscritoNaGradeNaoPropoeNaMesmaAula()throws Exception{inscreverNaGrade(aulaTreze,"u");assertEquals(GrupoTreinoServico.JA_INSCRITO,proporNa(criar(),aulaTreze,409));assertEquals(1,inscritos(aulaTreze));}
  @Test void encerramentoLiberaAsVagasDosTreinosFuturos()throws Exception{var g=grupoDois();var t=propor(g);acao(presenca(g,t,"v","confirmar"),"v",204);acao(g+"/encerrar","u",204);assertEquals(0,inscritos(aulaTreze));}
- @Test void agendaDoDiaMostraAsAulasDaModalidadeEAsVagasLivres()throws Exception{aula("Funcional 13h B",MODALIDADE,outroProfessor,HOJE,13,0,12);aula("Pilates 13h","Pilates",outroProfessor,HOJE,13,0,10);aula("Funcional cedo",MODALIDADE,professor,HOJE,9,30,20);var cancelada=aula("Funcional 15h",MODALIDADE,professor,HOJE,15,0,20);banco.update("update AUL_AULA set AUL_STATUS='CANCELADA' where AUL_ID=?",cancelada);var g=criar();var h=consultar(g+"/horarios?data=2026-11-06&modalidade="+MODALIDADE,"u");assertEquals(2,h.size());assertEquals("2026-11-06T12:30:00Z",h.get(0).path("inicio").asText());assertFalse(h.get(0).path("aberto").asBoolean());assertEquals(0,h.get(0).path("aulas").size());var treze=h.get(1);assertEquals(TREZE_HORAS,treze.path("inicio").asText());assertEquals("2026-11-06T16:50:00Z",treze.path("fim").asText());assertTrue(treze.path("aberto").asBoolean());assertEquals(32,treze.path("vagas").asInt());assertEquals(List.of("Carlos Lima","Ana Ribeiro"),nomes(treze));propor(g);treze=consultar(g+"/horarios?data=2026-11-06&modalidade="+MODALIDADE,"u").get(1);assertEquals(31,treze.path("vagas").asInt());assertEquals(List.of("Ana Ribeiro"),nomes(treze)); /* o organizador já ocupa a aula do Carlos */var pilates=consultar(g+"/horarios?data=2026-11-06&modalidade=Pilates","u");assertEquals(1,pilates.size());assertEquals(10,pilates.get(0).path("vagas").asInt());assertEquals(0,consultar(g+"/horarios?data=2026-11-07&modalidade="+MODALIDADE,"u").size());}
- @Test void aulaLotadaFicaSemVagasNaAgenda()throws Exception{var unica=aula("Funcional individual",MODALIDADE,outroProfessor,HOJE,15,0,1);inscreverNaGrade(unica,"w");var g=criar();var quinze=consultar(g+"/horarios?data=2026-11-06&modalidade="+MODALIDADE,"u").get(1);assertEquals(0,quinze.path("vagas").asInt());assertEquals(List.of(),nomes(quinze));}
+ /** Agenda do grupo: o dia inteiro em faixas de uma hora; cada aula diz se pode receber o grupo. */
+ @Test void agendaDoDiaMostraTodasAsFaixasComAsAulasModalidadesEProfessores()throws Exception{aula("Funcional 13h B",MODALIDADE,outroProfessor,HOJE,13,0,12);aula("Pilates 13h","Pilates",outroProfessor,HOJE,13,0,10);aula("Funcional cedo",MODALIDADE,professor,HOJE,9,30,20);var cancelada=aula("Funcional 15h",MODALIDADE,professor,HOJE,15,0,20);banco.update("update AUL_AULA set AUL_STATUS='CANCELADA' where AUL_ID=?",cancelada);var g=criar();
+  var h=consultar(g+"/horarios?data=2026-11-06","u");assertEquals(16,h.size());assertEquals("2026-11-06T09:00:00Z",h.get(0).path("inicio").asText());assertFalse(h.get(0).path("aberto").asBoolean());assertEquals(0,h.get(0).path("aulas").size());
+  var nove=h.get(3);assertFalse(nove.path("aberto").asBoolean());assertEquals(List.of("ENCERRADA"),nomes(nove.path("aulas"),"situacao"));assertEquals(0,nove.path("vagas").asInt()); /* começa em menos de uma hora */
+  var treze=h.get(7);assertEquals(TREZE_HORAS,treze.path("inicio").asText());assertEquals("2026-11-06T17:00:00Z",treze.path("fim").asText());assertTrue(treze.path("aberto").asBoolean());assertEquals(42,treze.path("vagas").asInt());
+  assertEquals(List.of("Ana Ribeiro","Carlos Lima","Ana Ribeiro"),nomes(treze));assertEquals(List.of(MODALIDADE,MODALIDADE,"Pilates"),nomes(treze.path("aulas"),"modalidade"));assertEquals(List.of("DISPONIVEL","DISPONIVEL","DISPONIVEL"),nomes(treze.path("aulas"),"situacao"));assertEquals("2026-11-06T16:50:00Z",treze.path("aulas").get(0).path("fim").asText());
+  assertEquals(0,h.get(9).path("aulas").size()); /* a aula das 15h foi cancelada */
+  propor(g);treze=consultar(g+"/horarios?data=2026-11-06","u").get(7);assertEquals(22,treze.path("vagas").asInt());assertEquals(List.of("DISPONIVEL","INSCRITO","DISPONIVEL"),nomes(treze.path("aulas"),"situacao")); /* o organizador já ocupa a aula do Carlos */
+  var pilates=consultar(g+"/horarios?data=2026-11-06&modalidade=Pilates","u");assertEquals(16,pilates.size());assertEquals(1,pilates.get(7).path("aulas").size());assertEquals(10,pilates.get(7).path("vagas").asInt());
+  var sabado=consultar(g+"/horarios?data=2026-11-07","u");assertEquals(6,sabado.size());sabado.forEach(x->assertEquals(0,x.path("aulas").size()));}
+ @Test void aulaLotadaFicaSemVagasNaAgenda()throws Exception{var unica=aula("Funcional individual",MODALIDADE,outroProfessor,HOJE,15,0,1);inscreverNaGrade(unica,"w");var g=criar();var quinze=consultar(g+"/horarios?data=2026-11-06","u").get(9);assertEquals(0,quinze.path("vagas").asInt());assertEquals(List.of("LOTADA"),nomes(quinze.path("aulas"),"situacao"));assertEquals(List.of("Ana Ribeiro"),nomes(quinze));}
  List<String> nomes(JsonNode horario){var r=new ArrayList<String>();horario.path("aulas").forEach(a->r.add(a.path("professor").asText()));return r;}
  @Test void listaModalidadesDasAulasAbertasSemRepeticaoEmOrdemAlfabetica()throws Exception{aula("Pilates manhã","Pilates",outroProfessor,HOJE.plusDays(3),8,0,10);aula("Pilates tarde","pilates",outroProfessor,HOJE.plusDays(4),8,0,10);aula("Yoga antiga","Yoga",outroProfessor,HOJE.minusDays(1),8,0,10);var natacao=aula("Natação","Natação",outroProfessor,HOJE.plusDays(1),8,0,10);banco.update("update AUL_AULA set AUL_STATUS='CANCELADA' where AUL_ID=?",natacao);var m=consultar("modalidades","u");assertEquals(2,m.size());assertEquals(List.of("Funcional","Pilates"),List.of(m.get(0).asText(),m.get(1).asText()));}
  @Test void somenteOrganizadorConsultaAgendaDeHorarios()throws Exception{var g=grupoDois();mvc.perform(get(BASE_ROTA+g+"/horarios?data=2026-11-06&modalidade="+MODALIDADE).with(aluno("v"))).andExpect(status().isForbidden());}

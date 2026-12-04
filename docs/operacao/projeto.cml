@@ -68,6 +68,8 @@ BoundedContext operacao implements operacao {
 				DateTime inicio
 				DateTime termino
 			}
+			// Padrão State (F001): só ATIVA pode ser cancelada, encerrada ou vencer;
+			// CANCELADA, ENCERRADA e VENCIDA são finais e recusam o cancelamento e a liberação.
 			enum SituacaoReserva {
 				ATIVA, CANCELADA, ENCERRADA, VENCIDA
 			}
@@ -286,6 +288,11 @@ BoundedContext operacao implements operacao {
 				void inscrever(@AulaIdentificador identificador);
 				void cancelarInscricao(long inscricao);
 				void cancelarInscricaoGestao(long inscricao);
+			}
+			/* Faixas de uma hora do funcionamento no dia, usadas pela grade do aluno e pela agenda do grupo (F013 RN007). */
+			Service GradeHorarios {
+				List<Time> faixas(Date data, List<Time> iniciosDasAulas);
+				Time faixaDe(Time inicio);
 			}
 			ValueObject DadosAula {
 				String titulo

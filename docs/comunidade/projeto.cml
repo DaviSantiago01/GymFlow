@@ -29,7 +29,7 @@ BoundedContext comunidade implements comunidade {
 				boolean concluido
 				boolean demonstracao
 				def void exigirAluno(@AlunoIdentificador autor);
-				def void exigirAvaliavel(@AlunoIdentificador autor, DateTime agora);
+				def boolean concluidoEm(DateTime agora);
 
 				Repository ITreinoRepositorio {
 					@Treino bloquear(@TreinoIdentificador identificador);
@@ -110,6 +110,11 @@ BoundedContext comunidade implements comunidade {
 				- TreinoIdentificador treino
 				- NotasAvaliacao notas
 				DateTime ocorrencia
+			}
+			// Padrão State (F017): cada situação decide se o treino aceita a avaliação.
+			// AGUARDANDO_CONCLUSAO recusa, AVALIAVEL cria a avaliação e AVALIADO recusa (mesmo após exclusão).
+			enum SituacaoAvaliacaoTreino {
+				AGUARDANDO_CONCLUSAO, AVALIAVEL, AVALIADO
 			}
 			Service AvaliacaoProfessorServico {
 				@AvaliacaoProfessor avaliar(@TreinoIdentificador treino, @NotasAvaliacao notas, String comentario);
@@ -197,6 +202,10 @@ BoundedContext comunidade implements comunidade {
 				String motivo nullable
 				def @ConviteTreino responder(@AlunoIdentificador autor, boolean confirmar, DateTime prazo, DateTime agora);
 				def @ConviteTreino cancelarPresenca(@AlunoIdentificador autor, DateTime inicio, DateTime agora);
+				def @ConviteTreino cancelar(DateTime agora, String causa);
+				def @ConviteTreino expirar(DateTime prazo, DateTime agora);
+				def @SituacaoConviteTreino situacaoEm(DateTime prazo, DateTime agora);
+				def boolean ocupaVaga();
 			}
 			ValueObject GrupoTreinoIdentificador {
 				String valor
@@ -204,9 +213,13 @@ BoundedContext comunidade implements comunidade {
 			ValueObject NomeGrupo {
 				String valor
 			}
+			// Padrão State (F018): cada situação decide as transições que o convite aceita.
+			// Só PENDENTE pode ser aceito, recusado ou cancelado; os demais são finais.
 			enum SituacaoConviteGrupo {
 				PENDENTE, ACEITO, RECUSADO, CANCELADO
 			}
+			// Padrão State (F018): PENDENTE é respondido até o prazo, expira no prazo e pode ser cancelado;
+			// CONFIRMADO ocupa vaga e pode ter a presença cancelada; RECUSADO, EXPIRADO e CANCELADO são finais.
 			enum SituacaoConviteTreino {
 				PENDENTE, CONFIRMADO, RECUSADO, EXPIRADO, CANCELADO
 			}

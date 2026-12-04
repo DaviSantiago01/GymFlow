@@ -6,11 +6,22 @@ import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aula.spi.IAul
 public final class AulaAplicacaoServico extends AgregadoAplicacaoServicoAbstrato<AulaIdentificador,Aula,AulaAutorizacoes,AulasDesafiosDados.AulaLinha,AulasDesafiosConsulta>{
  private final IAulaAplicacaoRepositorio consultas;private final AulaServico dominio;private final ISegurancaServico seguranca;private final Clock relogio;
  public AulaAplicacaoServico(IAulaAplicacaoRepositorio consultas,AulaServico dominio,ISegurancaServico seguranca,Clock relogio){super(consultas,dominio);this.consultas=Objects.requireNonNull(consultas);this.dominio=Objects.requireNonNull(dominio);this.seguranca=Objects.requireNonNull(seguranca);this.relogio=Objects.requireNonNull(relogio);}
- /** Grade do aluno em três passos: modalidade, professor daquela modalidade e, por fim, as aulas dele. */
- public List<AulasDesafiosDados.ModalidadeGrade> modalidadesDaGrade(){return consultas.modalidadesDaGrade(agora());}
- public List<AulasDesafiosDados.ProfessorGrade> professoresDaGrade(String modalidade){return consultas.professoresDaGrade(modalidade,agora());}
- public List<AulasDesafiosDados.AulaLinha> aulasDaGrade(String modalidade,long professor){return consultas.aulasDaGrade(modalidade,professor,agora(),seguranca.getUsuario());}
- private LocalDateTime agora(){return LocalDateTime.now(relogio.withZone(br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.ParametrosAcademia.FUSO));}
+ public static final String DATA_PASSADA="Escolha hoje ou uma data futura.";
+ /**
+  * Grade do aluno (F013 RN007): todas as faixas de uma hora do funcionamento no dia escolhido, cada uma com as aulas
+  * abertas que começam nela — professor ativo, ainda não iniciadas. Faixas sem aula vêm vazias.
+  */
+ public AulasDesafiosDados.GradeDia gradeDoDia(LocalDate data){
+  Objects.requireNonNull(data);var agora=agora();
+  if(data.isBefore(agora.toLocalDate()))throw new IllegalArgumentException(DATA_PASSADA);
+  var aulas=consultas.aulasDaGrade(data,agora,seguranca.getUsuario());
+  var porFaixa=new HashMap<LocalTime,List<AulasDesafiosDados.AulaLinha>>();
+  aulas.forEach(a->porFaixa.computeIfAbsent(GradeHorarios.faixaDe(a.inicio()),f->new ArrayList<>()).add(a));
+  var horarios=GradeHorarios.faixas(data,aulas.stream().map(AulasDesafiosDados.AulaLinha::inicio).toList()).stream()
+    .map(f->new AulasDesafiosDados.HorarioGrade(f,f.plusHours(1),!data.atTime(f).plusHours(1).isAfter(agora),porFaixa.getOrDefault(f,List.of()))).toList();
+  return new AulasDesafiosDados.GradeDia(data,horarios);
+ }
+ private LocalDateTime agora(){return LocalDateTime.ofInstant(relogio.instant(),br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.ParametrosAcademia.FUSO);}
  public List<AulasDesafiosDados.AulaLinha> aulas(Optional<LocalDate>d,Optional<String>m,Optional<String>b){return consultas.aulas(d,m,b,seguranca.getUsuario());}
  public AulasDesafiosDados.AulaLinha aula(long id){return consultas.aula(id,seguranca.getUsuario()).orElseThrow(()->new NoSuchElementException("Aula não encontrada"));}
  public List<AulasDesafiosDados.InscricaoLinha> minhasAulas(){return consultas.minhasAulas(seguranca.getUsuario());}

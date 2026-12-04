@@ -258,8 +258,9 @@
       <form class="cartao formulario" (ngSubmit)="propor()" novalidate>
         <h2>{{ d.grupo.nome }}</h2>
         <p>
-          Escolha a data, a modalidade e uma aula da grade com vaga. O grupo treina nessa aula, com
-          o professor dela, e cada presença confirmada ocupa uma vaga da turma. Horários de Brasília.
+          Escolha a data, depois um horário da grade do dia e, por fim, a aula em que o grupo vai treinar,
+          pela modalidade e pelo professor. Cada presença confirmada ocupa uma vaga da turma. Horários de
+          Brasília.
         </p>
         <label class="campo-data"
           >Data do treino<input
@@ -271,30 +272,6 @@
             required
         /></label>
         @if (data) {
-          <label class="campo-data"
-            >Modalidade<select
-              name="modalidade"
-              [ngModel]="modalidade"
-              (ngModelChange)="escolherModalidade($event)"
-              [disabled]="carregandoModalidades() || !modalidades().length"
-              required
-            >
-              <option value="" disabled>
-                {{ carregandoModalidades() ? 'Carregando modalidades…' : 'Escolha a modalidade' }}
-              </option>
-              @for (m of modalidades(); track m) {
-                <option [value]="m">{{ m }}</option>
-              }
-            </select></label
-          >
-          @if (!carregandoModalidades() && !modalidades().length) {
-            <p class="nota">
-              A grade ainda não tem aulas abertas. As modalidades aparecem aqui quando o gestor
-              agenda aulas.
-            </p>
-          }
-        }
-        @if (data && modalidade) {
           <fieldset class="selecao">
             <legend>Horário</legend>
             @if (carregandoHorarios()) {
@@ -308,16 +285,13 @@
                     role="radio"
                     [attr.aria-checked]="horario()?.inicio === h.inicio"
                     [class.escolhido]="horario()?.inicio === h.inicio"
+                    [class.com-aula]="h.aberto && h.aulas.length"
                     [disabled]="!horarioDisponivel(h)"
                     (click)="escolherHorario(h)"
                   >
-                    <strong
-                      >{{ h.inicio | date: 'HH:mm' : '-0300' }} – {{ h.fim | date: 'HH:mm' : '-0300' }}</strong
-                    >
+                    <strong>{{ h.inicio | date: 'HH:mm' : '-0300' }}</strong>
                     <small>{{ situacaoHorario(h) }}</small>
                   </button>
-                } @empty {
-                  <p class="nota">Nenhuma aula dessa modalidade nesta data.</p>
                 }
               </div>
             }
@@ -325,18 +299,39 @@
         }
         @if (horario(); as h) {
           <fieldset class="selecao">
-            <legend>Aula e professor às {{ h.inicio | date: 'HH:mm' : '-0300' }}</legend>
-            <div class="opcoes">
-              @for (a of h.aulas; track a.aula) {
-                <label class="opcao"
-                  ><input type="radio" name="aula" [value]="a.aula" [(ngModel)]="aula" /><span
-                    class="crescer"
-                    >{{ a.professor }} · {{ a.titulo }}</span
-                  ><small>{{ a.vagas }} de {{ a.limite }} vagas livres</small></label
-                >
-              }
-            </div>
+            <legend>
+              Aulas das {{ h.inicio | date: 'HH:mm' : '-0300' }} às {{ h.fim | date: 'HH:mm' : '-0300' }}
+            </legend>
+            @if (h.aulas.length) {
+              <div class="opcoes">
+                @for (a of h.aulas; track a.aula) {
+                  <label class="opcao" [class.indisponivel]="a.situacao !== 'DISPONIVEL'"
+                    ><input
+                      type="radio"
+                      name="aula"
+                      [value]="a.aula"
+                      [(ngModel)]="aula"
+                      [disabled]="a.situacao !== 'DISPONIVEL'"
+                    /><span class="crescer"
+                      ><strong>{{ a.modalidade }}</strong> com {{ a.professor }}<br /><small
+                        >{{ a.titulo }} · {{ a.inicio | date: 'HH:mm' : '-0300' }}–{{
+                          a.fim | date: 'HH:mm' : '-0300'
+                        }}</small
+                      ></span
+                    ><small>{{ situacaoAula(a) }}</small></label
+                  >
+                }
+              </div>
+            } @else {
+              <p class="nota" role="status">Não há aula marcada neste horário.</p>
+            }
           </fieldset>
+        }
+        @if (aulaEscolhida(); as a) {
+          <p class="destaque">
+            Treino em <strong>{{ a.modalidade }}</strong> com <strong>{{ a.professor }}</strong>, às
+            {{ a.inicio | date: "HH:mm 'de' dd/MM" : '-0300' }}.
+          </p>
         }
         <p class="nota">
           @if (prazoPrevisto(); as p) {
@@ -367,9 +362,9 @@
           <button
             class="botao principal"
             type="submit"
-            [disabled]="ocupado() || !horario() || !aula"
+            [disabled]="ocupado() || !aulaEscolhida()"
           >
-            Propor treino e enviar convites</button
+            Confirmar treino e enviar convites</button
           ><a class="botao secundario" [routerLink]="['/core/grupo-treino', id(), 'visualizacao']"
             >Voltar ao grupo</a
           >
