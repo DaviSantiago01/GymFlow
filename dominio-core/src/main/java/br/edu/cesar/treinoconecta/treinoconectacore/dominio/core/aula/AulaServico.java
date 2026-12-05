@@ -59,19 +59,17 @@ public final class AulaServico extends AgregadoServicoAbstrato<AulaIdentificador
 
     public Aula cadastrar(DadosAula dados) {
         validarAutorizacao(Optional.empty(),AulaAutorizacoes::getCriar);
-        validarProfessor(dados);
-        Validate.validState(!aulas.existeChoque(dados.professor(),dados.data(),dados.periodo().inicio(),dados.periodo().fim(),Optional.empty()),
-                "O professor já possui aula sobreposta nesse dia.");
+        validarAgenda(dados, Optional.empty());
         return aulas.incluir(Aula.cadastrar(dados));
     }
 
     public Aula editar(AulaIdentificador identificador,DadosAula dados) {
         validarAutorizacao(Optional.of(identificador),AulaAutorizacoes::getAlterar);
         var atual=aulas.bloquear(identificador);
-        validarProfessor(dados);
-        Validate.validState(!aulas.existeChoque(dados.professor(),dados.data(),dados.periodo().inicio(),dados.periodo().fim(),Optional.of(identificador)),
-                "O professor já possui aula sobreposta nesse dia.");
-        var editada=atual.editar(dados,aulas.contarInscritos(identificador)); aulas.alterar(editada); return editada;
+        var editada = atual.editar(dados, aulas.contarInscritos(identificador));
+        validarAgenda(dados, Optional.of(identificador));
+        aulas.alterar(editada);
+        return editada;
     }
 
     public Aula cancelar(AulaIdentificador identificador) {
@@ -122,14 +120,17 @@ public final class AulaServico extends AgregadoServicoAbstrato<AulaIdentificador
         }
     }
 
-    /** F013: a aula é dada por um professor ativo, numa modalidade que ele atende e dentro da disponibilidade dele. */
-    private void validarProfessor(DadosAula dados) {
+    /** F013: o professor deve estar ativo, atender à modalidade e estar disponível sem outra aula no horário. */
+    private void validarAgenda(DadosAula dados, Optional<AulaIdentificador> aulaIgnorada) {
         Validate.validState(profissionais.existePorIdentificador(dados.professor()),"Professor não encontrado.");
-        var professor=profissionais.buscarPorIdentificador(dados.professor());
+        // O bloqueio do professor serializa consultas de choque e gravações simultâneas para a mesma agenda.
+        var professor = profissionais.bloquear(dados.professor());
         Validate.validState(professor.getSituacao()==SituacaoProfissional.ATIVO && professor.professor(),"Selecione um professor ativo cadastrado.");
         Validate.validState(atende(professor,dados.modalidade()),MODALIDADE_NAO_ATENDIDA.formatted(dados.modalidade()));
         Validate.validState(professor.disponivelEm(dados.data().getDayOfWeek(),dados.periodo().inicio(),dados.periodo().fim()),
                 FORA_DA_DISPONIBILIDADE);
+        Validate.validState(!aulas.existeChoque(dados.professor(), dados.data(), dados.periodo().inicio(),
+                dados.periodo().fim(), aulaIgnorada), "O professor já possui aula sobreposta nesse dia.");
     }
     private static boolean atende(Profissional professor,String modalidade) {
         var nome=modalidade.strip();

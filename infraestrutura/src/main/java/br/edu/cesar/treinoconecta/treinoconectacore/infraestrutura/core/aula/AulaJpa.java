@@ -23,7 +23,7 @@ public class AulaJpa implements IAgregadoJpa<Aula> {
     @Column(name="AUL_LIMITE", nullable=false) private int limite;
     @Column(name="AUL_STATUS", nullable=false, length=12) private String status;
     @Column(name="PRF_ID", nullable=false) private Long professor;
-    @Column(name="AUL_CRIACAO", nullable=false) private OffsetDateTime criacao;
+    @Column(name="AUL_CRIACAO", nullable=false, updatable=false) private OffsetDateTime criacao;
     protected AulaJpa() { }
     public AulaJpa(@Nullable Long id, String titulo, String modalidade, @Nullable String descricao, LocalDate data,
             LocalTime inicio, LocalTime fim, int limite, String status, Long professor, OffsetDateTime criacao) {

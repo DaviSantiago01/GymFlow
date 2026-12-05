@@ -5,6 +5,7 @@ import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aula.AulaApli
 import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.format.annotation.DateTimeFormat;import org.springframework.web.bind.annotation.*;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Adaptador HTTP; comandos e consultas são delegados aos serviços de aplicação dos respectivos domínios. */
@@ -19,7 +20,12 @@ public class AulasDesafiosControlador {
  @GetMapping("grade") public AulasDesafiosDados.GradeDia grade(@RequestParam @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) LocalDate data){return aulas.gradeDoDia(data);}
  @GetMapping("aulas/{id}") public AulasDesafiosDados.AulaLinha aula(@PathVariable long id){return aulas.aula(id);}
  @PostMapping("aulas") public AulasDesafiosDados.AulaLinha cadastrarAula(@Valid @RequestBody AulaRequisicao r){return aulas.cadastrar(r.titulo(),r.modalidade(),Optional.ofNullable(r.descricao()).filter(x->!x.isBlank()),r.data(),r.inicio(),r.fim(),r.limite(),r.professor());}
- @PutMapping("aulas/{id}") public AulasDesafiosDados.AulaLinha editarAula(@PathVariable long id,@Valid @RequestBody AulaRequisicao r){return aulas.editar(id,r.titulo(),r.modalidade(),Optional.ofNullable(r.descricao()).filter(x->!x.isBlank()),r.data(),r.inicio(),r.fim(),r.limite(),r.professor());}
+ @Transactional
+ @PutMapping("aulas/{id}")
+ public AulasDesafiosDados.AulaLinha editarAula(@PathVariable long id, @Valid @RequestBody AulaRequisicao r) {
+     return aulas.editar(id, r.titulo(), r.modalidade(), Optional.ofNullable(r.descricao()).filter(x -> !x.isBlank()),
+             r.data(), r.inicio(), r.fim(), r.limite(), r.professor());
+ }
  @PostMapping("aulas/{id}/cancelar") public AulasDesafiosDados.AulaLinha cancelarAula(@PathVariable long id){return aulas.cancelar(id);}
  @PostMapping("aulas/{id}/inscricao") public void inscreverAula(@PathVariable long id){aulas.inscrever(id);}
  @GetMapping("meus-agendamentos") public List<AulasDesafiosDados.InscricaoLinha> minhasAulas(){return aulas.minhasAulas();}
