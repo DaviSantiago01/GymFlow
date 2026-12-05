@@ -5,7 +5,7 @@ import dev.sauloaraujo.d5.framework.aplicacao.IProjecao;
 
 public final class AulasDesafiosDados {
  private AulasDesafiosDados(){}
- public record AulaLinha(long identificador,String titulo,String modalidade,@Nullable String descricao,LocalDate data,LocalTime inicio,LocalTime fim,int limite,int ocupacao,String status,long professor,String professorNome,boolean inscrito) implements IProjecao<Aula>{}
+ public record AulaLinha(long identificador,String titulo,String modalidade,@Nullable String descricao,LocalDate data,LocalTime inicio,LocalTime fim,int limite,int ocupacao,String status,long professor,String professorNome,boolean inscrito,@Nullable Long inscricao) implements IProjecao<Aula>{}
  public record DesafioLinha(long identificador,String titulo,String indicador,LocalDate inicio,LocalDate fim,String status,int participantes) implements dev.sauloaraujo.d5.framework.aplicacao.IProjecao<br.edu.cesar.treinoconecta.treinoconectacore.dominio.core.desafio.Desafio>{}
  public record PessoaLinha(long identificador,String nome){}
  /** Faixa de uma hora da grade do dia, com as aulas abertas que começam nela; encerrada quando já passou. */

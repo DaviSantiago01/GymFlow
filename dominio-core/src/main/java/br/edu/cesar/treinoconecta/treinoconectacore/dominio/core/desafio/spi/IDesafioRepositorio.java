@@ -19,6 +19,7 @@ public interface IDesafioRepositorio extends IAgregadoRepositorio<DesafioIdentif
             ProfissionalIdentificador profissional,TipoAvaliacaoDesafio tipo,BigDecimal peso,BigDecimal cintura,
             BigDecimal gordura,OffsetDateTime instante);
     Optional<AvaliacaoDesafio> buscarAvaliacao(Long identificador);
+    boolean avaliacaoInicialEmUso(Long identificador);
     void alterarAvaliacao(AvaliacaoDesafio avaliacao);
     boolean excluirAvaliacao(Long identificador);
     void encerrar(Desafio desafio);

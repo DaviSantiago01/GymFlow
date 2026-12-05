@@ -66,6 +66,11 @@ public final class DesafioRepositorioMemoria extends RepositorioMemoria<DesafioI
     }
 
     @Override
+    public boolean avaliacaoInicialEmUso(Long identificador) {
+        return inscricoes.stream().anyMatch(i -> i.avaliacaoInicial().equals(identificador));
+    }
+
+    @Override
     public void alterarAvaliacao(AvaliacaoDesafio avaliacao) {
         avaliacoes.replaceAll(a -> a.identificador().equals(avaliacao.identificador()) ? avaliacao : a);
     }

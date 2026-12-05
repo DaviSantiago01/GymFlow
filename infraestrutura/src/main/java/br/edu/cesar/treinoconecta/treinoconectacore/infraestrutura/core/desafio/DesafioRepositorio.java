@@ -14,6 +14,7 @@ public class DesafioRepositorio extends AgregadoRepositorioAbstrato<DesafioIdent
  public void inscrever(Desafio d,AlunoIdentificador a,IndicadorDesafio i,BigDecimal meta,Long avaliacaoInicial,OffsetDateTime quando){inscricoes.save(new DesafioInscricaoJpa(Long.valueOf(d.getIdentificador().orElseThrow().toString()),Long.valueOf(a.toString()),i.name(),meta,avaliacaoInicial,quando));}
  public AvaliacaoDesafio registrarAvaliacao(DesafioIdentificador d,AlunoIdentificador a,ProfissionalIdentificador p,TipoAvaliacaoDesafio t,BigDecimal peso,BigDecimal cintura,BigDecimal gordura,OffsetDateTime instante){return paraDominio(avaliacoes.save(new AvaliacaoDesafioJpa(paraIdentificadorJpa(d),Long.valueOf(a.toString()),Long.valueOf(p.toString()),t.name(),peso,cintura,gordura,instante)));}
  public Optional<AvaliacaoDesafio> buscarAvaliacao(Long id){return avaliacoes.findByIdentificador(id).map(this::paraDominio);}
+ public boolean avaliacaoInicialEmUso(Long id){return inscricoes.existsByAvaliacaoInicial(id);}
  public void alterarAvaliacao(AvaliacaoDesafio a){var j=avaliacoes.findByIdentificador(a.identificador().orElseThrow()).orElseThrow(()->new NoSuchElementException("Avaliação não encontrada"));j.atualizar(a.peso(),a.cintura(),a.gordura());avaliacoes.save(j);}
  public boolean excluirAvaliacao(Long id){if(!avaliacoes.existsById(id))return false;avaliacoes.deleteById(id);return true;}
  public void encerrar(Desafio d){desafios.save(paraJpa(d));}

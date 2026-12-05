@@ -4,7 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 export interface Aula {
   identificador: number; titulo: string; modalidade: string; descricao: string | null; data: string;
   inicio: string; fim: string; limite: number; ocupacao: number; status: string; professor: number; professorNome: string;
-  inscrito: boolean;
+  inscrito: boolean; inscricao: number | null;
 }
 export interface Desafio {
   identificador: number; titulo: string; indicador: string; inicio: string; fim: string; status: string; participantes: number;

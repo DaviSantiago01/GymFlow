@@ -85,6 +85,8 @@ public final class DesafioServico extends AgregadoServicoAbstrato<DesafioIdentif
         validarGestorOuInstrutor();
         var atual = desafios.buscarAvaliacao(id).orElseThrow(() -> new java.util.NoSuchElementException("Avaliação não encontrada."));
         Validate.validState(VigenciaDesafio.avaliacaoEditavel(atual.registro(), OffsetDateTime.now(relogio)), "Avaliações com mais de 48 horas não podem ser excluídas.");
+        Validate.validState(!desafios.avaliacaoInicialEmUso(id),
+                "A avaliação inicial está vinculada a uma inscrição e não pode ser excluída.");
         Validate.validState(desafios.excluirAvaliacao(id), "A avaliação não pôde ser excluída.");
     }
 

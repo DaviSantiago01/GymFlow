@@ -3,6 +3,9 @@ package br.edu.cesar.treinoconecta.treinoconectacore.ui.backend.core.aulasdesafi
 import java.math.BigDecimal;import java.time.*;import java.util.*;import org.jspecify.annotations.Nullable;
 import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aula.AulaAplicacaoServico;import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.aulasdesafios.AulasDesafiosDados;import br.edu.cesar.treinoconecta.treinoconectacore.aplicacao.core.desafio.DesafioAplicacaoServico;import dev.sauloaraujo.d5.framework.ui.Backend;
 import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.format.annotation.DateTimeFormat;import org.springframework.web.bind.annotation.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Adaptador HTTP; comandos e consultas são delegados aos serviços de aplicação dos respectivos domínios. */
 @RestController @RequestMapping(Backend.PREFIXO+"core/aulas-desafios")
@@ -29,7 +32,7 @@ public class AulasDesafiosControlador {
  @GetMapping("desafios/{id}/avaliacoes") public List<AulasDesafiosDados.AvaliacaoLinha> avaliacoes(@PathVariable long id){return desafios.avaliacoes(id);}
  @PostMapping("avaliacoes") public void registrarAvaliacao(@Valid @RequestBody AvaliacaoRequisicao r){desafios.registrarAvaliacao(r.desafio(),r.aluno(),r.profissional(),r.tipo(),r.peso(),r.cintura(),r.gordura());}
  @PutMapping("avaliacoes/{id}") public void editarAvaliacao(@PathVariable long id,@Valid @RequestBody AvaliacaoRequisicao r){desafios.editarAvaliacao(id,r.peso(),r.cintura(),r.gordura());}
- @DeleteMapping("avaliacoes/{id}") public void excluirAvaliacao(@PathVariable long id){desafios.excluirAvaliacao(id);}
+ @DeleteMapping("avaliacoes/{id}") public void excluirAvaliacao(@PathVariable long id){try{desafios.excluirAvaliacao(id);}catch(DataIntegrityViolationException e){throw new ResponseStatusException(HttpStatus.CONFLICT,"A avaliação inicial está vinculada a uma inscrição e não pode ser excluída.",e);}}
  @PostMapping("desafios/inscricao") public void inscreverDesafio(@Valid @RequestBody InscricaoDesafioRequisicao r){desafios.inscrever(r.desafio(),r.indicador(),r.meta());}
  @GetMapping("desafios/{id}/evolucao") public List<AulasDesafiosDados.EvolucaoLinha> evolucao(@PathVariable long id){return desafios.evolucao(id);}
  @PostMapping("desafios/{id}/encerrar") public void encerrarDesafio(@PathVariable long id){desafios.encerrar(id);}
