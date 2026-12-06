@@ -1,6 +1,6 @@
 # Mapa de histórias do GymFlow
 
-O mapa segue a jornada do aluno da esquerda para a direita e termina nas atividades do gestor. Cada atividade do backbone tem as tarefas do usuário logo abaixo, e as histórias estão separadas por release. As regras citadas nos critérios de aceitação estão numeradas em [dominio.md](dominio.md).
+O mapa organiza as jornadas por perfil, com passos e histórias. O [quadro visual em PDF](mapa-historia-usuario.pdf) apresenta as jornadas em páginas separadas. As histórias e os critérios abaixo preservam o detalhamento do projeto, e os cartões do quadro visual desdobram ou resumem essas histórias. As regras citadas nos critérios de aceitação estão em [dominio.md](dominio.md). A distribuição por releases registrada aqui é um planejamento e deve ser validada pela equipe.
 
 ## Backbone e tarefas
 
@@ -160,68 +160,230 @@ Cenários: `profissionais.feature`.
 | H16. Cadastrar alunos pela administração (A7) | Como gestor, quero cadastrar, bloquear e reativar alunos, para manter o cadastro correto. | CPF e e-mail únicos; menor de idade exige responsável; alterações ficam no histórico. | especificado em F005 |
 | H17. Controlar a entrada (A7) | Como gestor, quero registrar entradas e saídas, para acompanhar a frequência. | Aluno bloqueado ou sem matrícula ativa não entra; tempo de permanência calculado. | especificado em F006 |
 
-## Diagrama
+## Quadro visual por jornada
 
-```mermaid
-flowchart TB
-    subgraph backbone[Backbone]
-        direction LR
-        A1[A1. Entrar na academia] --- A2[A2. Usar o vestiário] --- A3[A3. Treinar] --- A4[A4. Avaliar o atendimento] --- A5[A5. Treinar em grupo] --- A6[A6. Acompanhar a evolução] --- A7[A7. Gerir a academia]
-    end
+O [PDF do mapa da história do usuário](mapa-historia-usuario.pdf) apresenta os perfis, as jornadas, os passos e as histórias abaixo de cada passo. Os cartões são resumos e desdobramentos das histórias anteriores, escritos para leitura do quadro. Cada código F identifica a especificação relacionada.
 
-    subgraph mvp[MVP]
-        direction LR
-        H01[H01. Criar conta de aluno]
-        H02[H02. Reservar e liberar armário]
-        H03[H03. Avaliar o professor]
-        H04[H04. Treinar em grupo]
-    end
+### Entrar na academia
 
-    subgraph r2[Release 2]
-        direction LR
-        H09[H09. Planos e mensalidades]
-        H05[H05. Prescrever plano de treino]
-        H06[H06. Registrar execução]
-        H07[H07. Avaliação física]
-        H08[H08. Metas]
-        H10[H10. Profissionais]
-    end
+**Perfil:** Visitante e aluno
 
-    subgraph r3[Release 3]
-        direction LR
-        H13[H13. Desafios]
-        H15[H15. Recomendações]
-        H11[H11. Equipamentos]
-        H12[H12. Aulas]
-        H14[H14. Relatórios]
-        H16[H16. Cadastro administrativo]
-        H17[H17. Controle de entrada]
-    end
+**Criar conta** — F002
 
-    A1 --> H01
-    A2 --> H02
-    A4 --> H03
-    A5 --> H04
-    A1 --> H09
-    A3 --> H05
-    A3 --> H06
-    A6 --> H07
-    A6 --> H08
-    A7 --> H10
-    A6 --> H13
-    A6 --> H15
-    A7 --> H11
-    A7 --> H12
-    A7 --> H14
-    A7 --> H16
-    A7 --> H17
+- Como visitante, quero criar minha conta para acessar os serviços da academia.
 
-    classDef atividade fill:#1f2933,stroke:#9be22d,color:#ffffff
-    classDef historiaMvp fill:#9be22d,stroke:#4d7a00,color:#111111
-    classDef historiaR2 fill:#dbeafe,stroke:#1d4ed8,color:#111111
-    classDef historiaR3 fill:#f3f4f6,stroke:#6b7280,color:#111111
-    class A1,A2,A3,A4,A5,A6,A7 atividade
-    class H01,H02,H03,H04 historiaMvp
-    class H05,H06,H07,H08,H09,H10 historiaR2
-    class H11,H12,H13,H14,H15,H16,H17 historiaR3
-```
+**Entrar no sistema** — F002
+
+- Como aluno, quero entrar com minhas credenciais para acessar minha área.
+
+**Consultar minha adesão** — F007
+
+- Como aluno, quero consultar meu plano para acompanhar minha matrícula.
+
+**Acompanhar mensalidades** — F007
+
+- Como aluno, quero consultar minhas mensalidades para acompanhar minhas cobranças.
+
+### Usar um armário
+
+**Perfil:** Aluno
+
+**Consultar armários** — F001
+
+- Como aluno, quero consultar os armários disponíveis para escolher onde guardar meus pertences.
+
+**Escolher data e horário** — F001
+
+- Como aluno, quero escolher data, hora e duração para reservar durante meu treino.
+
+**Acompanhar a reserva** — F001
+
+- Como aluno, quero consultar ou cancelar minha reserva para acompanhar seu estado.
+
+**Encerrar e consultar histórico** — F001
+
+- Como aluno, quero encerrar o uso e consultar reservas anteriores para acompanhar meu histórico.
+
+### Prescrever e acompanhar o treino
+
+**Perfil:** Professor e aluno
+
+**Montar o plano** — F003
+
+- Como professor, quero montar um plano com exercícios e séries para orientar o aluno.
+
+**Consultar o treino** — F003
+
+- Como aluno, quero consultar meu plano de treino para saber quais exercícios realizar.
+
+**Registrar a execução** — F003
+
+- Como aluno, quero registrar cargas e repetições para guardar o que fiz no treino.
+
+**Acompanhar evolução** — F003
+
+- Como professor, quero acompanhar as execuções para avaliar a evolução das cargas.
+
+### Acompanhar a evolução física
+
+**Perfil:** Professor e aluno
+
+**Registrar avaliação** — F004
+
+- Como professor, quero registrar peso, altura e medidas para avaliar o aluno.
+
+**Comparar resultados** — F004
+
+- Como professor, quero comparar avaliações para identificar a evolução do aluno.
+
+**Definir metas** — F004
+
+- Como professor, quero definir metas com prazo para orientar a evolução do aluno.
+
+**Consultar progresso** — F004
+
+- Como aluno, quero consultar avaliações e metas para acompanhar minha evolução.
+
+### Avaliar o atendimento
+
+**Perfil:** Aluno
+
+**Consultar treinos** — F017
+
+- Como aluno, quero consultar meus treinos concluídos para escolher qual avaliar.
+
+**Avaliar professor** — F017
+
+- Como aluno, quero avaliar o professor de um treino para registrar minha experiência.
+
+**Gerenciar avaliação** — F017
+
+- Como aluno, quero consultar, editar ou excluir minha avaliação para manter meu registro atualizado.
+
+**Consultar perfil** — F017
+
+- Como aluno, quero consultar as avaliações do professor para conhecer o atendimento.
+
+### Treinar em grupo
+
+**Perfil:** Aluno
+
+**Criar e convidar** — F018
+
+- Como aluno, quero criar um grupo e convidar colegas para treinar acompanhado.
+
+**Responder convite** — F018
+
+- Como aluno convidado, quero aceitar ou recusar um convite para controlar minha participação.
+
+**Propor treino** — F018
+
+- Como organizador, quero propor um treino com professor para reunir o grupo.
+
+**Confirmar presença** — F018
+
+- Como integrante, quero confirmar ou cancelar minha presença para informar se vou ao treino.
+
+### Gerenciar alunos e frequência
+
+**Perfil:** Gestor
+
+**Cadastrar aluno** — F005
+
+- Como gestor, quero cadastrar os dados do aluno para manter seu registro na academia.
+
+**Acompanhar cadastro** — F005
+
+- Como gestor, quero consultar e atualizar dados ou bloquear um aluno para manter o cadastro correto.
+
+**Registrar acesso** — F006
+
+- Como gestor, quero registrar entradas e saídas para controlar o acesso à academia.
+
+**Consultar frequência** — F006
+
+- Como gestor, quero consultar frequência e permanência para acompanhar a utilização da academia.
+
+### Gerenciar planos e equipe
+
+**Perfil:** Gestor
+
+**Cadastrar planos** — F007
+
+- Como gestor, quero cadastrar e atualizar planos para oferecer opções de matrícula.
+
+**Acompanhar cobranças** — F007
+
+- Como gestor, quero gerenciar adesões e mensalidades para acompanhar pagamentos.
+
+**Gerenciar profissionais** — F008
+
+- Como gestor, quero cadastrar e atualizar profissionais para organizar a equipe.
+
+**Vincular e organizar** — F008
+
+- Como gestor, quero registrar disponibilidade e vincular personal ao aluno para organizar atendimentos.
+
+### Cuidar dos equipamentos
+
+**Perfil:** Gestor
+
+**Cadastrar equipamentos** — F009
+
+- Como gestor, quero cadastrar e atualizar equipamentos para identificá-los na academia.
+- Como gestor, quero excluir equipamentos sem histórico ou inativá-los quando permitido para manter o cadastro correto.
+
+**Acompanhar e inspecionar** — F010
+
+- Como gestor, quero acompanhar situação e localização para conhecer as condições de uso.
+- Como gestor, quero registrar inspeções e consultar prazos para acompanhar a segurança.
+
+**Tratar problemas** — F011
+
+- Como gestor, quero registrar problemas e riscos para que o equipamento seja acompanhado.
+- Como gestor, quero resolver ou cancelar problemas para registrar o desfecho.
+
+**Gerenciar manutenção** — F012
+
+- Como gestor, quero abrir e acompanhar ordens para organizar a manutenção.
+- Como gestor, quero concluir a ordem com o serviço realizado para registrar o atendimento.
+
+### Organizar aulas e desafios
+
+**Perfil:** Gestor, professor e aluno
+
+**Organizar aulas** — F013
+
+- Como gestor, quero organizar a grade de aulas para disponibilizar atividades.
+
+**Inscrever-se em aula** — F013
+
+- Como aluno, quero consultar a grade e me inscrever para participar de aulas.
+
+**Criar desafios** — F014
+
+- Como gestor, quero criar desafios com metas para incentivar a participação.
+
+**Acompanhar desafios** — F014
+
+- Como aluno, quero participar de desafios e acompanhar minha evolução para manter minha motivação.
+
+### Analisar resultados e receber recomendações
+
+**Perfil:** Gestor, professor e aluno
+
+**Gerar relatórios** — F015
+
+- Como gestor, quero gerar relatórios por período para acompanhar os resultados da academia.
+
+**Comparar e exportar** — F015
+
+- Como gestor, quero comparar e exportar relatórios para analisar e compartilhar os resultados.
+
+**Receber recomendações** — F016
+
+- Como aluno, quero receber sugestões adequadas ao meu perfil para apoiar meu treino.
+
+**Analisar sugestões** — F016
+
+- Como professor, quero analisar sugestões que alteram o treino para orientar o aluno.
