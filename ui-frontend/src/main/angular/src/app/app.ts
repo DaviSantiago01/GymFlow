@@ -14,6 +14,26 @@ import { ServicoAutenticacao, ServicoNotificacao } from '../d5';
 import { perfilDaSessao } from './perfil';
 import { AutorizacoesExecucao } from './treinos/treinos.service';
 
+const CHAVE_MENU_CURTO = 'gymflow.menuCurto';
+const CHAVE_SECOES_RECOLHIDAS = 'gymflow.secoesRecolhidas';
+
+function lerPreferencia(chave: string): string | null {
+  try {
+    return globalThis.localStorage?.getItem(chave) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function salvarPreferencia(chave: string, valor: string) {
+  try {
+    if (valor) globalThis.localStorage?.setItem(chave, valor);
+    else globalThis.localStorage?.removeItem(chave);
+  } catch {
+    // sem armazenamento local, a preferência vale só nesta visita
+  }
+}
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificacoesComponent],
@@ -25,6 +45,14 @@ export class App {
   private readonly router = inject(Router);
   private readonly notificacoes = inject(ServicoNotificacao);
   protected readonly menuAberto = signal(false);
+  /** Menu lateral só com ícones (telas largas); a escolha fica salva no navegador. */
+  protected readonly menuCurto = signal(lerPreferencia(CHAVE_MENU_CURTO) === 'sim');
+  private readonly secoesRecolhidas = signal<ReadonlySet<string>>(
+    new Set(lerPreferencia(CHAVE_SECOES_RECOLHIDAS)?.split(',').filter(Boolean) ?? []),
+  );
+  protected readonly inicialUsuario = computed(() =>
+    (this.servicoAutenticacao.usuarioAtual() ?? '').trim().charAt(0).toUpperCase(),
+  );
   protected readonly perfilAtual = computed(() =>
     perfilDaSessao(this.servicoAutenticacao.autorizacoes()),
   );
@@ -74,6 +102,23 @@ export class App {
 
   protected perfilAtivo() {
     return this.router.url.startsWith('/core/perfil-aluno/');
+  }
+
+  protected alternarMenuCurto() {
+    const curto = !this.menuCurto();
+    this.menuCurto.set(curto);
+    salvarPreferencia(CHAVE_MENU_CURTO, curto ? 'sim' : '');
+  }
+
+  protected secaoRecolhida(secao: string) {
+    return !this.menuCurto() && this.secoesRecolhidas().has(secao);
+  }
+
+  protected alternarSecao(secao: string) {
+    const recolhidas = new Set(this.secoesRecolhidas());
+    if (!recolhidas.delete(secao)) recolhidas.add(secao);
+    this.secoesRecolhidas.set(recolhidas);
+    salvarPreferencia(CHAVE_SECOES_RECOLHIDAS, [...recolhidas].join(','));
   }
 
   protected sair() {

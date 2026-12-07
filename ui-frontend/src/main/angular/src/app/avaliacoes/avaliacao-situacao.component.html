@@ -1,8 +1,8 @@
 <main class="pagina">
   <header class="pagina-cabecalho">
     <div>
-      <span class="pagina-sobretitulo">Avaliação física</span>
       <h1>Situação atual do aluno</h1>
+      <p class="pagina-descricao">Resumo da avaliação mais recente do aluno.</p>
     </div>
     <div class="pagina-links">
       <a routerLink="/core/avaliacao-fisica/pesquisa" [queryParams]="aluno() ? { aluno: aluno() } : {}"

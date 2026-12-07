@@ -46,7 +46,10 @@
   --texto-normal: 14px;
   --texto-medio: 16px;
   --titulo-secao: 18px;
+  /* padrão mínimo das telas: título, botão e moldura (usar estas variáveis) */
   --titulo-pagina: 26px;
+  --botao-altura: 40px;
+  --botao-fonte: 13px;
 
   /* bordas */
   --raio-pequeno: 8px;
@@ -164,6 +167,11 @@ button:focus-visible {
   font-size: 13px;
 }
 
+/* botão ao lado de um campo no cabeçalho não estica até a altura do campo */
+.pagina-links > .acao {
+  align-self: flex-end;
+}
+
 /* ---------- Blocos ---------- */
 .bloco {
   margin-bottom: var(--espaco-4);
@@ -179,12 +187,12 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: var(--espaco-2);
-  min-height: 40px;
+  min-height: var(--botao-altura);
   padding: 9px 18px;
   border: 1px solid transparent;
   border-radius: var(--raio-pequeno);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--botao-fonte);
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -238,6 +246,20 @@ button:focus-visible {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--espaco-4);
+}
+/* botões do formulário ou do filtro ficam numa linha própria, abaixo dos campos */
+.formulario-grade:has(> .grupo-acoes) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.formulario-grade:has(> .grupo-acoes) > :not(.grupo-acoes) {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 400px;
+}
+.formulario-grade > .grupo-acoes {
+  flex-basis: 100%;
+  margin-top: 0;
 }
 .pagina label {
   display: block;

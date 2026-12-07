@@ -1,7 +1,6 @@
 <main class="avaliacoes">
   <header class="cabecalho">
     <div>
-      <p class="sobretitulo">SUA EXPERIÊNCIA CONTA</p>
       <h1>Avaliações</h1>
       <p>Consulte seus treinos e avalie a experiência de cada aula.</p>
     </div>
@@ -355,7 +354,6 @@
   @if (modo() === 'nova' || modo() === 'editar') {
     <a class="voltar" routerLink="/core/treino/pesquisa">← Histórico de treinos</a>
     <section class="cartao formulario">
-      <p class="sobretitulo">SUA OPINIÃO FAZ A DIFERENÇA</p>
       <h2>{{ modo() === 'editar' ? 'Editar avaliação' : 'Avaliar treino' }}</h2>
       <h3>{{ dados().treino?.professorNome ?? dados().avaliacao?.professorNome }}</h3>
       @if (dados().treino?.professorModalidades?.length) {
@@ -431,7 +429,6 @@
     @if (dados().avaliacao; as a) {
       <a class="voltar" routerLink="/core/avaliacao-professor/pesquisa">← Minhas avaliações</a>
       <section class="cartao formulario">
-        <p class="sobretitulo">SUA EXPERIÊNCIA REGISTRADA</p>
         <h2>Minha avaliação</h2>
         <div class="identificacao">
           <span class="avatar">{{ iniciais(a.professorNome) }}</span>

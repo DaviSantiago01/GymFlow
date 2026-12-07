@@ -1,7 +1,6 @@
 <main class="pagina pagina-larga">
   <header class="pagina-cabecalho">
     <div>
-      <span class="pagina-sobretitulo">Recomendações › Histórico</span>
       <h1>Histórico de recomendações</h1>
       @if (aluno(); as aluno) {
         <p class="pagina-descricao">
@@ -11,7 +10,9 @@
         <p class="pagina-descricao">Recomendações dos alunos que você acompanha.</p>
       }
     </div>
-    <form class="pagina-links" (ngSubmit)="filtrar()">
+  </header>
+
+  <form class="bloco formulario-grade" (ngSubmit)="filtrar()">
       <label
         >Categoria
         <select name="categoria" [(ngModel)]="categoria" (change)="filtrar()">
@@ -30,8 +31,7 @@
           <option value="todos">Todo o histórico</option>
         </select>
       </label>
-    </form>
-  </header>
+  </form>
 
   <div class="grade grade-lateral">
     <section class="bloco tabela-dados">

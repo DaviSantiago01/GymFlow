@@ -36,20 +36,51 @@
   color: var(--cor-destaque);
   font-size: 15px;
 }
+.marca-logo svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 .controles-superiores {
   display: flex;
   align-items: center;
   gap: var(--espaco-3);
 }
+/* perfil da sessão, emoldurado para ficar bem marcado */
 .usuario {
-  max-width: 180px;
-  overflow: hidden;
-  padding: 6px 12px;
-  border-radius: var(--raio-pilula);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  max-width: 220px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 14px 0 6px;
+  border: 1px solid #455b32;
+  border-radius: var(--raio-pequeno);
   background: var(--cor-destaque-suave);
-  color: #cbd6be;
-  font-size: var(--texto-pequeno);
+  color: var(--cor-texto);
+  font-size: 13px;
+  font-weight: 600;
+}
+.usuario-inicial {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--cor-destaque);
+  color: var(--cor-destaque-texto);
+  font-weight: 700;
+}
+.usuario-nome {
+  overflow: hidden;
   text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
 }
 .estrutura {
   min-height: calc(100dvh - 64px);
@@ -58,7 +89,7 @@
   min-width: 0;
 }
 .com-menu .conteudo-principal {
-  margin-left: 264px;
+  margin-left: 248px;
 }
 .menu-lateral {
   position: fixed;
@@ -67,57 +98,117 @@
   left: 0;
   display: flex;
   flex-direction: column;
-  width: 264px;
+  width: 248px;
+  box-sizing: border-box;
   overflow-y: auto;
-  padding: var(--espaco-5) var(--espaco-3) var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-3) var(--espaco-3);
   border-right: 1px solid var(--cor-borda);
   background: #111821;
 }
 .titulo-menu {
-  padding: 0 var(--espaco-3) var(--espaco-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding: 0 0 var(--espaco-2) 10px;
 }
 .titulo-menu span {
   display: block;
-  color: var(--cor-destaque);
-  font-size: 11px;
+  overflow: hidden;
+  color: var(--cor-texto);
+  font-size: var(--texto-medio);
   font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recolher-menu {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+.recolher-menu:hover {
+  background: #1b232c;
+  color: var(--cor-texto);
+}
+.recolher-menu svg,
+.titulo-secao svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.recolher-menu svg {
+  width: 18px;
+  height: 18px;
 }
 .menu-lateral nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 .secao-menu {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: var(--espaco-3);
-  padding-top: var(--espaco-3);
-  border-top: 1px solid var(--cor-borda);
+  gap: 1px;
+  margin-top: var(--espaco-2);
 }
 .titulo-secao {
-  padding: 0 var(--espaco-3) var(--espaco-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--cor-texto-fraco);
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: left;
+  cursor: pointer;
+}
+.titulo-secao:hover {
+  background: #1b232c;
+  color: var(--cor-texto);
+}
+.titulo-secao svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s;
+}
+.secao-menu.recolhida .titulo-secao svg {
+  transform: rotate(-90deg);
+}
+.secao-menu.recolhida .item-menu {
+  display: none;
 }
 .item-menu {
   display: flex;
   align-items: center;
-  gap: var(--espaco-3);
+  gap: 10px;
   width: 100%;
   min-height: 40px;
-  padding: 8px var(--espaco-3);
+  padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: var(--raio-pequeno);
   background: transparent;
   color: #bac5b7;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   text-decoration: none;
 }
@@ -141,6 +232,10 @@
   color: var(--cor-destaque);
   font-weight: 650;
 }
+.item-menu span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .item-menu.indisponivel {
   color: #8b9689;
   cursor: not-allowed;
@@ -157,20 +252,6 @@
   margin-top: auto;
   padding-top: var(--espaco-5);
 }
-.identidade {
-  display: block;
-  padding: var(--espaco-3);
-  border-top: 1px solid var(--cor-borda);
-  color: var(--cor-texto-fraco);
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-.identidade strong {
-  display: block;
-  margin-top: var(--espaco-1);
-  color: #dde7d6;
-  font-size: 13px;
-}
 .item-menu.sair {
   color: #c5b2b8;
 }
@@ -180,6 +261,48 @@
 :focus-visible {
   outline: 2px solid var(--cor-destaque);
   outline-offset: 3px;
+}
+
+/* menu recolhido: só ícones; os nomes continuam lidos por leitores de tela */
+@media (min-width: 768px) {
+  .menu-curto.com-menu .conteudo-principal {
+    margin-left: 64px;
+  }
+  .menu-curto .menu-lateral {
+    width: 64px;
+    padding-inline: var(--espaco-2);
+  }
+  .menu-curto .titulo-menu {
+    justify-content: center;
+    padding-left: 0;
+  }
+  .menu-curto .titulo-menu > span,
+  .menu-curto .titulo-secao,
+  .menu-curto .item-menu small {
+    display: none;
+  }
+  .menu-curto .secao-menu {
+    margin-top: var(--espaco-2);
+    padding-top: var(--espaco-2);
+    border-top: 1px solid var(--cor-borda);
+  }
+  .menu-curto .item-menu {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .menu-curto .item-menu span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .titulo-secao svg {
+    transition: none;
+  }
 }
 @media (max-width: 767px) {
   .navbar {
@@ -205,6 +328,9 @@
   .com-menu .conteudo-principal {
     margin-left: 0;
   }
+  .recolher-menu {
+    display: none;
+  }
   .menu-lateral {
     position: static;
     display: none;
@@ -221,8 +347,5 @@
   }
   .rodape-menu {
     padding-top: var(--espaco-3);
-  }
-  .identidade {
-    display: none;
   }
 }

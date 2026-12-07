@@ -1,7 +1,7 @@
 .grupos {
-  max-width: 1180px;
+  max-width: 1080px;
   margin: auto;
-  padding: 2.5rem 3rem 4rem;
+  padding: 28px var(--espaco-5) 42px;
   color: #edf2f7;
 }
 .cabecalho,
@@ -21,9 +21,17 @@
   margin-bottom: 1.5rem;
 }
 h1 {
-  font-size: 2rem;
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--titulo-pagina);
   font-weight: 700;
-  margin: 0.3rem 0 0.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+.cabecalho h1 + p {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-normal);
+  line-height: 1.6;
 }
 h2 {
   font-size: 1.25rem;
@@ -40,13 +48,6 @@ small {
 }
 p {
   margin: 0.6rem 0 1rem;
-}
-.sobretitulo {
-  color: #c5ff78;
-  font-size: 0.68rem;
-  letter-spacing: 0.15em;
-  font-weight: 700;
-  margin: 0;
 }
 .abas {
   display: flex;
@@ -71,13 +72,13 @@ p {
   align-items: center;
   gap: 0.5rem;
   text-decoration: none;
-  padding: 0.7rem 1rem;
-  border-radius: 9px;
-  font-size: 0.85rem;
-  font-weight: 650;
+  min-height: var(--botao-altura);
+  padding: 9px 18px;
+  border-radius: var(--raio-pequeno);
+  font-size: var(--botao-fonte);
+  font-weight: 700;
   border: 1px solid #475344;
   cursor: pointer;
-  min-height: 44px;
 }
 .principal {
   background: #c5ff78;
@@ -315,7 +316,7 @@ h3 {
     font-size: 0.83rem;
   }
   h1 {
-    font-size: 1.65rem;
+    font-size: 22px;
   }
   .cartao {
     padding: 1.1rem;

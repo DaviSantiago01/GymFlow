@@ -6,6 +6,8 @@
       <h1>{{ item?.nome ?? 'Cadastrar equipamento' }}</h1>
       @if (item) {
         <p>Patrimônio {{ item.patrimonio }} · {{ rotulo(item.situacao) }}</p>
+      } @else {
+        <p class="pagina-descricao">Preencha os dados de cadastro do equipamento.</p>
       }
     </div>
     <a class="acao acao-secundaria" routerLink="/core/equipamento/pesquisa"

@@ -4,29 +4,29 @@
 }
 
 .pagina.aulas-desafios {
-  max-width: 1180px;
+  max-width: 1080px;
   margin: auto;
-  padding: 2.5rem 3rem 4rem;
+  padding: 28px var(--espaco-5) 42px;
   color: var(--cor-texto, #e5e8ef);
 }
 
-.sobretitulo { color: var(--cor-destaque, #c5ff78); font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
-.pagina.aulas-desafios h1 { margin: .35rem 0; color: #f8fafc; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 750; line-height: 1.2; }
+.pagina.aulas-desafios h1 { margin: var(--espaco-1) 0 0; color: var(--cor-texto, #e5e8ef); font-size: var(--titulo-pagina); font-weight: 700; line-height: 1.25; letter-spacing: -0.3px; }
 h2 { margin: 0; color: var(--cor-texto, #e5e8ef); font-size: 1.2rem; }
 h3 { margin: .25rem 0 0; color: var(--cor-texto, #e5e8ef); font-size: 1.08rem; }
-.pagina.aulas-desafios .pagina-descricao { margin: .3rem 0 0; color: #94a3b8; }
+.pagina.aulas-desafios .pagina-descricao { margin: var(--espaco-2) 0 0; color: var(--cor-texto-suave, #aab3a3); }
 .titulo-painel p { margin: .3rem 0 0; color: var(--cor-texto-suave, #aab3a3); }
 
 .secundario, .perigo, .primario {
   flex: 0 0 auto;
   border: 1px solid var(--cor-borda, #29313b);
-  border-radius: 9px;
-  padding: .62rem .85rem;
+  min-height: var(--botao-altura);
+  border-radius: var(--raio-pequeno);
+  padding: 9px 18px;
   background: var(--cor-superficie-alta, #1f2631);
   color: var(--cor-texto, #e5e8ef);
   font: inherit;
-  font-size: .88rem;
-  font-weight: 650;
+  font-size: var(--botao-fonte);
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }

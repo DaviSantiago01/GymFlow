@@ -109,6 +109,14 @@ export class ArmariosComponent {
     historico: 'Histórico de reservas',
     reserva: 'Detalhes da reserva',
   };
+  readonly descricoes = {
+    lista: 'Escolha um armário livre e reserve pelo tempo que precisar.',
+    detalhe: 'Veja onde fica o armário e reserve.',
+    confirmacao: 'Sua reserva foi registrada.',
+    ativa: 'Acompanhe o tempo e gerencie sua reserva ativa.',
+    historico: 'Consulte as suas reservas anteriores.',
+    reserva: 'Situação e horários desta reserva.',
+  };
   private vencimentoAtualizado = '';
   private consulta?: Subscription;
   constructor() {

@@ -5,10 +5,8 @@
 <main class="pagina">
   <header class="pagina-cabecalho">
     <div>
-      @if (perfil) {
-        <span class="pagina-sobretitulo">{{ perfil.area }}</span>
-      }
       <h1>Boas-vindas, {{ autenticacao.usuarioAtual() }}.</h1>
+      <p class="pagina-descricao">Veja o que está disponível para o seu perfil e escolha por onde começar.</p>
     </div>
   </header>
   <section aria-labelledby="titulo-atalhos">
