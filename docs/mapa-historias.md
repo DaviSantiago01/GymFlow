@@ -4,15 +4,19 @@ O mapa organiza as jornadas por perfil, com passos e histórias. O [quadro visua
 
 ## Backbone e tarefas
 
-| Atividade | Tarefas |
+| Jornada | Passos |
 | --- | --- |
-| A1. Entrar na academia | Criar conta; entrar no sistema; aderir a um plano; pagar mensalidades |
-| A2. Usar o vestiário | Ver armários livres; reservar armário; acompanhar a reserva; liberar armário; consultar histórico |
-| A3. Treinar | Consultar o plano de treino; registrar a execução; ver a evolução das cargas |
-| A4. Avaliar o atendimento | Ver treinos concluídos; avaliar o professor; rever, alterar ou excluir a avaliação; consultar o perfil do professor |
-| A5. Treinar em grupo | Criar grupo e convidar colegas; responder convite; propor treino com professor; confirmar ou cancelar presença; sair ou encerrar o grupo |
-| A6. Acompanhar a evolução | Registrar avaliação física; definir metas; participar de desafios; receber recomendações |
-| A7. Gerir a academia | Cadastrar alunos; controlar a entrada; gerenciar planos e mensalidades; gerenciar profissionais; cuidar dos equipamentos; agendar aulas; gerar relatórios |
+| J01. Entrar na academia | Criar conta; entrar no sistema; consultar a adesão; acompanhar mensalidades |
+| J02. Usar um armário | Consultar armários; escolher data e horário; acompanhar a reserva; encerrar e consultar histórico |
+| J03. Prescrever e acompanhar o treino | Montar o plano; consultar o treino; registrar a execução; acompanhar a evolução |
+| J04. Acompanhar a evolução física | Registrar avaliação; comparar resultados; definir metas; consultar progresso |
+| J05. Avaliar o atendimento | Consultar treinos; avaliar o professor; gerenciar a avaliação; consultar o perfil |
+| J06. Treinar em grupo | Criar e convidar; responder convite; propor treino; confirmar presença |
+| J07. Gerenciar alunos e frequência | Cadastrar aluno; acompanhar cadastro; registrar acesso; consultar frequência |
+| J08. Gerenciar planos e equipe | Cadastrar planos; acompanhar cobranças; gerenciar profissionais; vincular e organizar |
+| J09. Cuidar dos equipamentos | Cadastrar; acompanhar e inspecionar; tratar problemas; gerenciar manutenção |
+| J10. Organizar aulas e desafios | Organizar aulas; inscrever-se em aula; criar desafios; acompanhar desafios |
+| J11. Analisar resultados e receber recomendações | Gerar relatórios; comparar e exportar; receber recomendações; analisar sugestões |
 
 ## Releases
 
@@ -24,7 +28,7 @@ O mapa organiza as jornadas por perfil, com passos e histórias. O [quadro visua
 
 ## MVP
 
-### H01. Criar conta de aluno (A1)
+### H01. Criar conta de aluno (J01)
 
 Como **visitante**, quero **criar minha conta de aluno com nome, usuário e senha**, para **usar os serviços da academia pelo sistema**.
 
@@ -37,7 +41,7 @@ Critérios de aceitação:
 
 Cenários: [conta-aluno.feature](../dominio-core/src/test/resources/features/conta-aluno.feature). Tela: `/cadastro`.
 
-### H02. Reservar e liberar armário (A2)
+### H02. Reservar e liberar armário (J02)
 
 Como **aluno**, quero **reservar um armário do vestiário para o horário do meu treino e liberá-lo quando terminar**, para **guardar meus pertences sem disputar armário com outros alunos**.
 
@@ -50,7 +54,7 @@ Critérios de aceitação:
 
 Cenários: [reserva-armario.feature](../dominio-core/src/test/resources/features/reserva-armario.feature). Telas: `/core/armario/pesquisa`, `/core/armario/:id/visualizacao`, `/core/reserva-armario/:id/confirmacao`, `/core/reserva-armario/acompanhamento` e `/core/reserva-armario/pesquisa` (histórico).
 
-### H03. Avaliar o professor de um treino concluído (A4)
+### H03. Avaliar o professor de um treino concluído (J05)
 
 Como **aluno**, quero **dar notas ao professor que conduziu um treino que concluí**, para **que a academia e os colegas conheçam a qualidade do atendimento**.
 
@@ -63,7 +67,7 @@ Critérios de aceitação:
 
 Cenários: [avaliacao-professor.feature](../dominio-core/src/test/resources/features/avaliacao-professor.feature). Telas: `/core/treino/pesquisa`, `/core/treino/:id/avaliacao`, `/core/avaliacao-professor/:id/visualizacao`, `/core/avaliacao-professor/:id/edicao`, `/core/professor/pesquisa` e `/core/professor/:id/visualizacao`.
 
-### H04. Treinar em grupo (A5)
+### H04. Treinar em grupo (J06)
 
 Como **aluno**, quero **organizar um grupo com colegas e propor treinos com um professor**, para **treinar acompanhado e saber com antecedência quem vai comparecer**.
 
@@ -78,7 +82,7 @@ Cenários: [grupos-treino.feature](../dominio-core/src/test/resources/features/g
 
 ## Release 2
 
-### H05. Prescrever plano de treino (A3)
+### H05. Prescrever plano de treino (J03)
 
 Como **professor**, quero **montar e revisar o plano de treino do aluno com exercícios, séries, repetições, carga e intervalo**, para **orientar a rotina dele na academia**.
 
@@ -90,7 +94,7 @@ Critérios de aceitação:
 
 Cenários: `plano-de-treino.feature`.
 
-### H06. Registrar a execução dos exercícios (A3)
+### H06. Registrar a execução dos exercícios (J03)
 
 Como **aluno**, quero **registrar as cargas e repetições que fiz em cada exercício**, para **acompanhar minha evolução e receber sugestão de progressão**.
 
@@ -101,7 +105,7 @@ Critérios de aceitação:
 
 Cenários: `execucao-de-exercicio.feature`.
 
-### H07. Registrar avaliação física (A6)
+### H07. Registrar avaliação física (J04)
 
 Como **professor**, quero **registrar peso, altura e medidas do aluno**, para **comparar avaliações e identificar a evolução**.
 
@@ -113,7 +117,7 @@ Critérios de aceitação:
 
 Cenários: `avaliacao-fisica.feature`.
 
-### H08. Definir metas de evolução (A6)
+### H08. Definir metas de evolução (J04)
 
 Como **professor**, quero **definir metas com prazo para o aluno**, para **orientar o treino e avaliar se o objetivo foi cumprido**.
 
@@ -124,7 +128,7 @@ Critérios de aceitação:
 
 Cenários: `meta.feature`.
 
-### H09. Gerenciar planos e mensalidades (A1, A7)
+### H09. Gerenciar planos e mensalidades (J01, J08)
 
 Como **gestor**, quero **cadastrar planos, vincular alunos e controlar as mensalidades**, para **manter a cobrança da academia em dia**.
 
@@ -136,7 +140,7 @@ Critérios de aceitação:
 
 Cenários: `planos-mensalidades.feature` e `recorrencia-planos.feature`.
 
-### H10. Gerenciar profissionais (A7)
+### H10. Gerenciar profissionais (J08)
 
 Como **gestor**, quero **cadastrar professores e personal trainers com especialidades e disponibilidade**, para **organizar a equipe e os atendimentos**.
 
@@ -152,13 +156,13 @@ Cenários: `profissionais.feature`.
 
 | História | Enunciado | Critérios principais | Cenários |
 | --- | --- | --- | --- |
-| H11. Cuidar dos equipamentos (A7) | Como gestor, quero registrar equipamentos, inspeções, problemas e ordens de manutenção, para manter os aparelhos seguros. | Inspeção reprovada ou problema crítico interditam o equipamento; ordem concluída resolve o problema; equipamento com histórico não é excluído, só inativado. | `equipamento.feature`, `registro-equipamento.feature`, `problema-equipamento.feature`, `ordem-manutencao.feature` |
-| H12. Agendar aulas (A7) | Como gestor, quero montar a grade de aulas coletivas, para que os alunos se inscrevam. | Professor sem choque de horário; limite de vagas respeitado. | `aula.feature` |
-| H13. Participar de desafios (A6) | Como aluno, quero me inscrever em desafios com metas, para me manter motivado. | Vigência mínima de sete dias; inscrição até cinco dias após o início; avaliação trancada depois de 48 horas. | `desafio.feature` |
-| H14. Gerar relatórios (A7) | Como gestor, quero relatórios de matrículas, frequência e receita por período, para tomar decisões. | Valores congelados na geração; comparação com o período anterior; dados pessoais mascarados. | `relatorios.feature` |
-| H15. Receber recomendações (A6) | Como aluno, quero sugestões de treino, horário e aula de acordo com meu perfil, para treinar melhor. | Ajustes de treino passam pelo professor; o aluno aceita ou recusa. | `recomendacoes.feature` |
-| H16. Cadastrar alunos pela administração (A7) | Como gestor, quero cadastrar, bloquear e reativar alunos, para manter o cadastro correto. | CPF e e-mail únicos; menor de idade exige responsável; alterações ficam no histórico. | especificado em F005 |
-| H17. Controlar a entrada (A7) | Como gestor, quero registrar entradas e saídas, para acompanhar a frequência. | Aluno bloqueado ou sem matrícula ativa não entra; tempo de permanência calculado. | especificado em F006 |
+| H11. Cuidar dos equipamentos (J09) | Como gestor, quero registrar equipamentos, inspeções, problemas e ordens de manutenção, para manter os aparelhos seguros. | Inspeção reprovada ou problema crítico interditam o equipamento; ordem concluída resolve o problema; equipamento com histórico não é excluído, só inativado. | `equipamento.feature`, `registro-equipamento.feature`, `problema-equipamento.feature`, `ordem-manutencao.feature` |
+| H12. Agendar aulas (J10) | Como gestor, quero montar a grade de aulas coletivas, para que os alunos se inscrevam. | Professor sem choque de horário; limite de vagas respeitado. | `aula.feature` |
+| H13. Participar de desafios (J10) | Como aluno, quero me inscrever em desafios com metas, para me manter motivado. | Vigência mínima de sete dias; inscrição até cinco dias após o início; avaliação trancada depois de 48 horas. | `desafio.feature` |
+| H14. Gerar relatórios (J11) | Como gestor, quero relatórios de matrículas, frequência e receita por período, para tomar decisões. | Valores congelados na geração; comparação com o período anterior; dados pessoais mascarados. | `relatorios.feature` |
+| H15. Receber recomendações (J11) | Como aluno, quero sugestões de treino, horário e aula de acordo com meu perfil, para treinar melhor. | Ajustes de treino passam pelo professor; o aluno aceita ou recusa. | `recomendacoes.feature` |
+| H16. Cadastrar alunos pela administração (J07) | Como gestor, quero cadastrar, bloquear e reativar alunos, para manter o cadastro correto. | CPF e e-mail únicos; menor de idade exige responsável; alterações ficam no histórico. | especificado em F005 |
+| H17. Controlar a entrada (J07) | Como gestor, quero registrar entradas e saídas, para acompanhar a frequência. | Aluno bloqueado ou sem matrícula ativa não entra; tempo de permanência calculado. | especificado em F006 |
 
 ## Quadro visual por jornada
 
@@ -178,11 +182,11 @@ O [PDF do mapa da história do usuário](mapa-historia-usuario.pdf) apresenta os
 
 **Consultar minha adesão** — F007
 
-- Como aluno, quero consultar meu plano para acompanhar minha matrícula.
+- Como aluno, quero consultar meu plano para saber se minha matrícula está ativa.
 
 **Acompanhar mensalidades** — F007
 
-- Como aluno, quero consultar minhas mensalidades para acompanhar minhas cobranças.
+- Como aluno, quero consultar minhas mensalidades para saber o que vence e evitar atraso.
 
 ### Usar um armário
 
@@ -198,11 +202,13 @@ O [PDF do mapa da história do usuário](mapa-historia-usuario.pdf) apresenta os
 
 **Acompanhar a reserva** — F001
 
-- Como aluno, quero consultar ou cancelar minha reserva para acompanhar seu estado.
+- Como aluno, quero consultar minha reserva para saber quando começa e quanto tempo resta.
+- Como aluno, quero cancelar minha reserva para liberar o horário quando não puder ir.
 
 **Encerrar e consultar histórico** — F001
 
-- Como aluno, quero encerrar o uso e consultar reservas anteriores para acompanhar meu histórico.
+- Como aluno, quero encerrar o uso para liberar o armário quando terminar o treino.
+- Como aluno, quero consultar reservas anteriores para conferir quando e quais armários usei.
 
 ### Prescrever e acompanhar o treino
 
@@ -367,6 +373,7 @@ O [PDF do mapa da história do usuário](mapa-historia-usuario.pdf) apresenta os
 **Acompanhar desafios** — F014
 
 - Como aluno, quero participar de desafios e acompanhar minha evolução para manter minha motivação.
+- Como professor, quero registrar a avaliação física do participante para acompanhar sua evolução no desafio.
 
 ### Analisar resultados e receber recomendações
 
